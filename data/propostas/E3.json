@@ -1,0 +1,452 @@
+{
+ "nome": "E3",
+ "descricao": "O E2 e o 2.º autocarro da 54 (de 40 para 20 min) fora da ponta da manhã, quando a frota está toda na estrada",
+ "dia_orcamento": "2026-11-09",
+ "metro": "metro/fase3_planeado_20261111",
+ "operacoes": [
+  {
+   "op": "encurtar",
+   "linha": "6",
+   "remover_paragens": [
+    "1628",
+    "1647",
+    "1620",
+    "1746",
+    "1750",
+    "1730",
+    "1727",
+    "1725",
+    "2105",
+    "1724",
+    "1726",
+    "1740",
+    "1737",
+    "1747",
+    "9026",
+    "1742",
+    "1743",
+    "2115",
+    "1626",
+    "1627"
+   ],
+   "motivo": "Entre a Praça da República e os HUC/Pediátrico a 6 corre a par da Linha do Hospital: passa a acabar e a começar na Praça da República (terminal), com transbordo para o metro."
+  },
+  {
+   "op": "encurtar",
+   "linha": "6F",
+   "remover_paragens": [
+    "1726",
+    "1729",
+    "1737",
+    "1747",
+    "9026",
+    "1742",
+    "1743",
+    "2115",
+    "1626",
+    "1627",
+    "1628",
+    "1647",
+    "1620",
+    "1746",
+    "1750",
+    "1730",
+    "1727",
+    "1725",
+    "2105",
+    "1724"
+   ],
+   "motivo": "A 6F é a 6 da noite: mesmo encurtamento na Praça da República."
+  },
+  {
+   "op": "reforcar",
+   "linha": "21R",
+   "modelo_origem": "1500",
+   "modelo_partida": "07:20:00",
+   "partidas": [
+    "07:50:00"
+   ],
+   "motivo": "Para o Parque Industrial de Taveiro (Critical Software, IKEA), da cidade para Arzila não há partidas entre 07:25 e 08:35 nem entre 08:35 e 09:35."
+  },
+  {
+   "op": "reforcar",
+   "linha": "21R",
+   "modelo_origem": "1500",
+   "modelo_partida": "08:35:00",
+   "partidas": [
+    "09:05:00"
+   ],
+   "motivo": "Para o Parque Industrial de Taveiro (Critical Software, IKEA), da cidade para Arzila não há partidas entre 07:25 e 08:35 nem entre 08:35 e 09:35."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1928",
+   "modelo_partida": "08:40:00",
+   "partidas": [
+    "09:00:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1514",
+   "modelo_partida": "09:00:00",
+   "partidas": [
+    "09:20:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1928",
+   "modelo_partida": "09:20:00",
+   "partidas": [
+    "09:40:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1514",
+   "modelo_partida": "09:40:00",
+   "partidas": [
+    "10:00:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1928",
+   "modelo_partida": "10:00:00",
+   "partidas": [
+    "10:20:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1514",
+   "modelo_partida": "10:20:00",
+   "partidas": [
+    "10:40:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1928",
+   "modelo_partida": "10:40:00",
+   "partidas": [
+    "11:00:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1514",
+   "modelo_partida": "11:00:00",
+   "partidas": [
+    "11:20:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1928",
+   "modelo_partida": "11:20:00",
+   "partidas": [
+    "11:40:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1514",
+   "modelo_partida": "11:40:00",
+   "partidas": [
+    "12:00:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1928",
+   "modelo_partida": "12:00:00",
+   "partidas": [
+    "12:20:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1514",
+   "modelo_partida": "12:20:00",
+   "partidas": [
+    "12:40:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1928",
+   "modelo_partida": "12:40:00",
+   "partidas": [
+    "13:00:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1514",
+   "modelo_partida": "13:00:00",
+   "partidas": [
+    "13:20:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1928",
+   "modelo_partida": "13:20:00",
+   "partidas": [
+    "13:40:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1514",
+   "modelo_partida": "13:40:00",
+   "partidas": [
+    "14:00:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1928",
+   "modelo_partida": "14:00:00",
+   "partidas": [
+    "14:20:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1514",
+   "modelo_partida": "14:20:00",
+   "partidas": [
+    "14:40:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1928",
+   "modelo_partida": "14:40:00",
+   "partidas": [
+    "15:00:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1514",
+   "modelo_partida": "15:00:00",
+   "partidas": [
+    "15:20:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1928",
+   "modelo_partida": "15:20:00",
+   "partidas": [
+    "15:40:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1514",
+   "modelo_partida": "15:40:00",
+   "partidas": [
+    "16:00:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1928",
+   "modelo_partida": "16:00:00",
+   "partidas": [
+    "16:20:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1514",
+   "modelo_partida": "16:20:00",
+   "partidas": [
+    "16:40:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1928",
+   "modelo_partida": "16:40:00",
+   "partidas": [
+    "17:00:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1514",
+   "modelo_partida": "17:00:00",
+   "partidas": [
+    "17:20:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1928",
+   "modelo_partida": "17:20:00",
+   "partidas": [
+    "17:40:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1514",
+   "modelo_partida": "17:40:00",
+   "partidas": [
+    "18:00:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1928",
+   "modelo_partida": "18:00:00",
+   "partidas": [
+    "18:20:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1514",
+   "modelo_partida": "18:20:00",
+   "partidas": [
+    "18:40:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1928",
+   "modelo_partida": "18:40:00",
+   "partidas": [
+    "19:00:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1514",
+   "modelo_partida": "19:00:00",
+   "partidas": [
+    "19:20:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1928",
+   "modelo_partida": "19:20:00",
+   "partidas": [
+    "19:40:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1514",
+   "modelo_partida": "19:40:00",
+   "partidas": [
+    "20:00:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1928",
+   "modelo_partida": "20:00:00",
+   "partidas": [
+    "20:20:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1514",
+   "modelo_partida": "20:20:00",
+   "partidas": [
+    "20:40:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  },
+  {
+   "op": "reforcar",
+   "linha": "54",
+   "modelo_origem": "1928",
+   "modelo_partida": "20:40:00",
+   "partidas": [
+    "21:00:00"
+   ],
+   "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+  }
+ ]
+}

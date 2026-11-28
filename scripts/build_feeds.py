@@ -278,7 +278,14 @@ def apply_proposal_file(name: str) -> Callable[[dict[str, Table]], dict]:
             proposal = load_proposal(path)
             if proposal.nome != name:
                 raise ProposalError(f"o ficheiro {path.name} diz nome={proposal.nome!r}")
-            record = apply_proposal(feed, proposal)
+            metro_dir = GTFS_DIR / proposal.metro
+            if not (metro_dir / "PROVENANCE.json").exists() or not (metro_dir / "stops.txt").exists():
+                raise ProposalError(f"metro de referência {proposal.metro!r}: não é uma pasta construída em data/gtfs/")
+            import pandas as pd
+
+            metro_stops = pd.read_csv(metro_dir / "stops.txt", dtype=str)
+            record = apply_proposal(feed, proposal, metro_stops)
+            record["exequibilidade"]["metro_stops_sha256"] = text_sha256(metro_dir / "stops.txt")
         except ProposalError as exc:
             raise BuildError(f"proposta {name}: {exc}") from exc
         return {"passo": "PROPOSTA (hipotético): alterações à rede SMTUC",

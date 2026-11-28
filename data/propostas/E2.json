@@ -1,0 +1,82 @@
+{
+ "nome": "E2",
+ "descricao": "A 6 e a 6F deixam de fazer o troço Praça da República - HUC/Pediátrico, a par da Linha do Hospital, e passam a acabar e a começar na Praça da República (transbordo para o metro); as mesmas duas viagens novas da 21R para Taveiro",
+ "dia_orcamento": "2026-11-09",
+ "metro": "metro/fase3_planeado_20261111",
+ "operacoes": [
+  {
+   "op": "encurtar",
+   "linha": "6",
+   "remover_paragens": [
+    "1628",
+    "1647",
+    "1620",
+    "1746",
+    "1750",
+    "1730",
+    "1727",
+    "1725",
+    "2105",
+    "1724",
+    "1726",
+    "1740",
+    "1737",
+    "1747",
+    "9026",
+    "1742",
+    "1743",
+    "2115",
+    "1626",
+    "1627"
+   ],
+   "motivo": "Entre a Praça da República e os HUC/Pediátrico a 6 corre a par da Linha do Hospital: passa a acabar e a começar na Praça da República (terminal), com transbordo para o metro."
+  },
+  {
+   "op": "encurtar",
+   "linha": "6F",
+   "remover_paragens": [
+    "1726",
+    "1729",
+    "1737",
+    "1747",
+    "9026",
+    "1742",
+    "1743",
+    "2115",
+    "1626",
+    "1627",
+    "1628",
+    "1647",
+    "1620",
+    "1746",
+    "1750",
+    "1730",
+    "1727",
+    "1725",
+    "2105",
+    "1724"
+   ],
+   "motivo": "A 6F é a 6 da noite: mesmo encurtamento na Praça da República."
+  },
+  {
+   "op": "reforcar",
+   "linha": "21R",
+   "modelo_origem": "1500",
+   "modelo_partida": "07:20:00",
+   "partidas": [
+    "07:50:00"
+   ],
+   "motivo": "Para o Parque Industrial de Taveiro (Critical Software, IKEA), da cidade para Arzila não há partidas entre 07:25 e 08:35 nem entre 08:35 e 09:35."
+  },
+  {
+   "op": "reforcar",
+   "linha": "21R",
+   "modelo_origem": "1500",
+   "modelo_partida": "08:35:00",
+   "partidas": [
+    "09:05:00"
+   ],
+   "motivo": "Para o Parque Industrial de Taveiro (Critical Software, IKEA), da cidade para Arzila não há partidas entre 07:25 e 08:35 nem entre 08:35 e 09:35."
+  }
+ ]
+}

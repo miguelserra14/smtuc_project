@@ -117,6 +117,11 @@ UNDERSERVED_PAGES: tuple[tuple[str, str], ...] = (("fase2", "fase3"),)
 # corredores das estações novas do metro (o orçamento), com uma matriz linha x os INVEST_WORST_N
 # piores locais -> OUTPUTS_INVEST_DIR/onde_<antes>_vs_<depois>.{html,csv}. As zonas dos Censos ficam
 # de fora até se integrar o SIT (decisão do utilizador).
+# Exequibilidade das propostas (N4.4, gtfs_processing/proposal.py): uma viagem encurtada acaba
+# num terminal que já existe ou a <= PROPOSAL_TERMINAL_RADIUS_M de um; uma viagem de reforço copia
+# um modelo que parta a <= PROPOSAL_MODEL_WINDOW_MIN da hora nova (tempos dessa altura do dia).
+PROPOSAL_TERMINAL_RADIUS_M = 200.0
+PROPOSAL_MODEL_WINDOW_MIN = 60.0
 OUTPUTS_INVEST_DIR = "outputs/investir"
 INVEST_PAGES: tuple[tuple[str, str], ...] = (("fase2", "fase3"),)
 INVEST_WORST_N = 8
