@@ -1,0 +1,619 @@
+{
+ "pasta": "data/gtfs/smtuc/proposta_e3_ep225",
+ "descricao": "PROPOSTA (hipotético) E3: o E2 e o 2.º autocarro da 54 fora da ponta da manhã. SMTUC Ep225 com as alterações de data/propostas/E3.json. Não é um horário oficial",
+ "origem": {
+  "ficheiro": "data/raw/municipio-coimbra/smtuc-gtfs/20261012-103154-263d6c74/smtuc-static-gtfs-20260918-222705-277231-3141209e.zip",
+  "sha256": "697e4cd6f805a42f016a1b90a0dd285542f5a02306456522668564cd09baff41",
+  "versao": "20261012-103154-263d6c74",
+  "url": "https://dados.gov.pt/s/resources/gtfs-estaticos-servicos-municipalizados-de-transportes-urbanos-de-coimbra/20261012-103154-263d6c74/smtuc-static-gtfs-20260918-222705-277231-3141209e.zip",
+  "verificacoes_no_download": "sha1+tamanho=catalogo;origem_agit_smtuc=sim;identidade"
+ },
+ "ignorados_do_zip": [],
+ "versionado": false,
+ "transformacoes": [
+  {
+   "passo": "PROPOSTA (hipotético): alterações à rede SMTUC",
+   "ficheiro": "data/propostas/E3.json",
+   "sha256": "079caa48e2e28b3e1fa10f8dc24c124d69cbb75aba8019d4ba73ae79085d8515",
+   "proposta": "E3",
+   "descricao": "O E2 e o 2.º autocarro da 54 (de 40 para 20 min) fora da ponta da manhã, quando a frota está toda na estrada",
+   "operacoes": [
+    {
+     "op": "encurtar",
+     "linha": "6",
+     "paragens_removidas": [
+      "1620",
+      "1626",
+      "1627",
+      "1628",
+      "1647",
+      "1724",
+      "1725",
+      "1726",
+      "1727",
+      "1730",
+      "1737",
+      "1740",
+      "1742",
+      "1743",
+      "1746",
+      "1747",
+      "1750",
+      "2105",
+      "2115",
+      "9026"
+     ],
+     "novos_terminais": {
+      "Pr. República (1598)": 0,
+      "Pr. República (1612)": 0
+     },
+     "viagens": 207,
+     "viagens_no_dia": 56,
+     "passagens_removidas": 2177,
+     "horas_retiradas_no_dia": 15.7817,
+     "motivo": "Entre a Praça da República e os HUC/Pediátrico a 6 corre a par da Linha do Hospital: passa a acabar e a começar na Praça da República (terminal), com transbordo para o metro."
+    },
+    {
+     "op": "encurtar",
+     "linha": "6F",
+     "paragens_removidas": [
+      "1620",
+      "1626",
+      "1627",
+      "1628",
+      "1647",
+      "1724",
+      "1725",
+      "1726",
+      "1727",
+      "1729",
+      "1730",
+      "1737",
+      "1742",
+      "1743",
+      "1746",
+      "1747",
+      "1750",
+      "2105",
+      "2115",
+      "9026"
+     ],
+     "novos_terminais": {
+      "Pr. República (1598)": 0,
+      "Pr. República (1612)": 0
+     },
+     "viagens": 45,
+     "viagens_no_dia": 12,
+     "passagens_removidas": 469,
+     "horas_retiradas_no_dia": 3.06,
+     "motivo": "A 6F é a 6 da noite: mesmo encurtamento na Praça da República."
+    },
+    {
+     "op": "reforcar",
+     "linha": "21R",
+     "modelo": "21R_0_1|D5|0720_0750|C113|S67|V78",
+     "modelo_origem": "1500 (Beira Rio)",
+     "modelo_partida": "07:20:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.5,
+     "motivo": "Para o Parque Industrial de Taveiro (Critical Software, IKEA), da cidade para Arzila não há partidas entre 07:25 e 08:35 nem entre 08:35 e 09:35."
+    },
+    {
+     "op": "reforcar",
+     "linha": "21R",
+     "modelo": "21R_A_1|D5|0835_0915|C113|S67|V78",
+     "modelo_origem": "1500 (Beira Rio)",
+     "modelo_partida": "08:35:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.6667,
+     "motivo": "Para o Parque Industrial de Taveiro (Critical Software, IKEA), da cidade para Arzila não há partidas entre 07:25 e 08:35 nem entre 08:35 e 09:35."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_2|D5|0840_0900|C155|S124|V78",
+     "modelo_origem": "1928 (Portela do Mondego)",
+     "modelo_partida": "08:40:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_1|D5|0900_0920|C155|S124|V78",
+     "modelo_origem": "1514 (Parque 2)",
+     "modelo_partida": "09:00:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_2|D5|0920_0940|C155|S124|V78",
+     "modelo_origem": "1928 (Portela do Mondego)",
+     "modelo_partida": "09:20:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_1|D5|0940_1000|C155|S124|V78",
+     "modelo_origem": "1514 (Parque 2)",
+     "modelo_partida": "09:40:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_2|D5|1000_1020|C155|S124|V78",
+     "modelo_origem": "1928 (Portela do Mondego)",
+     "modelo_partida": "10:00:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_1|D5|1020_1040|C155|S124|V78",
+     "modelo_origem": "1514 (Parque 2)",
+     "modelo_partida": "10:20:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_2|D5|1040_1100|C155|S124|V78",
+     "modelo_origem": "1928 (Portela do Mondego)",
+     "modelo_partida": "10:40:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_1|D5|1100_1120|C72|S124|V78",
+     "modelo_origem": "1514 (Parque 2)",
+     "modelo_partida": "11:00:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_2|D5|1120_1140|C72|S124|V78",
+     "modelo_origem": "1928 (Portela do Mondego)",
+     "modelo_partida": "11:20:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_1|D5|1140_1200|C72|S124|V78",
+     "modelo_origem": "1514 (Parque 2)",
+     "modelo_partida": "11:40:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_2|D5|1200_1220|C72|S124|V78",
+     "modelo_origem": "1928 (Portela do Mondego)",
+     "modelo_partida": "12:00:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_1|D5|1220_1240|C72|S124|V78",
+     "modelo_origem": "1514 (Parque 2)",
+     "modelo_partida": "12:20:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_2|D5|1240_1300|C72|S124|V78",
+     "modelo_origem": "1928 (Portela do Mondego)",
+     "modelo_partida": "12:40:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_1|D5|1300_1320|C179|S124|V78",
+     "modelo_origem": "1514 (Parque 2)",
+     "modelo_partida": "13:00:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_2|D5|1320_1340|C179|S124|V78",
+     "modelo_origem": "1928 (Portela do Mondego)",
+     "modelo_partida": "13:20:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_1|D5|1340_1400|C179|S124|V78",
+     "modelo_origem": "1514 (Parque 2)",
+     "modelo_partida": "13:40:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_2|D5|1400_1420|C179|S124|V78",
+     "modelo_origem": "1928 (Portela do Mondego)",
+     "modelo_partida": "14:00:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_1|D5|1420_1440|C179|S124|V78",
+     "modelo_origem": "1514 (Parque 2)",
+     "modelo_partida": "14:20:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_2|D5|1440_1500|C179|S124|V78",
+     "modelo_origem": "1928 (Portela do Mondego)",
+     "modelo_partida": "14:40:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_1|D5|1500_1520|C19|S124|V78",
+     "modelo_origem": "1514 (Parque 2)",
+     "modelo_partida": "15:00:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_2|D5|1520_1540|C19|S124|V78",
+     "modelo_origem": "1928 (Portela do Mondego)",
+     "modelo_partida": "15:20:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_1|D5|1540_1600|C19|S124|V78",
+     "modelo_origem": "1514 (Parque 2)",
+     "modelo_partida": "15:40:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_2|D5|1600_1620|C19|S124|V78",
+     "modelo_origem": "1928 (Portela do Mondego)",
+     "modelo_partida": "16:00:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_1|D5|1620_1640|C19|S124|V78",
+     "modelo_origem": "1514 (Parque 2)",
+     "modelo_partida": "16:20:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_2|D5|1640_1700|C19|S124|V78",
+     "modelo_origem": "1928 (Portela do Mondego)",
+     "modelo_partida": "16:40:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_1|D5|1700_1720|C153|S124|V78",
+     "modelo_origem": "1514 (Parque 2)",
+     "modelo_partida": "17:00:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_2|D5|1720_1740|C153|S124|V78",
+     "modelo_origem": "1928 (Portela do Mondego)",
+     "modelo_partida": "17:20:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_1|D5|1740_1800|C153|S124|V78",
+     "modelo_origem": "1514 (Parque 2)",
+     "modelo_partida": "17:40:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_2|D5|1800_1820|C153|S124|V78",
+     "modelo_origem": "1928 (Portela do Mondego)",
+     "modelo_partida": "18:00:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_1|D5|1820_1840|C153|S124|V78",
+     "modelo_origem": "1514 (Parque 2)",
+     "modelo_partida": "18:20:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_2|D5|1840_1900|C153|S124|V78",
+     "modelo_origem": "1928 (Portela do Mondego)",
+     "modelo_partida": "18:40:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_1|D5|1900_1920|C153|S124|V78",
+     "modelo_origem": "1514 (Parque 2)",
+     "modelo_partida": "19:00:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_2|D5|1920_1940|C153|S124|V78",
+     "modelo_origem": "1928 (Portela do Mondego)",
+     "modelo_partida": "19:20:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_1|D5|1940_2000|C153|S124|V78",
+     "modelo_origem": "1514 (Parque 2)",
+     "modelo_partida": "19:40:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_2|D5|2000_2020|C153|S124|V78",
+     "modelo_origem": "1928 (Portela do Mondego)",
+     "modelo_partida": "20:00:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_1|D5|2020_2040|C153|S124|V78",
+     "modelo_origem": "1514 (Parque 2)",
+     "modelo_partida": "20:20:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    },
+    {
+     "op": "reforcar",
+     "linha": "54",
+     "modelo": "54_0_2|D5|2040_2100|C153|S124|V78",
+     "modelo_origem": "1928 (Portela do Mondego)",
+     "modelo_partida": "20:40:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.3333,
+     "motivo": "2.º autocarro da 54 (proposta 'melhorado' da secção 1.5): de 40 para 20 min, menos espera no transbordo com o metro em Portagem e Portela; fora da ponta da manhã, quando a frota está toda na estrada."
+    }
+   ],
+   "orcamento": {
+    "dia": "2026-11-09",
+    "autocarros_hora_retirados": 18.8417,
+    "autocarros_hora_acrescentados": 13.5,
+    "saldo": 5.3417
+   },
+   "exequibilidade": {
+    "raio_terminal_m": 200.0,
+    "janela_modelo_min": 60.0,
+    "raio_metro_m": 240.0,
+    "metro": "metro/fase3_planeado_20261111",
+    "paragens_que_perdem_passagens": 21,
+    "paragens_que_perdem_mais": [
+     {
+      "paragem": "H. U. C. - Este (1726)",
+      "perde": 68,
+      "ficam": 145,
+      "metro_m": 70
+     },
+     {
+      "paragem": "Casa da Cultura (1620)",
+      "perde": 34,
+      "ficam": 127,
+      "metro_m": 156
+     },
+     {
+      "paragem": "Rua Santa Teresa (Largo de Santana) (1626)",
+      "perde": 34,
+      "ficam": 186,
+      "metro_m": 444
+     },
+     {
+      "paragem": "Rua Alexandre Herculano (1627)",
+      "perde": 34,
+      "ficam": 306,
+      "metro_m": 270
+     },
+     {
+      "paragem": "Castro Matoso (1628)",
+      "perde": 34,
+      "ficam": 229,
+      "metro_m": 198
+     },
+     {
+      "paragem": "Largo Santana (1647)",
+      "perde": 34,
+      "ficam": 127,
+      "metro_m": 396
+     },
+     {
+      "paragem": "Penedo Meditação (1724)",
+      "perde": 34,
+      "ficam": 110,
+      "metro_m": 190
+     },
+     {
+      "paragem": "Penedo Meditação (1725)",
+      "perde": 34,
+      "ficam": 62,
+      "metro_m": 226
+     },
+     {
+      "paragem": "H. U. C. - Este (1727)",
+      "perde": 34,
+      "ficam": 96,
+      "metro_m": 128
+     },
+     {
+      "paragem": "I.P.O. (1730)",
+      "perde": 34,
+      "ficam": 96,
+      "metro_m": 265
+     }
+    ],
+    "maximo_em_curso": {
+     "antes": 99,
+     "antes_as": "08:15:00",
+     "depois": 99,
+     "depois_as": "08:15:00"
+    },
+    "metro_stops_sha256": "3adf833d8d5bd50a48f8b8de14a13052acb0e86249214a2833103de21919904c"
+   }
+  }
+ ],
+ "ficheiros": {
+  "agency.txt": "babb936489b428f2bb49600c41e1251386a5f270b9bebf914d2eb9bd8485d07b",
+  "calendar.txt": "df53464dd12a0cd9a1f91ce4b88cd8fb4574119c356794a457e7df7d201f6ce5",
+  "calendar_dates.txt": "7bdc934a68937eb37dfba3c3a252d61e590fb5880ead65fa9262a542a8b6523d",
+  "feed_info.txt": "924fff8486c4e0857046aeff170be83d797f77bb321468426b865beb45a156ad",
+  "routes.txt": "10eee22d2f07acd3a59b2e10f29883dde270ae374ea11617e239e37ba120a396",
+  "shapes.txt": "7e30dd9d8ddaab143f2dac7c69e6360946483a40445114633df5ed7b72a5ae2a",
+  "stop_times.txt": "3c0210d72c3ff22e35f4d18315288a6b6034be63ab0fe0fb6a92c8ed4efe3482",
+  "stops.txt": "a0db0effe5d4e0da873f06aeafc8884dac45e487ee7f66811a842203fb165070",
+  "trips.txt": "69227b5852b6f7561cb1c52350939d173d9daea283bc38afc7fb1c65bd421456"
+ },
+ "impressao_digital": "717ae337af4f79bb",
+ "construido_por": "scripts/build_feeds.py",
+ "commit": "c1017f7+alterações"
+}

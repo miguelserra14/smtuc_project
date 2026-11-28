@@ -177,6 +177,17 @@ def test_regenerate_validates_each_scenario_on_its_own_day(two_scenarios, monkey
     assert regen._validate_reference_day() is False
 
 
+def test_proposals_change_only_the_smtuc_timetable() -> None:
+    # N4.5: E<n> = D (fase3) com o SMTUC de uma proposta - o mesmo metro planeado e o mesmo dia.
+    d = get_scenario("fase3")
+    for n in (1, 2, 3):
+        e = get_scenario(f"proposta_e{n}")
+        assert (e.metro, e.reference_day, e.reference_time) == (d.metro, d.reference_day, d.reference_time)
+        assert e.smtuc != d.smtuc and config.DATASET_DIRS[e.smtuc] == f"smtuc/proposta_e{n}_ep225"
+        assert "proposta" in e.display_name.lower()
+        assert ("fase3", e.name) in config.COMPARISON_PAIRS and ("fase3", e.name) in config.NETWORK_DIFF_PAIRS
+
+
 def test_planned_phase_3_changes_only_the_metro() -> None:
     # N3.3: D (fase3) e a sensibilidade são C (fase2) com outro metro - o mesmo SMTUC e o mesmo
     # dia, para fase2 -> fase3 medir só a Linha do Hospital. Os metros planeados não são oficiais.

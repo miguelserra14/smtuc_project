@@ -321,7 +321,12 @@ def proposal_build(name: str, descricao: str) -> Build:
 
 # Propostas aprovadas pelo utilizador (N4.4), (nome, descrição curta). Cada uma precisa de entrar em
 # config.DATASET_DIRS (test_build_feeds) e num cenário (N4.5).
-PROPOSALS: tuple[tuple[str, str], ...] = ()
+PROPOSALS: tuple[tuple[str, str], ...] = (
+    ("E1", "a 7 deixa o troço HUC - Praça da República e passa a acabar nos HUC; duas viagens novas da 21R para Taveiro"),
+    ("E2", "a 6 e a 6F deixam o troço Praça da República - HUC/Pediátrico e passam a acabar na Praça da República; "
+           "duas viagens novas da 21R para Taveiro"),
+    ("E3", "o E2 e o 2.º autocarro da 54 fora da ponta da manhã"),
+)
 
 BUILDS: tuple[Build, ...] = (
     Build(

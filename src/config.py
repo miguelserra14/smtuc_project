@@ -139,11 +139,17 @@ COMPARISON_PAIRS: tuple[tuple[str, str], ...] = (
     ("antes", "fase2"),        # os dois juntos (visão geral, só no master)
     ("fase2", "fase3"),        # N3: a Linha do Hospital (planeada), mesmo SMTUC e mesmo dia
     ("fase2", "fase3_metade"),  # N3: sensibilidade - metade das viagens prolongadas
+    ("fase3", "proposta_e1"),  # N4.5: as propostas (só o horário SMTUC muda face a D)
+    ("fase3", "proposta_e2"),
+    ("fase3", "proposta_e3"),
 )
 # Diferenças de rede SMTUC linha a linha (N1.3, overlap/network_diff.py): pares de cenários com
 # o mesmo metro e horários SMTUC diferentes -> OUTPUTS_COMPARISON_DIR/rede_<antes>_vs_<depois>.
 # {html,csv}, com as linhas assinaladas pelos avisos SMTUC de SMTUC_LINE_CHANGES_CSV.
-NETWORK_DIFF_PAIRS: tuple[tuple[str, str], ...] = (("fase2_ep212", "fase2"),)
+NETWORK_DIFF_PAIRS: tuple[tuple[str, str], ...] = (
+    ("fase2_ep212", "fase2"),
+    ("fase3", "proposta_e1"), ("fase3", "proposta_e2"), ("fase3", "proposta_e3"),  # N4.5
+)
 SMTUC_LINE_CHANGES_CSV = "data/smtuc_alteracoes_2026.csv"
 # Redundância autocarro x metro (N2.5, visualizations/redundancy_page.py): um ranking por cenário
 # em OUTPUTS_REDUNDANCY_DIR/ranking<sufixo>.{html,csv} e, para cada par de NETWORK_DIFF_PAIRS, o
@@ -193,6 +199,11 @@ DATASET_DIRS: dict[str, str] = {
     # Pediátrico, e a sensibilidade com uma em cada duas. Só para os cenários planeados (fase 3).
     "metro_fase3_planeado": "metro/fase3_planeado_20261111",
     "metro_fase3_planeado_metade": "metro/fase3_planeado_metade_20261111",
+    # PROPOSTAS (N4.5, hipotético): o SMTUC Ep225 com as alterações de data/propostas/E<n>.json
+    # (build_feeds.PROPOSALS, passo PROPOSTA; .txt fora do git como os do Ep225).
+    "smtuc_proposta_e1": "smtuc/proposta_e1_ep225",
+    "smtuc_proposta_e2": "smtuc/proposta_e2_ep225",
+    "smtuc_proposta_e3": "smtuc/proposta_e3_ep225",
     # Sintéticos arquivados em data/_arquivo/sintetico/ (ver o README de lá para reproduzir
     # reports/metricas/sintetico.csv e sintetico_fase2.csv).
 }
@@ -280,6 +291,36 @@ SCENARIOS: dict[str, dict[str, object]] = {
         "reference_time": "08:20:00",
         "output_suffix": "_fase3_metade",
     },
+    # PROPOSTAS (N4.5, degrau E; hipotético): D (fase3) com o SMTUC de uma proposta aprovada (N4.4,
+    # data/propostas/E<n>.json) - o MESMO metro planeado e o MESMO dia de D, por isso fase3 -> E<n>
+    # muda só o horário SMTUC.
+    "proposta_e1": {
+        "description": "PROPOSTA (hipotético) E1: fase 3 planeada com o SMTUC de data/propostas/E1.json (a 7 acaba nos HUC; +2 viagens da 21R para Taveiro)",
+        "label": "E1 (proposta)",
+        "smtuc": "smtuc_proposta_e1",
+        "metro": "metro_fase3_planeado",
+        "reference_day": "2026-11-09",
+        "reference_time": "08:20:00",
+        "output_suffix": "_proposta_e1",
+    },
+    "proposta_e2": {
+        "description": "PROPOSTA (hipotético) E2: fase 3 planeada com o SMTUC de data/propostas/E2.json (a 6 e a 6F acabam na Praça da República; +2 viagens da 21R para Taveiro)",
+        "label": "E2 (proposta)",
+        "smtuc": "smtuc_proposta_e2",
+        "metro": "metro_fase3_planeado",
+        "reference_day": "2026-11-09",
+        "reference_time": "08:20:00",
+        "output_suffix": "_proposta_e2",
+    },
+    "proposta_e3": {
+        "description": "PROPOSTA (hipotético) E3: fase 3 planeada com o SMTUC de data/propostas/E3.json (o E2 e o 2.º autocarro da 54 fora da ponta da manhã)",
+        "label": "E3 (proposta)",
+        "smtuc": "smtuc_proposta_e3",
+        "metro": "metro_fase3_planeado",
+        "reference_day": "2026-11-09",
+        "reference_time": "08:20:00",
+        "output_suffix": "_proposta_e3",
+    },
 }
 DEFAULT_SCENARIO = "antes"
 
@@ -338,7 +379,7 @@ INTEGRATION_SITES: tuple[dict, ...] = (
                 "key": "norte",
                 "label": "metro para norte (Coimbra B ou República)",
                 "towards_refs": ("Coimbra B", "República"),
-                "scenarios": ("fase2", "fase2_ep212", "fase3", "fase3_metade"),
+                "scenarios": ("fase2", "fase2_ep212", "fase3", "fase3_metade", "proposta_e1", "proposta_e2", "proposta_e3"),
             },
         ),
     },

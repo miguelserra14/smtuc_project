@@ -1,0 +1,174 @@
+{
+ "pasta": "data/gtfs/smtuc/proposta_e1_ep225",
+ "descricao": "PROPOSTA (hipotético) E1: a 7 deixa o troço HUC - Praça da República e passa a acabar nos HUC; duas viagens novas da 21R para Taveiro. SMTUC Ep225 com as alterações de data/propostas/E1.json. Não é um horário oficial",
+ "origem": {
+  "ficheiro": "data/raw/municipio-coimbra/smtuc-gtfs/20261012-103154-263d6c74/smtuc-static-gtfs-20260918-222705-277231-3141209e.zip",
+  "sha256": "697e4cd6f805a42f016a1b90a0dd285542f5a02306456522668564cd09baff41",
+  "versao": "20261012-103154-263d6c74",
+  "url": "https://dados.gov.pt/s/resources/gtfs-estaticos-servicos-municipalizados-de-transportes-urbanos-de-coimbra/20261012-103154-263d6c74/smtuc-static-gtfs-20260918-222705-277231-3141209e.zip",
+  "verificacoes_no_download": "sha1+tamanho=catalogo;origem_agit_smtuc=sim;identidade"
+ },
+ "ignorados_do_zip": [],
+ "versionado": false,
+ "transformacoes": [
+  {
+   "passo": "PROPOSTA (hipotético): alterações à rede SMTUC",
+   "ficheiro": "data/propostas/E1.json",
+   "sha256": "d241328a44707e7da5b37f0acf03680fa408c6aa175c22cc825c4f90a670636d",
+   "proposta": "E1",
+   "descricao": "A 7 deixa de fazer o troço HUC - Praça da República, a par da Linha do Hospital, e passa a acabar e a começar nos HUC; duas viagens novas da 21R para Taveiro (07:50 e 09:05), onde não havia partidas da cidade entre 07:25 e 08:35 nem entre 08:35 e 09:35",
+   "operacoes": [
+    {
+     "op": "encurtar",
+     "linha": "7",
+     "paragens_removidas": [
+      "1598",
+      "1612",
+      "1620",
+      "1625",
+      "1626",
+      "1627",
+      "1628",
+      "1647",
+      "1729",
+      "1730",
+      "1742",
+      "1743",
+      "1746",
+      "1749",
+      "1750",
+      "2115",
+      "9026"
+     ],
+     "novos_terminais": {
+      "H. U. C. - Este (1726)": 0,
+      "H. U. C. - Este (1727)": 82
+     },
+     "viagens": 412,
+     "viagens_no_dia": 101,
+     "passagens_removidas": 3710,
+     "horas_retiradas_no_dia": 17.5553,
+     "motivo": "Entre os HUC e a Praça da República a 7 corre a par da Linha do Hospital (Celas, Sereia, República) e de 6, 16, 16G, 19T, 29, 36: passa a acabar e a começar no terminal HUC - Este, com transbordo para o metro."
+    },
+    {
+     "op": "reforcar",
+     "linha": "21R",
+     "modelo": "21R_0_1|D5|0720_0750|C113|S67|V78",
+     "modelo_origem": "1500 (Beira Rio)",
+     "modelo_partida": "07:20:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.5,
+     "motivo": "Para o Parque Industrial de Taveiro (Critical Software, IKEA), da cidade para Arzila não há partidas entre 07:25 e 08:35 nem entre 08:35 e 09:35."
+    },
+    {
+     "op": "reforcar",
+     "linha": "21R",
+     "modelo": "21R_A_1|D5|0835_0915|C113|S67|V78",
+     "modelo_origem": "1500 (Beira Rio)",
+     "modelo_partida": "08:35:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.6667,
+     "motivo": "Para o Parque Industrial de Taveiro (Critical Software, IKEA), da cidade para Arzila não há partidas entre 07:25 e 08:35 nem entre 08:35 e 09:35."
+    }
+   ],
+   "orcamento": {
+    "dia": "2026-11-09",
+    "autocarros_hora_retirados": 17.5553,
+    "autocarros_hora_acrescentados": 1.1667,
+    "saldo": 16.3886
+   },
+   "exequibilidade": {
+    "raio_terminal_m": 200.0,
+    "janela_modelo_min": 60.0,
+    "raio_metro_m": 240.0,
+    "metro": "metro/fase3_planeado_20261111",
+    "paragens_que_perdem_passagens": 17,
+    "paragens_que_perdem_mais": [
+     {
+      "paragem": "Pr. República (1625)",
+      "perde": 101,
+      "ficam": 31,
+      "metro_m": 82
+     },
+     {
+      "paragem": "Pr. República (1598)",
+      "perde": 51,
+      "ficam": 215,
+      "metro_m": 31
+     },
+     {
+      "paragem": "Rua Santa Teresa (Largo de Santana) (1626)",
+      "perde": 51,
+      "ficam": 169,
+      "metro_m": 444
+     },
+     {
+      "paragem": "Rua Alexandre Herculano (1627)",
+      "perde": 51,
+      "ficam": 289,
+      "metro_m": 270
+     },
+     {
+      "paragem": "I.P.O. (1729)",
+      "perde": 51,
+      "ficam": 71,
+      "metro_m": 285
+     },
+     {
+      "paragem": "Afonso Henriques 1 (1742)",
+      "perde": 51,
+      "ficam": 129,
+      "metro_m": 134
+     },
+     {
+      "paragem": "Afonso Henriques 2 (1743)",
+      "perde": 51,
+      "ficam": 129,
+      "metro_m": 262
+     },
+     {
+      "paragem": "B.C.G. (1749)",
+      "perde": 51,
+      "ficam": 58,
+      "metro_m": 193
+     },
+     {
+      "paragem": "Af.Henriques 3 (2115)",
+      "perde": 51,
+      "ficam": 129,
+      "metro_m": 443
+     },
+     {
+      "paragem": "Cruz de Celas (9026)",
+      "perde": 51,
+      "ficam": 129,
+      "metro_m": 191
+     }
+    ],
+    "maximo_em_curso": {
+     "antes": 99,
+     "antes_as": "08:15:00",
+     "depois": 99,
+     "depois_as": "08:15:00"
+    },
+    "metro_stops_sha256": "3adf833d8d5bd50a48f8b8de14a13052acb0e86249214a2833103de21919904c"
+   }
+  }
+ ],
+ "ficheiros": {
+  "agency.txt": "babb936489b428f2bb49600c41e1251386a5f270b9bebf914d2eb9bd8485d07b",
+  "calendar.txt": "df53464dd12a0cd9a1f91ce4b88cd8fb4574119c356794a457e7df7d201f6ce5",
+  "calendar_dates.txt": "7bdc934a68937eb37dfba3c3a252d61e590fb5880ead65fa9262a542a8b6523d",
+  "feed_info.txt": "924fff8486c4e0857046aeff170be83d797f77bb321468426b865beb45a156ad",
+  "routes.txt": "10eee22d2f07acd3a59b2e10f29883dde270ae374ea11617e239e37ba120a396",
+  "shapes.txt": "7e30dd9d8ddaab143f2dac7c69e6360946483a40445114633df5ed7b72a5ae2a",
+  "stop_times.txt": "e2be2cd0c900d6eb3f2a7a79ce9224b75c99940e006d0816fbefd79a5877f5e0",
+  "stops.txt": "a0db0effe5d4e0da873f06aeafc8884dac45e487ee7f66811a842203fb165070",
+  "trips.txt": "ba573005a1afce80ab61ece382941376194b2b670e6a3977f09d927552a126aa"
+ },
+ "impressao_digital": "fda1ef78b840a868",
+ "construido_por": "scripts/build_feeds.py",
+ "commit": "c1017f7+alterações"
+}

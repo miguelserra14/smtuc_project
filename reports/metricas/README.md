@@ -28,6 +28,9 @@ Gerados por `scripts/snapshot_metrics.py` e `scripts/search_phase_shift.py`. Os 
 | `n2_isocronas_nos_<cenário>.csv` (antes, antes_sem54, fase2_ep212, fase2) | **Isócronas a partir dos nós de integração** (N2.4, 2026-11-26; secção opcional `isocrona_nos`): estações Portagem e Portela, média das partidas de 10 em 10 min das 07:30 às 09:20 |
 | `planeado_fase3.csv`, `planeado_fase3_metade.csv` | **PLANEADOS** (N3.3, 2026-11-27): cenários `fase3` (D) e `fase3_metade` (sensibilidade) = C com o metro planeado da Linha do Hospital (mesmo SMTUC Ep225, mesmo dia). Todas as secções, incluindo as opcionais `redundancia` e `isocrona_nos`. Não são dados oficiais |
 | `n3_isocrona_huc_fase2.csv`, `n3_isocrona_huc_fase3.csv`, `n3_isocrona_huc_fase3_metade.csv` | N3.4 (2026-11-27): secção opcional `isocrona_huc` em C, D e na sensibilidade - isócronas a partir do ponto FIXO dos Hospitais (H.U.C.) (`config.HOSPITAL_ISOCHRONE_ORIGIN`, a estação do KMZ), média das partidas 07:30-09:20 |
+| `proposta_e1.csv`, `proposta_e2.csv`, `proposta_e3.csv` | N4.5 (2026-11-28): secções por omissão dos cenários E1-E3 (HIPOTÉTICOS: D com o SMTUC de `data/propostas/E<n>.json`) |
+| `n4_redundancia_fase3.csv`, `n4_redundancia_proposta_e1.csv` .. `_e3.csv` | N4.5: secção opcional `redundancia` em D e nas propostas |
+| `n4_acesso_poi_proposta_e1.csv` .. `_e3.csv` | N4.5: secção opcional `acesso_poi` nas propostas |
 | `n4_acesso_poi_fase2.csv`, `n4_acesso_poi_fase3.csv` | N4.1 (2026-11-28): secção opcional `acesso_poi` em C e D: por ponto de interesse do catálogo (todos os 28), a população que lá CHEGA em ≤ 30 min (pesquisa "chegar até" na vista invertida no tempo), média das chegadas 08:00-09:40 de 20 em 20 min |
 | `diff_oficial_fase1_d24_vs_t3.csv`, `diff_oficial_fase2_vs_t3.csv` | Diferenças do T3 (só colunas `temporal_*`) |
 | `diff_oficial_fase1_desvios_vs_d24.csv` | Diferenças da D2.4 (19 números: só esperas em Portagem e a busca de fase) |
@@ -266,3 +269,11 @@ Para cada um dos 28 pontos de interesse, a população que lá chega em ≤ 30 m
 - **A Linha do Hospital melhora o acesso aos sítios por onde passa:** ao Pediátrico chegam mais 14 591 pessoas (de 50 241 para 64 832), aos HUC mais 10 381, aos Polo III e ao IPO mais 9 000 a 9 500. Nos outros pontos a diferença é pequena.
 - **Os piores servidos ficam iguais de C para D.** O Parque Industrial de Taveiro (incluindo a Critical Software e o IKEA) tem 6 589 pessoas e 68 min em média. A ESTeSC e o Hospital dos Covões rondam as 26 000 pessoas e os 51 min.
 - **Média dos 28 pontos:** 51 903 pessoas em C e 54 390 em D.
+
+## Propostas E1-E3 face a D (N4.5, 2026-11-28; hipotético)
+
+Cada proposta é D com o SMTUC de `data/propostas/E<n>.json`: o mesmo metro planeado e o mesmo dia útil, 09/11/2026. Passam todas as regras de exequibilidade do `build_feeds` (máximo de 99 viagens em curso às 08:15, igual a D).
+
+- **Acesso, em pessoas que chegam em ≤ 30 min.** Taveiro (Parque Industrial, Critical Software, IKEA) sobe de 6 589 para 8 599 nas três; a ESAC sobe de 44 511 para 47 510 e o ISCAC de 38 710 para 39 637. No E1 o IPO desce de 63 934 para 63 546. O E3 também sobe o Polo II (41 711 → 42 442), o IPN (51 892 → 52 287) e o ISEC (48 390 → 48 729). Média dos 28 pontos: 54 390 em D, 54 717 no E1, 54 744 no E2 e 54 799 no E3.
+- **Redundância.** Os autocarros·hora a par do metro num dia útil passam de 185,7 em D para 180,4 no E1, 175,2 no E2 e 178,1 no E3; o E3 gasta parte das horas libertadas no 2.º autocarro da 54. A rede corre 1 017,0 autocarros·hora em D, 1 000,6 no E1, 999,3 no E2 e 1 011,7 no E3.
+- **54, só no E3.** No horário "atual" do E3, com o 2.º autocarro real fora da ponta, a espera mediana metro→autocarro em Portagem desce de 19,0 para 13,7 min. Em Portela fica praticamente igual (19,8 → 19,0), mas a parte das esperas até 10 min sobe de 20,7 % para 37,9 %. Na proposta "melhorado" de D (2.º autocarro o dia todo, simulado) a mediana era 9,1 min em Portagem: a diferença é a ponta da manhã, onde não há autocarro livre.

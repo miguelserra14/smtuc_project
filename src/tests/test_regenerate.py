@@ -221,6 +221,15 @@ def test_comparison_section_writes_page_and_csv(monkeypatch: pytest.MonkeyPatch,
 
     planned = {name: _planned(name) for name in ("fase3", "fase3_metade")}
 
+    def _proposal(name: str):
+        # N4.5: proposta = o snapshot de D com outro SMTUC (mesmo metro, mesmo dia).
+        snap = planned["fase3"].copy()
+        snap.loc[snap["metric"] == "cenario", "value"] = name
+        snap.loc[snap["metric"] == "smtuc", "value"] = f"smtuc_{name}"
+        return snap
+
+    planned.update({f"proposta_e{n}": _proposal(f"proposta_e{n}") for n in (1, 2, 3)})
+
     monkeypatch.setattr(regen, "_require_dataset", lambda d: Path("."))
     monkeypatch.setattr(regen, "require_geo_stack", lambda: None)
     monkeypatch.setattr(regen, "require_bgri_data", lambda: Path("."))

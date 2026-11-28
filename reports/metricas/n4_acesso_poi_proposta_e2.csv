@@ -1,0 +1,169 @@
+section,key,metric,value
+meta,snapshot,fase,n4_acesso_poi_proposta_e2
+meta,snapshot,cenario,proposta_e2
+meta,snapshot,criado_em,2026-11-28
+meta,snapshot,commit,c1017f7+alterações
+meta,dados,smtuc,smtuc_proposta_e2
+meta,dados,metro,metro_fase3_planeado
+meta,dados,pasta_smtuc,data/gtfs/smtuc/proposta_e2_ep225
+meta,dados,impressao_digital_smtuc,83a0324a400e9444
+meta,dados,pasta_metro,data/gtfs/metro/fase3_planeado_20261111
+meta,dados,impressao_digital_metro,b7982e9dad0502be
+meta,dados,dia_referencia,2026-11-09
+meta,dados,hora_isocrona,08:20:00
+meta,parametros,WALK_SPEED_M_MIN,80
+meta,parametros,CATCHMENT_M,500
+meta,parametros,TRANSFER_BUFFER_MIN,1
+meta,parametros,FREQUENCY_WINDOW_START_H,7
+meta,parametros,FREQUENCY_WINDOW_END_H,20
+meta,parametros,TEMPORAL_OVERLAP_MAX_MIN,5
+meta,parametros,SPATIAL_OVERLAP_WALK_MIN,3
+meta,parametros,STADIUM_RADIUS_M,2000
+meta,parametros,REACHABILITY_MAX_MIN,60
+meta,parametros,REACHABILITY_MAX_TRANSFERS,2
+meta,parametros,LINE_54_OPTIMIZED_PHASE_SHIFT_MIN,-10
+meta,parametros,LINE_54_MELHORADO_PHASE_SHIFT_MIN,0
+acesso_poi,Hospitais da Universidade de Coimbra (HUC) - ULS Coimbra | origem,chegadas,08:00:00-09:40:00/6
+acesso_poi,Hospitais da Universidade de Coimbra (HUC) - ULS Coimbra | total,populacao_acesso_media,64459.6667
+acesso_poi,Hospitais da Universidade de Coimbra (HUC) - ULS Coimbra | total,populacao_acesso_min,61838
+acesso_poi,Hospitais da Universidade de Coimbra (HUC) - ULS Coimbra | total,populacao_acesso_max,69127
+acesso_poi,Hospitais da Universidade de Coimbra (HUC) - ULS Coimbra | total,tempo_medio_ponderado_min,39.3642
+acesso_poi,Hospital Geral - Covões (ULS Coimbra) | origem,chegadas,08:00:00-09:40:00/6
+acesso_poi,Hospital Geral - Covões (ULS Coimbra) | total,populacao_acesso_media,26495.8333
+acesso_poi,Hospital Geral - Covões (ULS Coimbra) | total,populacao_acesso_min,22847
+acesso_poi,Hospital Geral - Covões (ULS Coimbra) | total,populacao_acesso_max,34776
+acesso_poi,Hospital Geral - Covões (ULS Coimbra) | total,tempo_medio_ponderado_min,51.2295
+acesso_poi,Maternidade Doutor Daniel de Matos (ULS Coimbra) | origem,chegadas,08:00:00-09:40:00/6
+acesso_poi,Maternidade Doutor Daniel de Matos (ULS Coimbra) | total,populacao_acesso_media,65739.3333
+acesso_poi,Maternidade Doutor Daniel de Matos (ULS Coimbra) | total,populacao_acesso_min,62711
+acesso_poi,Maternidade Doutor Daniel de Matos (ULS Coimbra) | total,populacao_acesso_max,72921
+acesso_poi,Maternidade Doutor Daniel de Matos (ULS Coimbra) | total,tempo_medio_ponderado_min,37.7685
+acesso_poi,Hospital Pediátrico de Coimbra (ULS Coimbra) | origem,chegadas,08:00:00-09:40:00/6
+acesso_poi,Hospital Pediátrico de Coimbra (ULS Coimbra) | total,populacao_acesso_media,64831.6667
+acesso_poi,Hospital Pediátrico de Coimbra (ULS Coimbra) | total,populacao_acesso_min,61933
+acesso_poi,Hospital Pediátrico de Coimbra (ULS Coimbra) | total,populacao_acesso_max,71162
+acesso_poi,Hospital Pediátrico de Coimbra (ULS Coimbra) | total,tempo_medio_ponderado_min,39.3993
+acesso_poi,IPO Coimbra (Instituto Português de Oncologia) | origem,chegadas,08:00:00-09:40:00/6
+acesso_poi,IPO Coimbra (Instituto Português de Oncologia) | total,populacao_acesso_media,63934.3333
+acesso_poi,IPO Coimbra (Instituto Português de Oncologia) | total,populacao_acesso_min,61792
+acesso_poi,IPO Coimbra (Instituto Português de Oncologia) | total,populacao_acesso_max,69127
+acesso_poi,IPO Coimbra (Instituto Português de Oncologia) | total,tempo_medio_ponderado_min,39.2561
+acesso_poi,Universidade de Coimbra - Polo I - Faculdade de Letras | origem,chegadas,08:00:00-09:40:00/6
+acesso_poi,Universidade de Coimbra - Polo I - Faculdade de Letras | total,populacao_acesso_media,76431.3333
+acesso_poi,Universidade de Coimbra - Polo I - Faculdade de Letras | total,populacao_acesso_min,71339
+acesso_poi,Universidade de Coimbra - Polo I - Faculdade de Letras | total,populacao_acesso_max,81155
+acesso_poi,Universidade de Coimbra - Polo I - Faculdade de Letras | total,tempo_medio_ponderado_min,35.5672
+acesso_poi,"Universidade de Coimbra - Polo I - resto (Direito, Psicologia, Reitoria e serviços centrais) | origem",chegadas,08:00:00-09:40:00/6
+acesso_poi,"Universidade de Coimbra - Polo I - resto (Direito, Psicologia, Reitoria e serviços centrais) | total",populacao_acesso_media,76431.3333
+acesso_poi,"Universidade de Coimbra - Polo I - resto (Direito, Psicologia, Reitoria e serviços centrais) | total",populacao_acesso_min,71339
+acesso_poi,"Universidade de Coimbra - Polo I - resto (Direito, Psicologia, Reitoria e serviços centrais) | total",populacao_acesso_max,81155
+acesso_poi,"Universidade de Coimbra - Polo I - resto (Direito, Psicologia, Reitoria e serviços centrais) | total",tempo_medio_ponderado_min,35.5672
+acesso_poi,Faculdade de Economia da Universidade de Coimbra (FEUC) | origem,chegadas,08:00:00-09:40:00/6
+acesso_poi,Faculdade de Economia da Universidade de Coimbra (FEUC) | total,populacao_acesso_media,66059.6667
+acesso_poi,Faculdade de Economia da Universidade de Coimbra (FEUC) | total,populacao_acesso_min,63332
+acesso_poi,Faculdade de Economia da Universidade de Coimbra (FEUC) | total,populacao_acesso_max,74015
+acesso_poi,Faculdade de Economia da Universidade de Coimbra (FEUC) | total,tempo_medio_ponderado_min,37.4777
+acesso_poi,Universidade de Coimbra - Polo II - Faculdade de Ciências e Tecnologia (FCTUC) | origem,chegadas,08:00:00-09:40:00/6
+acesso_poi,Universidade de Coimbra - Polo II - Faculdade de Ciências e Tecnologia (FCTUC) | total,populacao_acesso_media,41710.8333
+acesso_poi,Universidade de Coimbra - Polo II - Faculdade de Ciências e Tecnologia (FCTUC) | total,populacao_acesso_min,32333
+acesso_poi,Universidade de Coimbra - Polo II - Faculdade de Ciências e Tecnologia (FCTUC) | total,populacao_acesso_max,59293
+acesso_poi,Universidade de Coimbra - Polo II - Faculdade de Ciências e Tecnologia (FCTUC) | total,tempo_medio_ponderado_min,47.9821
+acesso_poi,Universidade de Coimbra - Polo III - Faculdade de Medicina (FMUC) | origem,chegadas,08:00:00-09:40:00/6
+acesso_poi,Universidade de Coimbra - Polo III - Faculdade de Medicina (FMUC) | total,populacao_acesso_media,61760.3333
+acesso_poi,Universidade de Coimbra - Polo III - Faculdade de Medicina (FMUC) | total,populacao_acesso_min,53410
+acesso_poi,Universidade de Coimbra - Polo III - Faculdade de Medicina (FMUC) | total,populacao_acesso_max,70010
+acesso_poi,Universidade de Coimbra - Polo III - Faculdade de Medicina (FMUC) | total,tempo_medio_ponderado_min,40.1414
+acesso_poi,Universidade de Coimbra - Polo III - Faculdade de Farmácia (FFUC) | origem,chegadas,08:00:00-09:40:00/6
+acesso_poi,Universidade de Coimbra - Polo III - Faculdade de Farmácia (FFUC) | total,populacao_acesso_media,61760.3333
+acesso_poi,Universidade de Coimbra - Polo III - Faculdade de Farmácia (FFUC) | total,populacao_acesso_min,53410
+acesso_poi,Universidade de Coimbra - Polo III - Faculdade de Farmácia (FFUC) | total,populacao_acesso_max,70010
+acesso_poi,Universidade de Coimbra - Polo III - Faculdade de Farmácia (FFUC) | total,tempo_medio_ponderado_min,40.1414
+acesso_poi,"Universidade de Coimbra - Faculdade de Ciências do Desporto e Educação Física (FCDEF, no Estádio Universitário) | origem",chegadas,08:00:00-09:40:00/6
+acesso_poi,"Universidade de Coimbra - Faculdade de Ciências do Desporto e Educação Física (FCDEF, no Estádio Universitário) | total",populacao_acesso_media,66582
+acesso_poi,"Universidade de Coimbra - Faculdade de Ciências do Desporto e Educação Física (FCDEF, no Estádio Universitário) | total",populacao_acesso_min,64457
+acesso_poi,"Universidade de Coimbra - Faculdade de Ciências do Desporto e Educação Física (FCDEF, no Estádio Universitário) | total",populacao_acesso_max,73584
+acesso_poi,"Universidade de Coimbra - Faculdade de Ciências do Desporto e Educação Física (FCDEF, no Estádio Universitário) | total",tempo_medio_ponderado_min,37.3971
+acesso_poi,IPC - ISEC (Instituto Superior de Engenharia de Coimbra) | origem,chegadas,08:00:00-09:40:00/6
+acesso_poi,IPC - ISEC (Instituto Superior de Engenharia de Coimbra) | total,populacao_acesso_media,48390.3333
+acesso_poi,IPC - ISEC (Instituto Superior de Engenharia de Coimbra) | total,populacao_acesso_min,42162
+acesso_poi,IPC - ISEC (Instituto Superior de Engenharia de Coimbra) | total,populacao_acesso_max,57590
+acesso_poi,IPC - ISEC (Instituto Superior de Engenharia de Coimbra) | total,tempo_medio_ponderado_min,45.9722
+acesso_poi,IPC - ESEC (Escola Superior de Educação) | origem,chegadas,08:00:00-09:40:00/6
+acesso_poi,IPC - ESEC (Escola Superior de Educação) | total,populacao_acesso_media,69552.6667
+acesso_poi,IPC - ESEC (Escola Superior de Educação) | total,populacao_acesso_min,65688
+acesso_poi,IPC - ESEC (Escola Superior de Educação) | total,populacao_acesso_max,74058
+acesso_poi,IPC - ESEC (Escola Superior de Educação) | total,tempo_medio_ponderado_min,36.3308
+acesso_poi,IPC - ISCAC (Coimbra Business School) | origem,chegadas,08:00:00-09:40:00/6
+acesso_poi,IPC - ISCAC (Coimbra Business School) | total,populacao_acesso_media,39637.3333
+acesso_poi,IPC - ISCAC (Coimbra Business School) | total,populacao_acesso_min,26072
+acesso_poi,IPC - ISCAC (Coimbra Business School) | total,populacao_acesso_max,49714
+acesso_poi,IPC - ISCAC (Coimbra Business School) | total,tempo_medio_ponderado_min,44.7851
+acesso_poi,IPC - ESTeSC (Escola Superior de Tecnologia da Saúde) | origem,chegadas,08:00:00-09:40:00/6
+acesso_poi,IPC - ESTeSC (Escola Superior de Tecnologia da Saúde) | total,populacao_acesso_media,25772.8333
+acesso_poi,IPC - ESTeSC (Escola Superior de Tecnologia da Saúde) | total,populacao_acesso_min,22656
+acesso_poi,IPC - ESTeSC (Escola Superior de Tecnologia da Saúde) | total,populacao_acesso_max,30687
+acesso_poi,IPC - ESTeSC (Escola Superior de Tecnologia da Saúde) | total,tempo_medio_ponderado_min,50.8181
+acesso_poi,"IPC - ESAC (Escola Superior Agrária, Bencanta) | origem",chegadas,08:00:00-09:40:00/6
+acesso_poi,"IPC - ESAC (Escola Superior Agrária, Bencanta) | total",populacao_acesso_media,47510
+acesso_poi,"IPC - ESAC (Escola Superior Agrária, Bencanta) | total",populacao_acesso_min,30591
+acesso_poi,"IPC - ESAC (Escola Superior Agrária, Bencanta) | total",populacao_acesso_max,64619
+acesso_poi,"IPC - ESAC (Escola Superior Agrária, Bencanta) | total",tempo_medio_ponderado_min,43.3802
+acesso_poi,"Instituto Pedro Nunes (IPN) + Talkdesk (mesmo edifício, Edifício IPN D) | origem",chegadas,08:00:00-09:40:00/6
+acesso_poi,"Instituto Pedro Nunes (IPN) + Talkdesk (mesmo edifício, Edifício IPN D) | total",populacao_acesso_media,51892.1667
+acesso_poi,"Instituto Pedro Nunes (IPN) + Talkdesk (mesmo edifício, Edifício IPN D) | total",populacao_acesso_min,39940
+acesso_poi,"Instituto Pedro Nunes (IPN) + Talkdesk (mesmo edifício, Edifício IPN D) | total",populacao_acesso_max,63024
+acesso_poi,"Instituto Pedro Nunes (IPN) + Talkdesk (mesmo edifício, Edifício IPN D) | total",tempo_medio_ponderado_min,43.8782
+acesso_poi,"Critical Software (sede atual, Parque Industrial de Taveiro) | origem",chegadas,08:00:00-09:40:00/6
+acesso_poi,"Critical Software (sede atual, Parque Industrial de Taveiro) | total",populacao_acesso_media,8599
+acesso_poi,"Critical Software (sede atual, Parque Industrial de Taveiro) | total",populacao_acesso_min,4544
+acesso_poi,"Critical Software (sede atual, Parque Industrial de Taveiro) | total",populacao_acesso_max,13920
+acesso_poi,"Critical Software (sede atual, Parque Industrial de Taveiro) | total",tempo_medio_ponderado_min,63.2304
+acesso_poi,"Parque Industrial de Taveiro (restantes ~57 empresas, excluindo Critical Software) | origem",chegadas,08:00:00-09:40:00/6
+acesso_poi,"Parque Industrial de Taveiro (restantes ~57 empresas, excluindo Critical Software) | total",populacao_acesso_media,8599
+acesso_poi,"Parque Industrial de Taveiro (restantes ~57 empresas, excluindo Critical Software) | total",populacao_acesso_min,4544
+acesso_poi,"Parque Industrial de Taveiro (restantes ~57 empresas, excluindo Critical Software) | total",populacao_acesso_max,13920
+acesso_poi,"Parque Industrial de Taveiro (restantes ~57 empresas, excluindo Critical Software) | total",tempo_medio_ponderado_min,63.2304
+acesso_poi,Câmara Municipal de Coimbra (Paços do Concelho) | origem,chegadas,08:00:00-09:40:00/6
+acesso_poi,Câmara Municipal de Coimbra (Paços do Concelho) | total,populacao_acesso_media,82131
+acesso_poi,Câmara Municipal de Coimbra (Paços do Concelho) | total,populacao_acesso_min,77358
+acesso_poi,Câmara Municipal de Coimbra (Paços do Concelho) | total,populacao_acesso_max,88099
+acesso_poi,Câmara Municipal de Coimbra (Paços do Concelho) | total,tempo_medio_ponderado_min,33.506
+acesso_poi,Forum Coimbra (centro comercial) | origem,chegadas,08:00:00-09:40:00/6
+acesso_poi,Forum Coimbra (centro comercial) | total,populacao_acesso_media,68547.8333
+acesso_poi,Forum Coimbra (centro comercial) | total,populacao_acesso_min,56682
+acesso_poi,Forum Coimbra (centro comercial) | total,populacao_acesso_max,81651
+acesso_poi,Forum Coimbra (centro comercial) | total,tempo_medio_ponderado_min,38.2813
+acesso_poi,"Alma Shopping (centro comercial, ex-Dolce Vita) | origem",chegadas,08:00:00-09:40:00/6
+acesso_poi,"Alma Shopping (centro comercial, ex-Dolce Vita) | total",populacao_acesso_media,66745.5
+acesso_poi,"Alma Shopping (centro comercial, ex-Dolce Vita) | total",populacao_acesso_min,64693
+acesso_poi,"Alma Shopping (centro comercial, ex-Dolce Vita) | total",populacao_acesso_max,73576
+acesso_poi,"Alma Shopping (centro comercial, ex-Dolce Vita) | total",tempo_medio_ponderado_min,37.3126
+acesso_poi,"CoimbraShopping (centro comercial, Vale das Flores) | origem",chegadas,08:00:00-09:40:00/6
+acesso_poi,"CoimbraShopping (centro comercial, Vale das Flores) | total",populacao_acesso_media,57016.3333
+acesso_poi,"CoimbraShopping (centro comercial, Vale das Flores) | total",populacao_acesso_min,53680
+acesso_poi,"CoimbraShopping (centro comercial, Vale das Flores) | total",populacao_acesso_max,63157
+acesso_poi,"CoimbraShopping (centro comercial, Vale das Flores) | total",tempo_medio_ponderado_min,41.573
+acesso_poi,"IKEA Coimbra (Mondego Retail Park, Taveiro) | origem",chegadas,08:00:00-09:40:00/6
+acesso_poi,"IKEA Coimbra (Mondego Retail Park, Taveiro) | total",populacao_acesso_media,8599
+acesso_poi,"IKEA Coimbra (Mondego Retail Park, Taveiro) | total",populacao_acesso_min,4544
+acesso_poi,"IKEA Coimbra (Mondego Retail Park, Taveiro) | total",populacao_acesso_max,13920
+acesso_poi,"IKEA Coimbra (Mondego Retail Park, Taveiro) | total",tempo_medio_ponderado_min,63.2304
+acesso_poi,IPO Coimbra (Instituto Português de Oncologia) - também local concorrido | origem,chegadas,08:00:00-09:40:00/6
+acesso_poi,IPO Coimbra (Instituto Português de Oncologia) - também local concorrido | total,populacao_acesso_media,63934.3333
+acesso_poi,IPO Coimbra (Instituto Português de Oncologia) - também local concorrido | total,populacao_acesso_min,61792
+acesso_poi,IPO Coimbra (Instituto Português de Oncologia) - também local concorrido | total,populacao_acesso_max,69127
+acesso_poi,IPO Coimbra (Instituto Português de Oncologia) - também local concorrido | total,tempo_medio_ponderado_min,39.2561
+acesso_poi,Mercado Municipal D. Pedro V | origem,chegadas,08:00:00-09:40:00/6
+acesso_poi,Mercado Municipal D. Pedro V | total,populacao_acesso_media,74763.5
+acesso_poi,Mercado Municipal D. Pedro V | total,populacao_acesso_min,70106
+acesso_poi,Mercado Municipal D. Pedro V | total,populacao_acesso_max,85489
+acesso_poi,Mercado Municipal D. Pedro V | total,tempo_medio_ponderado_min,35.8129
+acesso_poi,Estação Coimbra-B | origem,chegadas,08:00:00-09:40:00/6
+acesso_poi,Estação Coimbra-B | total,populacao_acesso_media,74952.8333
+acesso_poi,Estação Coimbra-B | total,populacao_acesso_min,69744
+acesso_poi,Estação Coimbra-B | total,populacao_acesso_max,86458
+acesso_poi,Estação Coimbra-B | total,tempo_medio_ponderado_min,35.3068
+acesso_poi,resumo,pontos,28
+acesso_poi,resumo,populacao_acesso_media_dos_pontos,54744.2976
+meta,snapshot,secoes,acesso_poi
+meta,snapshot,secoes_omitidas,

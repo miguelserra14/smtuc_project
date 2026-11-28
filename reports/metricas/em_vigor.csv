@@ -18,3 +18,13 @@ n3_isocrona_huc_fase3,fase3
 n3_isocrona_huc_fase3_metade,fase3_metade
 n4_acesso_poi_fase2,fase2
 n4_acesso_poi_fase3,fase3
+n4_redundancia_fase3,fase3
+proposta_e1,proposta_e1
+n4_redundancia_proposta_e1,proposta_e1
+n4_acesso_poi_proposta_e1,proposta_e1
+proposta_e2,proposta_e2
+n4_redundancia_proposta_e2,proposta_e2
+n4_acesso_poi_proposta_e2,proposta_e2
+proposta_e3,proposta_e3
+n4_redundancia_proposta_e3,proposta_e3
+n4_acesso_poi_proposta_e3,proposta_e3

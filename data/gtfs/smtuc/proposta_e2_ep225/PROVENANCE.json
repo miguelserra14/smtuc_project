@@ -1,0 +1,212 @@
+{
+ "pasta": "data/gtfs/smtuc/proposta_e2_ep225",
+ "descricao": "PROPOSTA (hipotético) E2: a 6 e a 6F deixam o troço Praça da República - HUC/Pediátrico e passam a acabar na Praça da República; duas viagens novas da 21R para Taveiro. SMTUC Ep225 com as alterações de data/propostas/E2.json. Não é um horário oficial",
+ "origem": {
+  "ficheiro": "data/raw/municipio-coimbra/smtuc-gtfs/20261012-103154-263d6c74/smtuc-static-gtfs-20260918-222705-277231-3141209e.zip",
+  "sha256": "697e4cd6f805a42f016a1b90a0dd285542f5a02306456522668564cd09baff41",
+  "versao": "20261012-103154-263d6c74",
+  "url": "https://dados.gov.pt/s/resources/gtfs-estaticos-servicos-municipalizados-de-transportes-urbanos-de-coimbra/20261012-103154-263d6c74/smtuc-static-gtfs-20260918-222705-277231-3141209e.zip",
+  "verificacoes_no_download": "sha1+tamanho=catalogo;origem_agit_smtuc=sim;identidade"
+ },
+ "ignorados_do_zip": [],
+ "versionado": false,
+ "transformacoes": [
+  {
+   "passo": "PROPOSTA (hipotético): alterações à rede SMTUC",
+   "ficheiro": "data/propostas/E2.json",
+   "sha256": "44445474403cb87ca94de8dd8220808a5aa97bd48cb29dbb4f0912cc0d06cd9e",
+   "proposta": "E2",
+   "descricao": "A 6 e a 6F deixam de fazer o troço Praça da República - HUC/Pediátrico, a par da Linha do Hospital, e passam a acabar e a começar na Praça da República (transbordo para o metro); as mesmas duas viagens novas da 21R para Taveiro",
+   "operacoes": [
+    {
+     "op": "encurtar",
+     "linha": "6",
+     "paragens_removidas": [
+      "1620",
+      "1626",
+      "1627",
+      "1628",
+      "1647",
+      "1724",
+      "1725",
+      "1726",
+      "1727",
+      "1730",
+      "1737",
+      "1740",
+      "1742",
+      "1743",
+      "1746",
+      "1747",
+      "1750",
+      "2105",
+      "2115",
+      "9026"
+     ],
+     "novos_terminais": {
+      "Pr. República (1598)": 0,
+      "Pr. República (1612)": 0
+     },
+     "viagens": 207,
+     "viagens_no_dia": 56,
+     "passagens_removidas": 2177,
+     "horas_retiradas_no_dia": 15.7817,
+     "motivo": "Entre a Praça da República e os HUC/Pediátrico a 6 corre a par da Linha do Hospital: passa a acabar e a começar na Praça da República (terminal), com transbordo para o metro."
+    },
+    {
+     "op": "encurtar",
+     "linha": "6F",
+     "paragens_removidas": [
+      "1620",
+      "1626",
+      "1627",
+      "1628",
+      "1647",
+      "1724",
+      "1725",
+      "1726",
+      "1727",
+      "1729",
+      "1730",
+      "1737",
+      "1742",
+      "1743",
+      "1746",
+      "1747",
+      "1750",
+      "2105",
+      "2115",
+      "9026"
+     ],
+     "novos_terminais": {
+      "Pr. República (1598)": 0,
+      "Pr. República (1612)": 0
+     },
+     "viagens": 45,
+     "viagens_no_dia": 12,
+     "passagens_removidas": 469,
+     "horas_retiradas_no_dia": 3.06,
+     "motivo": "A 6F é a 6 da noite: mesmo encurtamento na Praça da República."
+    },
+    {
+     "op": "reforcar",
+     "linha": "21R",
+     "modelo": "21R_0_1|D5|0720_0750|C113|S67|V78",
+     "modelo_origem": "1500 (Beira Rio)",
+     "modelo_partida": "07:20:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.5,
+     "motivo": "Para o Parque Industrial de Taveiro (Critical Software, IKEA), da cidade para Arzila não há partidas entre 07:25 e 08:35 nem entre 08:35 e 09:35."
+    },
+    {
+     "op": "reforcar",
+     "linha": "21R",
+     "modelo": "21R_A_1|D5|0835_0915|C113|S67|V78",
+     "modelo_origem": "1500 (Beira Rio)",
+     "modelo_partida": "08:35:00",
+     "viagens_novas": 1,
+     "servico": "Dias Úteis:Ep225_Prog1",
+     "horas_acrescentadas_no_dia": 0.6667,
+     "motivo": "Para o Parque Industrial de Taveiro (Critical Software, IKEA), da cidade para Arzila não há partidas entre 07:25 e 08:35 nem entre 08:35 e 09:35."
+    }
+   ],
+   "orcamento": {
+    "dia": "2026-11-09",
+    "autocarros_hora_retirados": 18.8417,
+    "autocarros_hora_acrescentados": 1.1667,
+    "saldo": 17.675
+   },
+   "exequibilidade": {
+    "raio_terminal_m": 200.0,
+    "janela_modelo_min": 60.0,
+    "raio_metro_m": 240.0,
+    "metro": "metro/fase3_planeado_20261111",
+    "paragens_que_perdem_passagens": 21,
+    "paragens_que_perdem_mais": [
+     {
+      "paragem": "H. U. C. - Este (1726)",
+      "perde": 68,
+      "ficam": 145,
+      "metro_m": 70
+     },
+     {
+      "paragem": "Casa da Cultura (1620)",
+      "perde": 34,
+      "ficam": 127,
+      "metro_m": 156
+     },
+     {
+      "paragem": "Rua Santa Teresa (Largo de Santana) (1626)",
+      "perde": 34,
+      "ficam": 186,
+      "metro_m": 444
+     },
+     {
+      "paragem": "Rua Alexandre Herculano (1627)",
+      "perde": 34,
+      "ficam": 306,
+      "metro_m": 270
+     },
+     {
+      "paragem": "Castro Matoso (1628)",
+      "perde": 34,
+      "ficam": 229,
+      "metro_m": 198
+     },
+     {
+      "paragem": "Largo Santana (1647)",
+      "perde": 34,
+      "ficam": 127,
+      "metro_m": 396
+     },
+     {
+      "paragem": "Penedo Meditação (1724)",
+      "perde": 34,
+      "ficam": 110,
+      "metro_m": 190
+     },
+     {
+      "paragem": "Penedo Meditação (1725)",
+      "perde": 34,
+      "ficam": 62,
+      "metro_m": 226
+     },
+     {
+      "paragem": "H. U. C. - Este (1727)",
+      "perde": 34,
+      "ficam": 96,
+      "metro_m": 128
+     },
+     {
+      "paragem": "I.P.O. (1730)",
+      "perde": 34,
+      "ficam": 96,
+      "metro_m": 265
+     }
+    ],
+    "maximo_em_curso": {
+     "antes": 99,
+     "antes_as": "08:15:00",
+     "depois": 99,
+     "depois_as": "08:15:00"
+    },
+    "metro_stops_sha256": "3adf833d8d5bd50a48f8b8de14a13052acb0e86249214a2833103de21919904c"
+   }
+  }
+ ],
+ "ficheiros": {
+  "agency.txt": "babb936489b428f2bb49600c41e1251386a5f270b9bebf914d2eb9bd8485d07b",
+  "calendar.txt": "df53464dd12a0cd9a1f91ce4b88cd8fb4574119c356794a457e7df7d201f6ce5",
+  "calendar_dates.txt": "7bdc934a68937eb37dfba3c3a252d61e590fb5880ead65fa9262a542a8b6523d",
+  "feed_info.txt": "924fff8486c4e0857046aeff170be83d797f77bb321468426b865beb45a156ad",
+  "routes.txt": "10eee22d2f07acd3a59b2e10f29883dde270ae374ea11617e239e37ba120a396",
+  "shapes.txt": "7e30dd9d8ddaab143f2dac7c69e6360946483a40445114633df5ed7b72a5ae2a",
+  "stop_times.txt": "4ea300824a3ed6e217e88a76630fc9fb72374105198b004c33b250044f1f5606",
+  "stops.txt": "a0db0effe5d4e0da873f06aeafc8884dac45e487ee7f66811a842203fb165070",
+  "trips.txt": "b54cd87cea37cba2fe30812705b32d75078b10377ea236af8a1270f2e6ce45c8"
+ },
+ "impressao_digital": "83a0324a400e9444",
+ "construido_por": "scripts/build_feeds.py",
+ "commit": "c1017f7+alterações"
+}
