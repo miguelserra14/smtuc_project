@@ -284,3 +284,42 @@ def test_redundancy_section_writes_rankings_and_measures(monkeypatch: pytest.Mon
     monkeypatch.setattr(regen, "scenario_waste", _boom)
     regen.regenerate_redundancy_html()
     assert len([s for s, _ in regen._FAILURES if s.startswith("redundância ")]) == len(regen.scenario_names())
+
+
+def test_population_section_writes_a_page_per_scenario_and_the_underserved_pages(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    # N4.0: bgri<sufixo>.html por cenário de POPULATION_PAGE_SCENARIOS (o do cenário por omissão
+    # continua bgri.html) e subservico_<a>_vs_<b> por par de UNDERSERVED_PAGES; os cálculos pesados
+    # (zonas BGRI, POI, feeds) são substituídos - escreve só em tmp_path.
+    import types
+
+    from tests.test_underserved_ranking import _stops, _zones
+
+    zones = _zones([("z1", 0, 300, 0), ("z2", 500, 100, 9), ("z3", 1000, 50, 0)])
+    computed = []
+    monkeypatch.setattr(regen, "project_root", lambda: tmp_path)
+    monkeypatch.setattr(regen, "_require_dataset", lambda d: Path("."))
+    monkeypatch.setattr(regen, "require_geo_stack", lambda: None)
+    monkeypatch.setattr(regen, "require_bgri_data", lambda: tmp_path / "bgri.gpkg")
+    monkeypatch.setattr(regen, "_underserved", lambda sc, gpkg: computed.append(sc.name) or zones)
+    monkeypatch.setattr(regen, "filter_zones_by_distance", lambda m, distance_m: m)
+    monkeypatch.setattr(regen, "compute_poi_underservice", lambda **kw: None)
+    titles = {}
+
+    def fake_dashboard(path, merged, merged_2km, day_str, title, stadium_radius_m, poi_df):
+        titles[Path(path).name] = title
+        Path(path).write_text("ok", encoding="utf-8")
+
+    monkeypatch.setattr(regen, "create_population_dashboard_html", fake_dashboard)
+    monkeypatch.setattr(regen, "load_gtfs_cached", lambda d: types.SimpleNamespace(stops=_stops(zones)))
+    regen.regenerate_population_htmls()
+    assert regen._FAILURES == []
+    out = tmp_path / "outputs" / "population"
+    for name in regen.POPULATION_PAGE_SCENARIOS:
+        page = Path(regen.scenario_output_path("bgri.html", name)).name
+        assert (out / page).exists()
+        assert titles[page].endswith(regen.get_scenario(name).display_name)
+    assert (out / "bgri.html").exists()  # o cenário por omissão mantém o nome de sempre
+    for before, after in regen.UNDERSERVED_PAGES:
+        assert (out / f"subservico_{before}_vs_{after}.html").exists() and (out / f"subservico_{before}_vs_{after}.csv").exists()
+    # as zonas de um cenário com painel não se recalculam para a página de subserviço
+    assert len(computed) == len(set(regen.POPULATION_PAGE_SCENARIOS) | {n for p in regen.UNDERSERVED_PAGES for n in p})

@@ -96,6 +96,12 @@ STADIUM_MIN_EXTENSION_PCT = 50.0
 POPULATION_STADIUM_MAP_RADIUS_M = 3000.0
 
 OUTPUTS_POPULATION_DIR = "outputs/population"
+# N4.0: painel de população (heatmap + índice de subserviço) por cenário ->
+# OUTPUTS_POPULATION_DIR/bgri<sufixo>.html (o do cenário por omissão continua bgri.html); e, por
+# par de UNDERSERVED_PAGES, as UNDERSERVED_TOP_N zonas que mais precisam no segundo cenário, com o
+# primeiro ao lado -> OUTPUTS_POPULATION_DIR/subservico_<antes>_vs_<depois>.{html,csv}.
+POPULATION_PAGE_SCENARIOS: tuple[str, ...] = ("antes", "fase3")
+UNDERSERVED_PAGES: tuple[tuple[str, str], ...] = (("fase2", "fase3"),)
 OUTPUTS_OVERLAP_DIR = "outputs/overlap"
 OUTPUTS_INTEGRATION_DIR = "outputs/integration"
 # Comparações lado a lado de dois cenários (D2.5; ver visualizations/scenario_comparison.py): uma

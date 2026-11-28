@@ -35,6 +35,9 @@ from config import (  # noqa: E402
     FREQUENCY_WINDOW_END_H,
     FREQUENCY_WINDOW_START_H,
     OUTPUTS_PLANNED_DIR,
+    POPULATION_PAGE_SCENARIOS,
+    UNDERSERVED_PAGES,
+    UNDERSERVED_TOP_N,
     OUTPUTS_OVERLAP_DIR,
     OUTPUTS_POPULATION_DIR,
     POPULATION_STADIUM_MAP_RADIUS_M,
@@ -194,76 +197,106 @@ def _require_dataset(dataset: str) -> Path:
     return d
 
 
+def _underserved(sc, gpkg):
+    """Zonas BGRI com o índice de subserviço do cenário `sc` (grava o CSV do gap do cenário)."""
+    return compute_underserved_zones(
+        day_str=resolve_reference_day(scenario=sc).strftime("%Y-%m-%d"),
+        catchment_m=CATCHMENT_M,
+        datasets=sc.datasets,
+        bgri_gpkg_path=str(gpkg),
+        bgri_layer="BGRI2021_0603",
+        population_col="N_INDIVIDUOS",
+        output_csv_path=scenario_output_path(f"{OUTPUTS_POPULATION_DIR}/bgri_transport_gap.csv", sc),
+    )
+
+
+def _population_page(sc, gpkg, out_dir: Path):
+    """Painel de população de um cenário -> bgri<sufixo>.html (o do cenário por omissão é
+    bgri.html). Devolve as zonas, para as páginas de subserviço não as recalcularem."""
+    day_str = resolve_reference_day(scenario=sc).strftime("%Y-%m-%d")
+    print(f"[INFO] {sc.name}: dia {day_str}, a calcular as zonas subservidas...")
+    merged = _underserved(sc, gpkg)
+
+    # Filtrar zonas ao raio do painel "Estádio a X km" (POPULATION_STADIUM_MAP_RADIUS_M, já em
+    # metros). Propositadamente separado de STADIUM_RADIUS_M, que é partilhado por outras análises.
+    merged_2km = filter_zones_by_distance(merged, distance_m=POPULATION_STADIUM_MAP_RADIUS_M)
+
+    # Camada opcional de polos de emprego/locais concorridos (só confiança boa/média - ver
+    # points_of_interest.py) para os painéis de índice de subserviço; sem ela os painéis ficam
+    # sem o botão "Com POI"/"Sem POI" (aviso registado).
+    try:
+        poi_df = compute_poi_underservice(day_str=day_str, catchment_m=CATCHMENT_M, datasets=sc.datasets)
+    except Exception as e:
+        _record_warning(f"população {sc.name}", f"camada de pontos de interesse não calculada: {e}")
+        poi_df = None
+
+    dashboard_html = out_dir / Path(scenario_output_path("bgri.html", sc)).name
+    create_population_dashboard_html(
+        dashboard_html,
+        merged,
+        merged_2km,
+        day_str,
+        title=f"Painel de População: {sc.display_name}",
+        stadium_radius_m=POPULATION_STADIUM_MAP_RADIUS_M,
+        poi_df=poi_df,
+    )
+    print(f"[SUCCESS] Dashboard população ({sc.name}): {dashboard_html}")
+    return merged
+
+
 def regenerate_population_htmls() -> None:
-    """Regenera todos os HTMLs da população (BGRI)."""
+    """Painéis de população por cenário de POPULATION_PAGE_SCENARIOS (bgri<sufixo>.html; N4.0) e,
+    por par de UNDERSERVED_PAGES, as zonas que mais precisam no segundo cenário com o primeiro ao
+    lado (subservico_<antes>_vs_<depois>.{html,csv})."""
     print("\n" + "=" * 60)
     print("[INFO] Regenerando HTMLs de População...")
     print("=" * 60)
-    
+
     try:
         require_geo_stack()
     except Exception as e:
         _record_skip("população", f"geostack não disponível: {e}")
         return
-    
     try:
         gpkg = require_bgri_data()
     except Exception as e:
         _record_skip("população", f"dataset BGRI não disponível: {e}")
         return
-    
-    try:
-        # Cenário por omissão: os mesmos feeds e o mesmo dia de referência do overlap e da
-        # integração, para todos os dashboards da mesma execução refletirem o mesmo dia de serviço.
-        sc = get_scenario()
-        day_str = resolve_reference_day(scenario=sc).strftime("%Y-%m-%d")
 
-        print(f"[INFO] Usando data: {day_str}")
-        
-        # Computar zonas subservidas
-        print("[INFO] Computando zonas subservidas...")
-        merged = compute_underserved_zones(
-            day_str=day_str,
-            catchment_m=CATCHMENT_M,
-            datasets=sc.datasets,
-            bgri_gpkg_path=str(gpkg),
-            bgri_layer="BGRI2021_0603",
-            population_col="N_INDIVIDUOS",
-            output_csv_path=scenario_output_path(f"{OUTPUTS_POPULATION_DIR}/bgri_transport_gap.csv", sc),
-        )
-        
-        out_dir = project_root() / OUTPUTS_POPULATION_DIR
-        out_dir.mkdir(parents=True, exist_ok=True)
-        
-        # Filtrar zonas ao raio do painel "Estádio a X km" (POPULATION_STADIUM_MAP_RADIUS_M,
-        # já em metros - não multiplicar). Propositadamente separado de STADIUM_RADIUS_M, que
-        # é partilhado por outras análises (ver comentário em config.py).
-        merged_2km = filter_zones_by_distance(merged, distance_m=POPULATION_STADIUM_MAP_RADIUS_M)
-
-        # Camada opcional de polos de emprego/locais concorridos (só confiança boa/média - ver
-        # points_of_interest.py) para os painéis de índice de subserviço. Falha graciosamente:
-        # sem isto os painéis ficam exatamente como antes, sem o botão "Com POI"/"Sem POI".
+    out_dir = project_root() / OUTPUTS_POPULATION_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+    merged_by_scenario = {}
+    for name in POPULATION_PAGE_SCENARIOS:
+        sc = get_scenario(name)
+        if not _require_dataset(sc.smtuc) or not _require_dataset(sc.metro):
+            _record_skip(f"população {name}", f"datasets GTFS {sc.smtuc}/{sc.metro} não disponíveis")
+            continue
         try:
-            poi_df = compute_poi_underservice(day_str=day_str, catchment_m=CATCHMENT_M, datasets=sc.datasets)
+            merged_by_scenario[name] = _population_page(sc, gpkg, out_dir)
         except Exception as e:
-            _record_warning("população", f"camada de pontos de interesse não calculada: {e}")
-            poi_df = None
+            _record_failure(f"população {name}", e)
 
-        # Criar dashboard de população
-        print("[INFO] Gerando dashboard de população...")
-        dashboard_html = out_dir / "bgri.html"
-        create_population_dashboard_html(
-            dashboard_html,
-            merged,
-            merged_2km,
-            day_str,
-            stadium_radius_m=POPULATION_STADIUM_MAP_RADIUS_M,
-            poi_df=poi_df,
-        )
-        print(f"[SUCCESS] Dashboard população: {dashboard_html}")
-        
-    except Exception as e:
-        _record_failure("população", e)
+    from population.underserved_ranking import coverage_summary, underserved_ranking
+    from visualizations.underserved_page import create_underserved_html
+
+    for before_name, after_name in UNDERSERVED_PAGES:
+        stem = f"subservico_{before_name}_vs_{after_name}"
+        before, after = get_scenario(before_name), get_scenario(after_name)
+        if not all(_require_dataset(d) for d in (before.smtuc, before.metro, after.smtuc, after.metro)):
+            _record_skip(f"população {stem}", "datasets GTFS não disponíveis")
+            continue
+        try:
+            mb = merged_by_scenario[before_name] if before_name in merged_by_scenario else _underserved(before, gpkg)
+            ma = merged_by_scenario[after_name] if after_name in merged_by_scenario else _underserved(after, gpkg)
+            ranking = underserved_ranking(mb, ma, load_gtfs_cached(after.smtuc).stops, top_n=UNDERSERVED_TOP_N)
+            created = create_underserved_html(
+                out_dir / f"{stem}.html", ranking, coverage_summary(mb), coverage_summary(ma),
+                before.display_name, after.display_name, resolve_reference_day(scenario=after).strftime("%d/%m/%Y"),
+                CATCHMENT_M, csv_path=out_dir / f"{stem}.csv",
+            )
+            print(f"[SUCCESS] Zonas que mais precisam ({stem}): {created}")
+        except Exception as e:
+            _record_failure(f"população {stem}", e)
 
 
 def regenerate_overlap_htmls() -> None:
