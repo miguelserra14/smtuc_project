@@ -1,0 +1,32 @@
+tabela,indicador,variante,antes,depois
+indicadores,overlap_resumo/total/overlap_lines,,86,86
+indicadores,overlap_resumo/total/overlap_stations,,115,115
+indicadores,overlap_resumo/total/total_overlap_extension_m,,382826.7,381487.4
+indicadores,overlap_resumo/total/temporal_overlap_pct,,96.11,96.04
+indicadores,isocrona/total/tempo_medio_ponderado_min,,35.6857,35.7055
+indicadores,isocrona/faixa 0-10/populacao,,16633,16633
+indicadores,populacao/sem_oferta/populacao,,13534,13534
+indicadores,isocrona_nos/Portagem | total/tempo_medio_ponderado_min,,33.2841,32.6902
+indicadores,isocrona_nos/Portagem | total/populacao_30min_media,,82424.1667,83372.4167
+indicadores,isocrona_nos/Portela | total/tempo_medio_ponderado_min,,43.8614,43.8482
+indicadores,isocrona_nos/Portela | total/populacao_30min_media,,57436,57436
+indicadores,isocrona_huc/Hospitais (H.U.C.) | total/tempo_medio_ponderado_min,,41.617,41.4314
+indicadores,isocrona_huc/Hospitais (H.U.C.) | total/populacao_30min_media,,60827.9167,60845.3333
+indicadores,redundancia/total/km_metro,,2403.8549,2336.4015
+indicadores,redundancia/total/horas_metro,,185.7225,180.4367
+indicadores,redundancia/desperdicio/ano_t_co2,,563.1849,546.1409
+esperas_54_mediana_min,Portagem metro→autocarro,atual,18.965,18.965
+esperas_54_mediana_min,Portagem metro→autocarro,otimizado,,18.535
+esperas_54_mediana_min,Portagem metro→autocarro,melhorado,,9.08
+esperas_54_mediana_min,Portagem autocarro→metro,atual,4.5,4.5
+esperas_54_mediana_min,Portagem autocarro→metro,otimizado,,4.02
+esperas_54_mediana_min,Portagem autocarro→metro,melhorado,,4.5
+esperas_54_mediana_min,Portagem autocarro→metro (norte) *,atual,5.73,5.73
+esperas_54_mediana_min,Portagem autocarro→metro (norte) *,otimizado,,5.83
+esperas_54_mediana_min,Portagem autocarro→metro (norte) *,melhorado,,5.83
+esperas_54_mediana_min,Portela metro→autocarro,atual,19.75,19.75
+esperas_54_mediana_min,Portela metro→autocarro,otimizado,,19.75
+esperas_54_mediana_min,Portela metro→autocarro,melhorado,,17.68
+esperas_54_mediana_min,Portela autocarro→metro,atual,6.32,6.32
+esperas_54_mediana_min,Portela autocarro→metro,otimizado,,6.28
+esperas_54_mediana_min,Portela autocarro→metro,melhorado,,6.77
