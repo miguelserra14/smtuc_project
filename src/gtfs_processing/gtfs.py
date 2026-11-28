@@ -92,7 +92,56 @@ def parse_dataset_view(dataset: str) -> tuple[str, tuple[str, ...]]:
 
 
 def base_dataset(dataset: str) -> str:
-    return parse_dataset_view(dataset)[0]
+    return parse_dataset_view(split_time_reversed(dataset)[0])[0]
+
+
+# Vista invertida no tempo (N4.1): "<dataset>@invertido" é o feed com cada viagem ao contrário
+# (paragens pela ordem inversa) e cada hora t trocada por TIME_REVERSAL_HORIZON_S - t (chegada e
+# partida trocam de papel). Uma pesquisa "a partir de X às H - T" neste feed é, no feed real, a
+# pesquisa "chegar a X até à hora T": o tempo de cada paragem é T - a partida mais tardia que
+# ainda lá chega a tempo. Assim o mesmo RAPTOR serve para "quem chega a um local de trabalho em
+# <= 30 min" sem um segundo algoritmo. Junta-se a uma vista -sem- ("smtuc-sem-54@invertido").
+TIME_REVERSED_SUFFIX = "@invertido"
+TIME_REVERSAL_HORIZON_S = 48 * 3600  # > qualquer hora GTFS do projeto: as horas invertidas ficam >= 0
+
+
+def time_reversed_view(dataset: str) -> str:
+    """Nome da vista invertida no tempo de `dataset` (não se inverte duas vezes)."""
+    if dataset.endswith(TIME_REVERSED_SUFFIX):
+        raise ValueError(f"{dataset!r} já é uma vista invertida")
+    return f"{dataset}{TIME_REVERSED_SUFFIX}"
+
+
+def split_time_reversed(dataset: str) -> tuple[str, bool]:
+    """`"metro@invertido"` -> `("metro", True)`; outro nome -> `(nome, False)`."""
+    if dataset.endswith(TIME_REVERSED_SUFFIX):
+        return dataset[: -len(TIME_REVERSED_SUFFIX)], True
+    return dataset, False
+
+
+def _format_seconds(seconds: pd.Series) -> pd.Series:
+    s = seconds.astype("int64")
+    return ((s // 3600).map("{:02d}".format) + ":" + (s % 3600 // 60).map("{:02d}".format) + ":"
+            + (s % 60).map("{:02d}".format))
+
+
+def reverse_time(gtfs: "GTFSData", horizon_s: int = TIME_REVERSAL_HORIZON_S) -> "GTFSData":
+    """Cópia do feed invertida no tempo (ver TIME_REVERSED_SUFFIX): em cada viagem a ordem das
+    paragens inverte-se (stop_sequence = máximo - sequência, por viagem) e a chegada passa a ser
+    `horizon_s` - partida e a partida `horizon_s` - chegada. Paragens, viagens e calendários ficam
+    iguais. Levanta ValueError se alguma hora passar de `horizon_s`."""
+    st = gtfs.stop_times.copy()
+    if len(st) and int(max(st["arrival_seconds"].max(), st["departure_seconds"].max())) > horizon_s:
+        raise ValueError(f"horas acima de {horizon_s} s: não é possível inverter com este horizonte")
+    seq = pd.to_numeric(st["stop_sequence"])
+    st["stop_sequence"] = (seq.groupby(st["trip_id"]).transform("max") - seq).astype("int64")
+    arr, dep = st["arrival_seconds"].astype("int64"), st["departure_seconds"].astype("int64")
+    st["arrival_seconds"] = horizon_s - dep
+    st["departure_seconds"] = horizon_s - arr
+    st["arrival_time"] = _format_seconds(st["arrival_seconds"])
+    st["departure_time"] = _format_seconds(st["departure_seconds"])
+    return GTFSData(routes=gtfs.routes, trips=gtfs.trips, stop_times=st, stops=gtfs.stops, shapes=gtfs.shapes,
+                    calendar=gtfs.calendar, calendar_dates=gtfs.calendar_dates)
 
 
 def exclude_lines(gtfs: GTFSData, lines: tuple[str, ...], dataset: str = "") -> GTFSData:
@@ -197,13 +246,17 @@ def load_gtfs(source_dir: Optional[str] = None, dataset: str = "nd") -> GTFSData
     )
 
 
-@lru_cache(maxsize=8)
+@lru_cache(maxsize=16)  # 6 cenários + vistas (-sem-, @invertido)
 def load_gtfs_cached(dataset: str) -> GTFSData:
     """`load_gtfs(dataset=...)` com cache em memória - a ÚNICA cache de feeds do projeto (antes
     overlap_db e transit tinham cada um a sua, e lines_map/operations_population voltavam a ler
     os ficheiros). O GTFSData devolvido é partilhado: quem o usa NÃO pode alterar os DataFrames no
     lugar (trabalhar sobre `.copy()`). `load_gtfs_cached.cache_clear()` força nova leitura.
-    Uma vista ("<base>-sem-<linhas>") é o feed base filtrado (`exclude_lines`)."""
+    Uma vista ("<base>-sem-<linhas>") é o feed base filtrado (`exclude_lines`); "<x>@invertido"
+    é o feed `x` invertido no tempo (`reverse_time`)."""
+    plain, reversed_ = split_time_reversed(dataset)
+    if reversed_:
+        return reverse_time(load_gtfs_cached(plain))
     base, lines = parse_dataset_view(dataset)
     if lines:
         return exclude_lines(load_gtfs_cached(base), lines, dataset)

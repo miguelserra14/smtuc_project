@@ -74,6 +74,15 @@ NODE_ISOCHRONE_STEP_MIN = 10
 # cenários - em C ainda não há lá estação, por isso C -> D mede o que a Linha do Hospital muda
 # para quem parte dos HUC. Mesma janela de partidas que os nós (NODE_ISOCHRONE_*).
 HOSPITAL_ISOCHRONE_ORIGIN = ("Hospitais (H.U.C.)", 40.220792, -8.410586)
+# Acesso aos locais de trabalho e de convívio (N4.1, snapshot "acesso_poi", population/poi_access.py):
+# população que CHEGA a cada ponto de interesse em <= POI_ACCESS_THRESHOLD_MIN (pesquisa "chegar
+# até", overlap/arrive_by.py), média das horas de chegada de POI_ACCESS_ARRIVAL_START a _END
+# (exclusive) de POI_ACCESS_ARRIVAL_STEP_MIN em POI_ACCESS_ARRIVAL_STEP_MIN minutos - as horas de
+# entrada no trabalho/escola. 20 min de passo: 28 pontos x 6 chegadas ~2 min por cenário.
+POI_ACCESS_ARRIVAL_START = "08:00:00"
+POI_ACCESS_ARRIVAL_END = "10:00:00"
+POI_ACCESS_ARRIVAL_STEP_MIN = 20
+POI_ACCESS_THRESHOLD_MIN = 30
 
 # Origem/destino de exemplo dos testes de percurso (test_overlap.py). Por omissão são pontos
 # PÚBLICOS (Estação Coimbra-B e Polo I, do catálogo population/points_of_interest.py); valores

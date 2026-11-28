@@ -34,6 +34,9 @@ Secções:
                   faixa e tempo médio ponderado (médio, melhor e pior partida) (N2.4).
   isocrona_huc    (opcional) o mesmo a partir dos Hospitais (H.U.C.): coordenada fixa
                   HOSPITAL_ISOCHRONE_ORIGIN do config, igual em todos os cenários (N3.4).
+  acesso_poi      (opcional) por ponto de interesse do catálogo, a população que lá CHEGA em
+                  <= POI_ACCESS_THRESHOLD_MIN (pesquisa "chegar até"), média das horas de
+                  chegada POI_ACCESS_* (N4.1); ~2 min por cenário.
 As secções opcionais ficam fora das por omissão para os registos antigos continuarem comparáveis.
 
 Nada é escrito em outputs/: o cache de métricas é copiado para uma pasta temporária e as tabelas
@@ -72,7 +75,7 @@ import pandas as pd  # noqa: E402
 COLUMNS = ["section", "key", "metric", "value"]
 SECTIONS = ("linhas", "overlap_resumo", "esperas_54", "busca_fase_54", "isocrona", "populacao")
 # Secções que só entram quando pedidas (--secoes): os registos já gravados não as têm.
-OPTIONAL_SECTIONS = ("redundancia", "isocrona_nos", "isocrona_huc")
+OPTIONAL_SECTIONS = ("redundancia", "isocrona_nos", "isocrona_huc", "acesso_poi")
 ALL_SECTIONS = SECTIONS + OPTIONAL_SECTIONS
 DEFAULT_OUT_DIR = ROOT / "reports" / "metricas"
 CURRENT_RECORDS_CSV = DEFAULT_OUT_DIR / "em_vigor.csv"
@@ -263,6 +266,20 @@ def _node_isochrone_rows(snap: Snapshot, node: str, merged, lat: float, lon: flo
         snap.add(section, f"{key}total", "pior_partida_min", max(means))
 
 
+def _poi_access_rows(snap: Snapshot, merged, datasets, day_str: str) -> None:
+    from config import POI_ACCESS_THRESHOLD_MIN
+    from population.poi_access import arrival_deadlines, load_all_points, poi_access
+
+    table = poi_access(merged, load_all_points(), datasets, day_str, arrival_deadlines(), POI_ACCESS_THRESHOLD_MIN)
+    for r in table.itertuples(index=False):
+        key = f"{r.nome} | total"
+        snap.add("acesso_poi", f"{r.nome} | origem", "chegadas", r.chegadas)
+        for col in ("populacao_acesso_media", "populacao_acesso_min", "populacao_acesso_max", "tempo_medio_ponderado_min"):
+            snap.add("acesso_poi", key, col, getattr(r, col))
+    snap.add("acesso_poi", "resumo", "pontos", len(table))
+    snap.add("acesso_poi", "resumo", "populacao_acesso_media_dos_pontos", float(table["populacao_acesso_media"].mean()))
+
+
 def integration_node_origins(metro_dataset: str) -> list[tuple[str, float, float]]:
     """(nó, lat, lon) de cada INTEGRATION_SITES: a estação do metro `metro_stop_ref` no feed."""
     from config import INTEGRATION_SITES
@@ -280,7 +297,7 @@ def integration_node_origins(metro_dataset: str) -> list[tuple[str, float, float
 
 def _section_population(snap: Snapshot, datasets: tuple[str, str], day_str: str, time_str: str, workdir: Path,
                         with_isochrone: bool, with_population: bool, with_nodes: bool = False,
-                        with_hospital: bool = False) -> None:
+                        with_hospital: bool = False, with_poi: bool = False) -> None:
     from config import POPULATION_STADIUM_MAP_RADIUS_M, REACHABILITY_MAX_TRANSFERS, STADIUM_COORD
     from overlap.overlap import compute_bgri_reachability_now
     from population.data_processing import compute_underserved_zones, filter_zones_by_distance
@@ -325,6 +342,9 @@ def _section_population(snap: Snapshot, datasets: tuple[str, str], day_str: str,
 
         name, lat, lon = HOSPITAL_ISOCHRONE_ORIGIN
         _node_isochrone_rows(snap, str(name), merged, float(lat), float(lon), datasets, day_str, section="isocrona_huc")
+
+    if with_poi:
+        _poi_access_rows(snap, merged, datasets, day_str)
 
 
 # --------------------------------------------------------------------------- snapshot
@@ -429,13 +449,15 @@ def take_snapshot(phase: str, smtuc: str | None = None, metro: str | None = None
             print("[snapshot] esperas da 54" + (" + busca de fase (meio ciclo)" if "busca_fase_54" in sections else "") + "...")
             _section_waits(snap, work, with_search="busca_fase_54" in sections, scenario=sc)
 
-        if {"isocrona", "populacao", "isocrona_nos", "isocrona_huc"} & set(sections):
+        if {"isocrona", "populacao", "isocrona_nos", "isocrona_huc", "acesso_poi"} & set(sections):
             print("[snapshot] população BGRI" + (" + isócronas do estádio" if "isocrona" in sections else "")
                   + (" + isócronas dos nós" if "isocrona_nos" in sections else "")
-                  + (" + isócronas dos HUC" if "isocrona_huc" in sections else "") + "...")
+                  + (" + isócronas dos HUC" if "isocrona_huc" in sections else "")
+                  + (" + acesso aos pontos de interesse" if "acesso_poi" in sections else "") + "...")
             _section_population(snap, (smtuc, metro), day_str, time_str, work,
                                 with_isochrone="isocrona" in sections, with_population="populacao" in sections,
-                                with_nodes="isocrona_nos" in sections, with_hospital="isocrona_huc" in sections)
+                                with_nodes="isocrona_nos" in sections, with_hospital="isocrona_huc" in sections,
+                                with_poi="acesso_poi" in sections)
 
         if "redundancia" in sections:
             print("[snapshot] redundância viagem a viagem...")

@@ -28,6 +28,7 @@ Gerados por `scripts/snapshot_metrics.py` e `scripts/search_phase_shift.py`. Os 
 | `n2_isocronas_nos_<cenário>.csv` (antes, antes_sem54, fase2_ep212, fase2) | **Isócronas a partir dos nós de integração** (N2.4, 2026-11-26; secção opcional `isocrona_nos`): estações Portagem e Portela, média das partidas de 10 em 10 min das 07:30 às 09:20 |
 | `planeado_fase3.csv`, `planeado_fase3_metade.csv` | **PLANEADOS** (N3.3, 2026-11-27): cenários `fase3` (D) e `fase3_metade` (sensibilidade) = C com o metro planeado da Linha do Hospital (mesmo SMTUC Ep225, mesmo dia). Todas as secções, incluindo as opcionais `redundancia` e `isocrona_nos`. Não são dados oficiais |
 | `n3_isocrona_huc_fase2.csv`, `n3_isocrona_huc_fase3.csv`, `n3_isocrona_huc_fase3_metade.csv` | N3.4 (2026-11-27): secção opcional `isocrona_huc` em C, D e na sensibilidade - isócronas a partir do ponto FIXO dos Hospitais (H.U.C.) (`config.HOSPITAL_ISOCHRONE_ORIGIN`, a estação do KMZ), média das partidas 07:30-09:20 |
+| `n4_acesso_poi_fase2.csv`, `n4_acesso_poi_fase3.csv` | N4.1 (2026-11-28): secção opcional `acesso_poi` em C e D: por ponto de interesse do catálogo (todos os 28), a população que lá CHEGA em ≤ 30 min (pesquisa "chegar até" na vista invertida no tempo), média das chegadas 08:00-09:40 de 20 em 20 min |
 | `diff_oficial_fase1_d24_vs_t3.csv`, `diff_oficial_fase2_vs_t3.csv` | Diferenças do T3 (só colunas `temporal_*`) |
 | `diff_oficial_fase1_desvios_vs_d24.csv` | Diferenças da D2.4 (19 números: só esperas em Portagem e a busca de fase) |
 | `busca_fase_54_oficial_fase1_com_38.csv` | Busca de desvio no cenário `antes` com a 38: daria 0 / −10 |
@@ -257,3 +258,11 @@ Página `outputs/redundancia/aumento_fase2_vs_fase3.html` (CSV ao lado, mais `_c
 - **Linhas com mais aumento (autocarros·km/dia):** 7 (+119), 6 (+90), 29 (+55), 37 (+42) e 19T (+24).
 - **Corredores com mais autocarros·km:** Celas – Sereia (92 km, 15 linhas) e Hospitais – Pediátrico (79 km, linhas 6, 6F, 7 e 35).
 - **Duas frequências:** com metade das viagens, o overlap temporal destas linhas desce. Por exemplo, a 7 passa de 98 % para 85 % e a 6F de 89 % para 67 %.
+
+## Acesso aos locais de trabalho e de convívio (N4.1, 2026-11-28)
+
+Para cada um dos 28 pontos de interesse, a população que lá chega em ≤ 30 min de transportes públicos, em média pelas chegadas das 08:00 às 09:40. Usa-se a pesquisa "chegar até": o tempo de cada zona é a hora de chegada menos a partida mais tardia que ainda chega a tempo, e por isso inclui a folga à chegada. O acesso conta para todos os pontos, porque a localização é fiável mesmo quando a estimativa de pessoas tem confiança baixa.
+
+- **A Linha do Hospital melhora o acesso aos sítios por onde passa:** ao Pediátrico chegam mais 14 591 pessoas (de 50 241 para 64 832), aos HUC mais 10 381, aos Polo III e ao IPO mais 9 000 a 9 500. Nos outros pontos a diferença é pequena.
+- **Os piores servidos ficam iguais de C para D.** O Parque Industrial de Taveiro (incluindo a Critical Software e o IKEA) tem 6 589 pessoas e 68 min em média. A ESTeSC e o Hospital dos Covões rondam as 26 000 pessoas e os 51 min.
+- **Média dos 28 pontos:** 51 903 pessoas em C e 54 390 em D.
