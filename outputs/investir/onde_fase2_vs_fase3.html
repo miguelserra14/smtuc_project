@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light only" />
+  <title>Onde investir: Fase 3 (planeado)</title>
+  <!-- Sem recursos externos: a página tem de funcionar offline (parede FeedNPlay) e dentro de
+       um iframe num cartão branco dos slides - por isso fundo claro e as cores da apresentação. -->
+  <style>
+    :root {
+      --ink: #221d13;
+      --muted: #5c574c;
+      --border: #e7e2d8;
+      --card: #ffffff;
+      --card-soft: #faf8f4;
+      --accent: #ffdd2b;
+      --good: #1f7a3a;
+      --good-bg: #e6f4ea;
+      --bad: #a3361f;
+      --bad-bg: #fbe9e4;
+      color-scheme: light only;
+    }
+    html, body { margin: 0; background: var(--card); color: var(--ink); }
+    body {
+      font-family: 'Inter Tight', 'Segoe UI', Tahoma, sans-serif;
+      font-size: clamp(13px, 1.25vw, 17px);
+      line-height: 1.4;
+      padding: 1em 1.2em;
+      box-sizing: border-box;
+    }
+    h2 {
+      font-family: 'Space Mono', 'Courier New', monospace;
+      font-size: 1.05em;
+      margin: 0 0 0.5em;
+      letter-spacing: 0.01em;
+    }
+    section + section { margin-top: 1.4em; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { padding: 0.45em 0.6em; border-bottom: 1px solid var(--border); text-align: right; vertical-align: top; }
+    thead th { background: var(--card-soft); font-size: 0.85em; color: var(--muted); font-weight: 600; border-bottom: 2px solid var(--accent); }
+    thead th span { font-weight: 400; }
+    th[scope="row"], thead th:first-child { text-align: left; font-weight: 500; color: var(--ink); }
+    td { white-space: nowrap; }
+    .trend-melhor { color: var(--good); background: var(--good-bg); font-weight: 600; }
+    .trend-pior { color: var(--bad); background: var(--bad-bg); font-weight: 600; }
+    span.trend-melhor, span.trend-pior { padding: 0 0.3em; border-radius: 3px; }
+    .note { color: var(--muted); font-size: 0.85em; margin: 0.5em 0 0; }
+    .sources { margin-top: 1.4em; }
+    code { font-size: 0.95em; }
+    /* Diferenças de rede (network_diff_page.py): colunas de texto, nome da linha, tabela de contagens. */
+    td.text { text-align: left; white-space: normal; }
+    th .name { font-weight: 400; font-size: 0.8em; color: var(--muted); }
+    table.counts { width: auto; min-width: 50%; margin-top: 0.8em; }
+    .note code { overflow-wrap: anywhere; }
+    /* Redundância (redundancy_page.py): barra proporcional atrás do valor. */
+    td.barcell { position: relative; min-width: 9em; }
+    td.barcell .bar { position: absolute; left: 0; top: 18%; bottom: 18%; background: var(--accent); opacity: 0.55; border-radius: 0 3px 3px 0; }
+    td.barcell .barval { position: relative; }
+    @media (max-width: 560px) {
+      body { padding: 0.75em 0.5em; }
+      th, td { padding: 0.35em 0.3em; }
+      td { white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+
+<section>
+  <h2>O orçamento</h2>
+  <table class="counts">
+    <thead><tr><th scope="col">Fase 3 (planeado), dia útil (09/11/2026)</th><th scope="col">Valor</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Autocarros·hora nos corredores das estações novas</th><td>35,5</td></tr>
+      <tr><th scope="row">Linhas SMTUC que lá correm</th><td>18</td></tr>
+    </tbody>
+  </table>
+  <p class="note">É o tempo de condução que fica ao lado da Linha do Hospital e que pode ser levado para outro sítio (página da capacidade). A proposta da secção 4 não pode acrescentar mais autocarros·hora do que os que retira.</p>
+</section>
+<section>
+  <h2>Os locais onde chega menos gente em Fase 3 (planeado)</h2>
+  <table>
+    <thead><tr><th scope="col">Local</th><th scope="col">Pessoas que chegam em ≤ 30 min<br><span>Como Vou</span></th><th scope="col">Pessoas que chegam em ≤ 30 min<br><span>Fase 3 (planeado)</span></th><th scope="col">Diferença</th><th scope="col">Tempo médio (min)<br><span>Fase 3 (planeado)</span></th><th scope="col">Linhas SMTUC a ≤ 500 m<br><span>viagens no dia, mais primeiro</span></th><th scope="col">Linha com horas nos corredores novos mais perto</th></tr></thead>
+    <tbody><tr><th scope="row">Critical Software (sede atual, Parque Industrial de Taveiro) / Parque Industrial de Taveiro (restantes ~57 empresas, excluindo Critical Software) / IKEA Coimbra (Mondego Retail Park, Taveiro)<br><span>emprego / outro</span></th><td>6 589</td><td>6 589</td><td>=</td><td>68</td><td class="text">21R (16), 21 (14), 21T (12), 21A (3), 32R (2)</td><td>6F a 3 718 m<br><span>1,3 autocarros·hora</span></td></tr><tr><th scope="row">IPC - ESTeSC (Escola Superior de Tecnologia da Saúde)<br><span>emprego</span></th><td>25 773</td><td>25 773</td><td>=</td><td>51</td><td class="text">6 (57), 14T (39), 22 (32), 14 (29), 48 (18), 6F (14) e mais 5</td><td>6 a 58 m<br><span>8,5 autocarros·hora</span></td></tr><tr><th scope="row">Hospital Geral - Covões (ULS Coimbra)<br><span>emprego</span></th><td>26 496</td><td>26 496</td><td>=</td><td>51</td><td class="text">6 (57), 14T (39), 22 (32), 14 (29), 48 (18), 6F (14) e mais 5</td><td>6 a 129 m<br><span>8,5 autocarros·hora</span></td></tr><tr><th scope="row">IPC - ISCAC (Coimbra Business School)<br><span>emprego</span></th><td>38 290</td><td>38 710</td><td class="trend-melhor">+420</td><td>45</td><td class="text">14T (39), 14 (29), 22 (16), 13P (8)</td><td>6 a 1 210 m<br><span>8,5 autocarros·hora</span></td></tr><tr><th scope="row">Universidade de Coimbra - Polo II - Faculdade de Ciências e Tecnologia (FCTUC)<br><span>emprego</span></th><td>41 424</td><td>41 711</td><td class="trend-melhor">+287</td><td>48</td><td class="text">34 (54), 54 (42), 38 (28), 24T (6), 38F (5), 38T (4)</td><td>37 a 1 012 m<br><span>3,3 autocarros·hora</span></td></tr><tr><th scope="row">IPC - ESAC (Escola Superior Agrária, Bencanta)<br><span>emprego</span></th><td>44 040</td><td>44 511</td><td class="trend-melhor">+471</td><td>44</td><td class="text">14T (39), 12 (33), 22 (32), 14 (29), 21R (16), 32 (15) e mais 12</td><td>29 a 1 181 m<br><span>5,4 autocarros·hora</span></td></tr><tr><th scope="row">IPC - ISEC (Instituto Superior de Engenharia de Coimbra)<br><span>emprego</span></th><td>48 359</td><td>48 390</td><td class="trend-melhor">+32</td><td>46</td><td class="text">5 (56), 34 (54), 24T (37), 37 (31), 24 (20), 5T (15) e mais 7</td><td>37 a 362 m<br><span>3,3 autocarros·hora</span></td></tr><tr><th scope="row">Instituto Pedro Nunes (IPN) + Talkdesk (mesmo edifício, Edifício IPN D)<br><span>emprego</span></th><td>51 647</td><td>51 892</td><td class="trend-melhor">+245</td><td>44</td><td class="text">5 (56), 34 (54), 24T (37), 54 (21), 24 (20), 5T (15) e mais 8</td><td>37 a 521 m<br><span>3,3 autocarros·hora</span></td></tr><tr><th scope="row">CoimbraShopping (centro comercial, Vale das Flores)<br><span>outro</span></th><td>56 900</td><td>57 016</td><td class="trend-melhor">+116</td><td>42</td><td class="text">24T (74), 37 (62), 5 (56), 34 (54), 24 (20), 41 (18) e mais 8</td><td>37 a 246 m<br><span>3,3 autocarros·hora</span></td></tr><tr><th scope="row">Universidade de Coimbra - Polo III - Faculdade de Medicina (FMUC) / Universidade de Coimbra - Polo III - Faculdade de Farmácia (FFUC)<br><span>emprego</span></th><td>52 271</td><td>61 760</td><td class="trend-melhor">+9 490</td><td>40</td><td class="text">7 (101), 221 (70), 37 (60), 6 (56), 27 (51), 29 (34) e mais 10</td><td>35 a 212 m<br><span>1,3 autocarros·hora</span></td></tr><tr><th scope="row">IPO Coimbra (Instituto Português de Oncologia) / IPO Coimbra (Instituto Português de Oncologia) - também local concorrido<br><span>emprego / outro</span></th><td>54 873</td><td>63 934</td><td class="trend-melhor">+9 061</td><td>39</td><td class="text">7 (101), 221 (70), 4 (66), 103 (62), 37 (60), 6 (56) e mais 15</td><td>7 a 34 m<br><span>9,4 autocarros·hora</span></td></tr><tr><th scope="row">Hospitais da Universidade de Coimbra (HUC) - ULS Coimbra<br><span>emprego</span></th><td>54 090</td><td>64 470</td><td class="trend-melhor">+10 381</td><td>39</td><td class="text">7 (101), 4 (66), 103 (62), 37 (60), 6 (56), 221 (35) e mais 7</td><td>7 a 104 m<br><span>9,4 autocarros·hora</span></td></tr><tr><th scope="row">Hospital Pediátrico de Coimbra (ULS Coimbra)<br><span>emprego</span></th><td>50 241</td><td>64 832</td><td class="trend-melhor">+14 591</td><td>39</td><td class="text">7 (101), 6 (56), 19T (40), 221 (35), 29 (34), 37 (31) e mais 9</td><td>7 a 139 m<br><span>9,4 autocarros·hora</span></td></tr><tr><th scope="row">Maternidade Doutor Daniel de Matos (ULS Coimbra)<br><span>emprego</span></th><td>64 589</td><td>65 739</td><td class="trend-melhor">+1 151</td><td>38</td><td class="text">7 (101), 103 (62), 5 (56), 6 (56), 24T (37), 29 (34) e mais 21</td><td>37 a 175 m<br><span>3,3 autocarros·hora</span></td></tr><tr><th scope="row">Faculdade de Economia da Universidade de Coimbra (FEUC)<br><span>emprego</span></th><td>65 875</td><td>66 060</td><td class="trend-melhor">+184</td><td>37</td><td class="text">7 (101), 103 (62), 5 (56), 6 (56), 34 (54), 24T (37) e mais 26</td><td>4 a 185 m<br><span>1,6 autocarros·hora</span></td></tr><tr><th scope="row">Universidade de Coimbra - Faculdade de Ciências do Desporto e Educação Física (FCDEF, no Estádio Universitário)<br><span>emprego</span></th><td>66 605</td><td>66 620</td><td class="trend-melhor">+15</td><td>37</td><td class="text">7 (101), 37 (62), 5 (56), 34 (54), 24T (37), 10 (31) e mais 15</td><td>16G a 193 m<br><span>0,5 autocarros·hora</span></td></tr><tr><th scope="row">Alma Shopping (centro comercial, ex-Dolce Vita)<br><span>outro</span></th><td>66 746</td><td>66 746</td><td>=</td><td>37</td><td class="text">7 (101), 37 (62), 5 (56), 34 (54), 24T (37), 10 (31) e mais 16</td><td>7 a 235 m<br><span>9,4 autocarros·hora</span></td></tr><tr><th scope="row">Forum Coimbra (centro comercial)<br><span>outro</span></th><td>66 676</td><td>68 548</td><td class="trend-melhor">+1 872</td><td>38</td><td class="text">14T (78), 12 (33), 14 (29), 38 (29), 48 (18), 21R (16) e mais 16</td><td>6 a 706 m<br><span>8,5 autocarros·hora</span></td></tr><tr><th scope="row">IPC - ESEC (Escola Superior de Educação)<br><span>emprego</span></th><td>69 488</td><td>69 553</td><td class="trend-melhor">+65</td><td>36</td><td class="text">7 (101), 37 (62), 5 (56), 34 (54), 24T (37), 10 (31) e mais 16</td><td>7 a 90 m<br><span>9,4 autocarros·hora</span></td></tr><tr><th scope="row">Mercado Municipal D. Pedro V<br><span>outro</span></th><td>73 836</td><td>74 764</td><td class="trend-melhor">+928</td><td>36</td><td class="text">100E (162), 7 (101), 29 (68), 103 (62), 34 (57), 5 (56) e mais 32</td><td>6 a 94 m<br><span>8,5 autocarros·hora</span></td></tr><tr><th scope="row">Estação Coimbra-B<br><span>outro</span></th><td>74 560</td><td>74 953</td><td class="trend-melhor">+393</td><td>35</td><td class="text">221 (70), 29 (68), 5 (58), 28 (52), 27 (51), 50T (48) e mais 25</td><td>36T a 205 m<br><span>0,5 autocarros·hora</span></td></tr><tr><th scope="row">Universidade de Coimbra - Polo I - Faculdade de Letras / Universidade de Coimbra - Polo I - resto (Direito, Psicologia, Reitoria e serviços centrais)<br><span>emprego</span></th><td>76 039</td><td>76 431</td><td class="trend-melhor">+392</td><td>36</td><td class="text">100E (162), 14T (80), 24T (74), 103 (62), 14 (58), 6 (58) e mais 77</td><td>6 a 355 m<br><span>8,5 autocarros·hora</span></td></tr><tr><th scope="row">Câmara Municipal de Coimbra (Paços do Concelho)<br><span>emprego</span></th><td>81 532</td><td>82 131</td><td class="trend-melhor">+599</td><td>33</td><td class="text">100E (162), 14T (80), 24T (74), 29 (68), 14 (58), 6 (58) e mais 79</td><td>6 a 72 m<br><span>8,5 autocarros·hora</span></td></tr></tbody>
+  </table>
+  <p class="note">Pessoas que chegam = população dos Censos 2021 que chega ao local de transportes públicos (autocarro, metro e a pé) em ≤ 30 min, em média pelas chegadas das 08:00 às 09:40 de 20 em 20 min (hora de entrada no trabalho ou na escola). O tempo de cada zona é a hora de chegada menos a partida mais tardia que ainda chega a tempo, por isso inclui a espera no destino; o tempo médio é o das pessoas que lá chegam, pesado pela população. Locais do catálogo com as mesmas coordenadas aparecem juntos.</p>
+</section>
+<section>
+  <h2>Que linhas com horas nos corredores novos passam perto dos 8 piores</h2>
+  <table>
+    <thead><tr><th scope="col">Linha</th><th scope="col">Critical Software / Parque Industrial de Taveiro / IKEA Coimbra</th><th scope="col">IPC - ESTeSC</th><th scope="col">Hospital Geral - Covões</th><th scope="col">IPC - ISCAC</th><th scope="col">Universidade de Coimbra - Polo II - Faculdade de Ciências e Tecnologia</th><th scope="col">IPC - ESAC</th><th scope="col">IPC - ISEC</th><th scope="col">Instituto Pedro Nunes</th></tr></thead>
+    <tbody><tr><th scope="row">7</th><td>7,7</td><td>3,5</td><td>3,5</td><td>2,7</td><td>1,8</td><td>2,6</td><td>1,1</td><td>1,3</td></tr><tr><th scope="row">6</th><td>4,2</td><td class="trend-melhor">0,1</td><td class="trend-melhor">0,1</td><td>1,2</td><td>2,3</td><td>1,4</td><td>1,7</td><td>1,8</td></tr><tr><th scope="row">29</th><td>6,6</td><td>2,7</td><td>2,8</td><td>1,6</td><td>2,3</td><td>1,2</td><td>1,7</td><td>1,8</td></tr><tr><th scope="row">37</th><td>8,2</td><td>3,9</td><td>3,8</td><td>3,2</td><td>1,0</td><td>3,1</td><td class="trend-melhor">0,4</td><td>0,5</td></tr><tr><th scope="row">4</th><td>7,3</td><td>3,3</td><td>3,4</td><td>2,2</td><td>2,3</td><td>2,0</td><td>1,7</td><td>1,8</td></tr><tr><th scope="row">35</th><td>6,6</td><td>2,7</td><td>2,8</td><td>1,6</td><td>2,8</td><td>1,2</td><td>2,3</td><td>2,4</td></tr><tr><th scope="row">27</th><td>6,6</td><td>2,7</td><td>2,8</td><td>1,6</td><td>2,7</td><td>1,2</td><td>2,1</td><td>2,2</td></tr><tr><th scope="row">6F</th><td>3,7</td><td class="trend-melhor">0,1</td><td class="trend-melhor">0,1</td><td>1,2</td><td>2,3</td><td>1,6</td><td>1,7</td><td>1,8</td></tr><tr><th scope="row">19T</th><td>6,6</td><td>2,7</td><td>2,8</td><td>1,6</td><td>2,3</td><td>1,2</td><td>1,7</td><td>1,8</td></tr><tr><th scope="row">16G</th><td>6,8</td><td>2,7</td><td>2,8</td><td>1,7</td><td>1,8</td><td>1,6</td><td>1,1</td><td>1,3</td></tr><tr><th scope="row">36T</th><td>6,6</td><td>2,8</td><td>2,8</td><td>1,6</td><td>2,3</td><td>1,2</td><td>1,7</td><td>1,8</td></tr><tr><th scope="row">36</th><td>6,6</td><td>2,9</td><td>3,0</td><td>1,6</td><td>2,3</td><td>1,2</td><td>1,7</td><td>1,8</td></tr><tr><th scope="row">16</th><td>6,8</td><td>2,7</td><td>2,8</td><td>1,7</td><td>1,8</td><td>1,6</td><td>1,1</td><td>1,3</td></tr><tr><th scope="row">19R</th><td>6,6</td><td>2,7</td><td>2,8</td><td>1,6</td><td>2,3</td><td>1,2</td><td>1,7</td><td>1,8</td></tr><tr><th scope="row">19</th><td>6,6</td><td>2,7</td><td>2,8</td><td>1,6</td><td>2,3</td><td>1,2</td><td>1,7</td><td>1,8</td></tr><tr><th scope="row">19A</th><td>6,6</td><td>2,7</td><td>2,8</td><td>1,6</td><td>2,3</td><td>1,2</td><td>1,7</td><td>1,8</td></tr><tr><th scope="row">27F</th><td>6,6</td><td>2,7</td><td>2,8</td><td>1,6</td><td>2,3</td><td>1,2</td><td>1,7</td><td>1,8</td></tr><tr><th scope="row">16F</th><td>7,7</td><td>3,5</td><td>3,5</td><td>2,7</td><td>1,8</td><td>2,6</td><td>1,1</td><td>1,3</td></tr></tbody>
+  </table>
+  <p class="note">Distância em km da paragem da linha mais próxima de cada local, no dia útil de referência de Fase 3 (planeado); a verde as que já passam a ≤ 500 m. Linhas ordenadas pelos autocarros·hora nos corredores das estações novas, mais primeiro. Uma linha perto de um local é candidata a reforço (mais viagens) ou a desvio, com as horas que deixa de fazer a par do metro.</p>
+</section>
+<section>
+  <h2>O que fica de fora</h2>
+  <p class="note">As zonas dos Censos mais mal servidas são sobretudo aldeias a mais de 2 km de qualquer paragem SMTUC, que podem ser servidas pelos autocarros regionais (SIT) ou pela CP. Como pesá-las fica para quando o SIT estiver integrado. A lista das zonas dos Censos com menos oferta está na <a href="../population/subservico_fase2_vs_fase3.html">página do subserviço</a>.</p>
+</section>
+<p class="note sources">Dados: Censos 2021 (INE, BGRI); SMTUC / Município de Coimbra; Metro Mondego (AGIT); catálogo de pontos de interesse do projeto (data/points_of_interest.csv).</p>
+
+</body>
+</html>
