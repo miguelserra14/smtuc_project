@@ -261,6 +261,31 @@ def extend_to_hospital(kmz_raw: str, routes: tuple[str, ...], every: int, reason
     return step
 
 
+PROPOSALS_DIR = ROOT / "data" / "propostas"
+
+
+def apply_proposal_file(name: str) -> Callable[[dict[str, Table]], dict]:
+    """PROPOSTA (hipotético; N4.3): aplica `data/propostas/<name>.json` (gtfs_processing/proposal.py:
+    encurtar / cortar / reforçar, tempos do próprio horário, orçamento de autocarros·hora conferido).
+    O sha256 do ficheiro da proposta fica no PROVENANCE: mudá-lo muda o build (pasta nova)."""
+    def step(feed: dict[str, Table]) -> dict:
+        from gtfs_processing.proposal import ProposalError, apply_proposal, load_proposal
+
+        path = PROPOSALS_DIR / f"{name}.json"
+        if not path.exists():
+            raise BuildError(f"proposta {name}: {path} não existe")
+        try:
+            proposal = load_proposal(path)
+            if proposal.nome != name:
+                raise ProposalError(f"o ficheiro {path.name} diz nome={proposal.nome!r}")
+            record = apply_proposal(feed, proposal)
+        except ProposalError as exc:
+            raise BuildError(f"proposta {name}: {exc}") from exc
+        return {"passo": "PROPOSTA (hipotético): alterações à rede SMTUC",
+                "ficheiro": f"data/propostas/{name}.json", "sha256": proposal.sha256, **record}
+    return step
+
+
 @dataclass(frozen=True)
 class Build:
     target: str               # pasta relativa a data/gtfs/
@@ -270,6 +295,26 @@ class Build:
     formato: str = "gtfs"     # "gtfs" (zip GTFS) ou "netex" (zip NeTEx da AGIT -> conversor)
     versionado: bool = True   # False: o bruto e os .txt ficam fora do git (só o PROVENANCE.json)
 
+
+SMTUC_EP225_RAW = "municipio-coimbra/smtuc-gtfs/20261012-103154-263d6c74/smtuc-static-gtfs-20260918-222705-277231-3141209e.zip"
+
+
+def proposal_build(name: str, descricao: str) -> Build:
+    """Pasta de uma proposta (N4.3): o SMTUC Ep225 + o passo PROPOSTA -> smtuc/proposta_<name>_ep225.
+    Fora do git como o Ep225 de que deriva (licença do GTFS do Município por esclarecer)."""
+    return Build(
+        target=f"smtuc/proposta_{name.lower()}_ep225",
+        raw=SMTUC_EP225_RAW,
+        descricao=f"PROPOSTA (hipotético) {name}: {descricao}. SMTUC Ep225 com as alterações de "
+                  f"data/propostas/{name}.json. Não é um horário oficial",
+        steps=(apply_proposal_file(name),),
+        versionado=False,
+    )
+
+
+# Propostas aprovadas pelo utilizador (N4.4), (nome, descrição curta). Cada uma precisa de entrar em
+# config.DATASET_DIRS (test_build_feeds) e num cenário (N4.5).
+PROPOSALS: tuple[tuple[str, str], ...] = ()
 
 BUILDS: tuple[Build, ...] = (
     Build(
@@ -355,13 +400,13 @@ BUILDS: tuple[Build, ...] = (
     ),
     Build(
         target="smtuc/atual_ep225",
-        raw="municipio-coimbra/smtuc-gtfs/20261012-103154-263d6c74/smtuc-static-gtfs-20260918-222705-277231-3141209e.zip",
+        raw=SMTUC_EP225_RAW,
         descricao="SMTUC Ep225 (Ep225_Prog1@202609182223, válido 2026-09-18..2026-11-12): GTFS publicado pelo "
                   "Município de Coimbra, origem provada do NeTEx SMTUC da AGIT (sha256 = source.sha256 da validação). "
                   "Licença não especificada no catálogo: ficheiros fora do git",
         versionado=False,
     ),
-)
+) + tuple(proposal_build(name, descricao) for name, descricao in PROPOSALS)
 
 
 # --------------------------------------------------------------------------- leitura / escrita

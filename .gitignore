@@ -18,3 +18,5 @@ scripts/local_settings.ps1
 data/raw/municipio-coimbra/smtuc-gtfs/
 # ... e o feed construído a partir dele (scripts/build_feeds.py): só o PROVENANCE.json é versionado.
 data/gtfs/smtuc/atual_ep225/*.txt
+# Propostas (N4.3) derivam do GTFS do Município: só o PROVENANCE.json vai para o git
+data/gtfs/smtuc/proposta_*/*.txt
