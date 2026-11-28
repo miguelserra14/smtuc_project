@@ -111,6 +111,15 @@ OUTPUTS_POPULATION_DIR = "outputs/population"
 # primeiro ao lado -> OUTPUTS_POPULATION_DIR/subservico_<antes>_vs_<depois>.{html,csv}.
 POPULATION_PAGE_SCENARIOS: tuple[str, ...] = ("antes", "fase3")
 UNDERSERVED_PAGES: tuple[tuple[str, str], ...] = (("fase2", "fase3"),)
+# N4.2 "onde investir" (population/where_to_invest.py + visualizations/invest_page.py): por par
+# (antes, depois) de INVEST_PAGES, os locais do catálogo de pontos de interesse onde chega menos gente
+# no segundo cenário (acesso POI_ACCESS_*), as linhas SMTUC a <= CATCHMENT_M e as que têm horas nos
+# corredores das estações novas do metro (o orçamento), com uma matriz linha x os INVEST_WORST_N
+# piores locais -> OUTPUTS_INVEST_DIR/onde_<antes>_vs_<depois>.{html,csv}. As zonas dos Censos ficam
+# de fora até se integrar o SIT (decisão do utilizador).
+OUTPUTS_INVEST_DIR = "outputs/investir"
+INVEST_PAGES: tuple[tuple[str, str], ...] = (("fase2", "fase3"),)
+INVEST_WORST_N = 8
 OUTPUTS_OVERLAP_DIR = "outputs/overlap"
 OUTPUTS_INTEGRATION_DIR = "outputs/integration"
 # Comparações lado a lado de dois cenários (D2.5; ver visualizations/scenario_comparison.py): uma

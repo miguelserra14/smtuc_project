@@ -23,6 +23,11 @@ from config import (  # noqa: E402
     CATCHMENT_M,
     COMPARISON_PAIRS,
     INTEGRATION_SITES,
+    INVEST_PAGES,
+    INVEST_WORST_N,
+    OUTPUTS_INVEST_DIR,
+    POI_ACCESS_ARRIVAL_STEP_MIN,
+    POI_ACCESS_THRESHOLD_MIN,
     LINE_54_MELHORADO_PHASE_SHIFT_MIN,
     LINE_54_OPTIMIZED_PHASE_SHIFT_MIN,
     NETWORK_DIFF_PAIRS,
@@ -62,7 +67,7 @@ from gtfs_processing.scenarios import (  # noqa: E402
 from overlap import network_diff  # noqa: E402
 from overlap.overlap import compute_bgri_reachability_now  # noqa: E402
 from overlap.overlap_db import line_metrics_db_path, load_line_metrics_db  # noqa: E402
-from overlap.redundancy import new_stations, scenario_waste  # noqa: E402
+from overlap.redundancy import metro_extension_increase, new_stations, scenario_waste  # noqa: E402
 from overlap.transit import resolve_reference_day  # noqa: E402
 from population.data_processing import (  # noqa: E402
     compute_poi_underservice,
@@ -659,6 +664,61 @@ def regenerate_hospital_line_html() -> None:
         _record_failure(section, e)
 
 
+def regenerate_invest_html() -> None:
+    """Onde investir (N4.2) por par de INVEST_PAGES -> OUTPUTS_INVEST_DIR/onde_<antes>_vs_<depois>.
+    {html,csv}: acesso aos locais do catálogo nos dois cenários (~2 min cada), linhas do horário do
+    segundo e as horas SMTUC nos corredores das estações novas do metro."""
+    section = "onde investir"
+    print("\n" + "=" * 60)
+    print("[INFO] Regenerando a página onde investir...")
+    print("=" * 60)
+    from population.poi_access import arrival_deadlines, load_all_points, poi_access
+    from population.where_to_invest import distance_matrix, group_places, line_passages, lines_near, where_to_invest
+    from visualizations.invest_page import create_invest_html
+
+    try:
+        require_geo_stack()
+        require_bgri_data()
+    except Exception as e:
+        _record_skip(section, str(e))
+        return
+    out_dir = project_root() / OUTPUTS_INVEST_DIR
+    for before_name, after_name in INVEST_PAGES:
+        stem = f"onde_{before_name}_vs_{after_name}"
+        before, after = get_scenario(before_name), get_scenario(after_name)
+        missing = [d for sc in (before, after) for d in sc.datasets if not _require_dataset(d)]
+        if missing:
+            _record_skip(f"{section} {stem}", f"datasets GTFS não disponíveis: {missing}")
+            continue
+        try:
+            places = group_places(load_all_points())
+            deadlines = arrival_deadlines()
+            access = {}
+            for sc in (before, after):
+                day_str = resolve_reference_day(scenario=sc).strftime("%Y-%m-%d")
+                print(f"[INFO] {sc.name}: acesso a {len(places)} locais ({len(deadlines)} chegadas)...")
+                merged = compute_underserved_zones(day_str=day_str, datasets=sc.datasets, output_csv_path=None)
+                access[sc.name] = poi_access(merged, places, sc.datasets, day_str, deadlines, POI_ACCESS_THRESHOLD_MIN)
+            stations = _ordered_new_stations(before_name, after_name)
+            freed = metro_extension_increase(scenario_waste(before), scenario_waste(after), stations)
+            freed = freed[freed["horas_novas"] > 0]
+            day = resolve_reference_day(scenario=after)
+            near = lines_near(places, line_passages(load_gtfs_cached(after.smtuc), day), CATCHMENT_M)
+            table = where_to_invest(access[before_name], access[after_name], places, near, freed)
+            matrix = distance_matrix(near, freed, table["local"].head(INVEST_WORST_N).tolist())
+            created = create_invest_html(
+                out_dir / f"{stem}.html", table, matrix, float(freed["horas_novas"].sum()), int(len(freed)),
+                before.display_name, after.display_name, day.strftime("%d/%m/%Y"), POI_ACCESS_THRESHOLD_MIN,
+                f"das {deadlines[0][:5]} às {deadlines[-1][:5]} de {POI_ACCESS_ARRIVAL_STEP_MIN} em {POI_ACCESS_ARRIVAL_STEP_MIN} min",
+                CATCHMENT_M, underserved_href=(f"../population/subservico_{before_name}_vs_{after_name}.html"
+                                             if (before_name, after_name) in UNDERSERVED_PAGES else None),
+                csv_path=out_dir / f"{stem}.csv",
+            )
+            print(f"[SUCCESS] Onde investir ({stem}): {created}")
+        except Exception as e:
+            _record_failure(f"{section} {stem}", e)
+
+
 def _ordered_new_stations(before_name: str, after_name: str) -> tuple[str, ...]:
     """Estações novas do metro de `after`, pela ordem da Linha do Hospital a subir quando lá estão."""
     from gtfs_processing.kmz import HOSPITAL_UP
@@ -779,6 +839,7 @@ def main() -> None:
     regenerate_network_diff_html()
     regenerate_redundancy_html()
     regenerate_hospital_line_html()
+    regenerate_invest_html()
     regenerate_master_dashboard()
     regenerate_presentation_dashboard()
     regenerate_feednplay_dashboard()
