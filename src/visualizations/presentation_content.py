@@ -90,10 +90,10 @@ SCENARIO_LADDER: list[dict[str, Any]] = [
         "id": "E",
         "tag": "E",
         "title": "Proposta",
-        "detail": "Fase 3 com os autocarros redundantes redirecionados",
+        "detail": "Fase 3 com os autocarros redundantes redirecionados (três versões, E1 a E3)",
         "day": "09/11/2026",
         "nature": "planeado",
-        "status": "por construir",
+        "status": "existe",
     },
 ]
 
@@ -552,72 +552,111 @@ PRESENTATION_TABS: list[dict[str, Any]] = [
     # Secção 4: sugestões (D -> E, planeado) - onde investir
     # =====================================================================================
     {"id": "secao_4", "label": "4 · Sugestões", "kind": "section", "section": "s4"},
+    # N4.2 / N4.5 / N4.6: páginas de regenerate_invest_html, regenerate_comparison_html (pares
+    # (fase3, proposta_e<n>)), regenerate_network_diff_html e da integração por cenário. As três
+    # versões da proposta (data/propostas/E<n>.json, aprovadas a 2026-11-28) partilham o degrau E;
+    # os botões trocam entre elas. Números só dos dados.
     {
         "id": "s4_onde",
         "label": "Onde investir",
-        "kind": "pending",
+        "kind": "scenario-compare",
         "section": "s4",
         "ladder": ["D"],
-        "status": "Por construir · N4",
-        "description": "Onde falta serviço quando a Linha do Hospital estiver a funcionar.",
-        "shows": [
-            "Subsecções sem oferta ou com índice de subserviço alto, recalculado com a rede da fase 3 (hoje o índice só existe para a fase 1).",
-            "Polos de emprego e locais concorridos longe da rede.",
-            "Zonas onde as isócronas mais pioram.",
-        ],
-    },
-    {
-        "id": "s4_54",
-        "label": "54: o primeiro autocarro a redirecionar",
-        "kind": "comparison",
-        "section": "s4",
-        "ladder": ["C"],
-        "description": "As propostas para a 54, medidas na rede atual.",
-        "note": "Cada página mostra três horários: o atual, o otimizado (as mesmas viagens, deslocadas) e o melhorado (um 2.º autocarro na linha). O 2.º autocarro pode ser um dos que a fase 3 liberta.",
-        "columns": [
+        "description": "Os locais de trabalho e de convívio onde chega menos gente quando a Linha do Hospital estiver a funcionar.",
+        "note": "Para cada local conta-se a população que lá chega de transportes públicos em meia hora ou menos, à hora de entrada no trabalho ou na escola. Ao lado ficam as linhas que já lá passam e as que têm horas nos corredores da Linha do Hospital: o orçamento. As zonas rurais mais longe da rede SMTUC ficam para quando os autocarros regionais (SIT) estiverem integrados.",
+        "table": {
+            "title": "Onde chega menos gente na fase 3",
+            "src": "investir/onde_fase2_vs_fase3.html",
+            "caption": "Do local pior servido para o melhor, com as linhas que lá passam e as que têm horas nos corredores novos.",
+        },
+        "iframes": [
             {
-                "title": "Portagem",
-                "subtitle": "Linha 54 + 38",
-                "current": {
-                    "title": "Rede atual",
-                    "src": "integration/portagem_fase2/l54_38_all.html",
-                    "caption": "Atual, otimizado e melhorado, sentido Portela → Portagem.",
-                },
-                "optimized_title": "Propostas",
-                "optimized": [
-                    "Melhorado: o 2.º autocarro é a única variante que reduz muito a espera de quem sai do metro.",
-                    "Otimizado: deslocar o horário dá um ganho pequeno.",
-                    "O 2.º autocarro pode vir dos que a fase 3 liberta.",
-                ],
-            },
-            {
-                "title": "Portela",
-                "subtitle": "Linha 54",
-                "current": {
-                    "title": "Rede atual",
-                    "src": "integration/portela_fase2/l54_all.html",
-                    "caption": "Atual, otimizado e melhorado, sentido Portagem → Portela.",
-                },
-                "optimized_title": "Propostas",
-                "optimized": [
-                    "Aqui as duas propostas mudam pouco as esperas.",
-                    "O ganho da 54 melhorada concentra-se na Portagem.",
-                ],
+                "title": "Zonas sem oferta",
+                "src": "population/subservico_fase2_vs_fase3.html",
+                "caption": "As zonas dos Censos que mais precisam de transporte; como pesá-las fica para depois do SIT.",
             },
         ],
     },
     {
         "id": "s4_proposta",
         "label": "Proposta",
-        "kind": "pending",
+        "kind": "comparison",
         "section": "s4",
         "ladder": ["D", "E"],
-        "status": "Por construir · N4",
-        "description": "A rede com os autocarros redirecionados, medida com o mesmo painel.",
-        "shows": [
-            "Que linhas encurtar ou cortar, e para onde vai cada autocarro.",
-            "Painel de indicadores antes e depois da proposta: overlap, acessibilidade, população sem oferta, esperas da 54.",
-            "Duas ou três versões, da mais conservadora à mais ambiciosa.",
+        "description": "Três versões da rede com os autocarros redirecionados, medidas com o mesmo painel.",
+        "note": "Cada versão encurta linhas que repetem o percurso da Linha do Hospital e usa as horas libertadas onde falta serviço. Todas cabem no orçamento e podem ser operadas: as linhas encurtadas acabam em terminais que já existem, nenhuma paragem perde mais autocarros do que os que lhe ficam (a não ser ao lado do metro), as viagens novas copiam viagens reais da mesma hora e nunca há mais autocarros na estrada do que na hora de ponta de hoje. O que limita é a frota na ponta da manhã, não as horas.",
+        "columns": [
+            {
+                "title": "Indicadores",
+                "subtitle": "Fase 3 → proposta",
+                "current": {
+                    "title": "Painel de indicadores",
+                    "src": "comparacao/fase3_vs_proposta_e1.html",
+                    "caption": "Overlap, acessibilidade, população sem oferta, esperas da 54, redundância.",
+                },
+                "scenarios": [
+                    {"label": "E1", "src": "comparacao/fase3_vs_proposta_e1.html"},
+                    {"label": "E2", "src": "comparacao/fase3_vs_proposta_e2.html"},
+                    {"label": "E3", "src": "comparacao/fase3_vs_proposta_e3.html"},
+                ],
+                "optimized_title": "As três versões",
+                "optimized": [
+                    "E1: a 7 deixa de subir à Praça da República e acaba nos Hospitais; mais viagens para Taveiro.",
+                    "E2: a 6 e a 6F acabam na Praça da República, com transbordo para o metro; mais viagens para Taveiro.",
+                    "E3: o E2 e um 2.º autocarro na 54 fora da ponta da manhã.",
+                ],
+            },
+            {
+                "title": "O que muda na rede",
+                "subtitle": "Linha a linha",
+                "current": {
+                    "title": "Diferenças de rede",
+                    "src": "comparacao/rede_fase3_vs_proposta_e1.html",
+                    "caption": "Só mudam as linhas da proposta; as outras ficam iguais.",
+                },
+                "scenarios": [
+                    {"label": "E1", "src": "comparacao/rede_fase3_vs_proposta_e1.html"},
+                    {"label": "E2", "src": "comparacao/rede_fase3_vs_proposta_e2.html"},
+                    {"label": "E3", "src": "comparacao/rede_fase3_vs_proposta_e3.html"},
+                ],
+            },
+        ],
+    },
+    {
+        "id": "s4_54",
+        "label": "54: o 2.º autocarro",
+        "kind": "comparison",
+        "section": "s4",
+        "ladder": ["D", "E"],
+        "description": "O 2.º autocarro da 54 como viagens reais, com horas que a fase 3 liberta.",
+        "note": "No E3 o 2.º autocarro já faz parte do horário: conta o horário atual da página (o otimizado e o melhorado somam-se a ele). Fora da ponta da manhã a 54 passa de 40 em 40 para 20 em 20 minutos; na ponta não há autocarro livre, porque a frota já está toda na estrada. O botão mostra a fase 3 sem a proposta, onde o melhorado é a simulação do 2.º autocarro o dia todo.",
+        "columns": [
+            {
+                "title": "Portagem",
+                "subtitle": "Linha 54 + 38",
+                "current": {
+                    "title": "Proposta E3",
+                    "src": "integration/portagem_proposta_e3/l54_38_all.html",
+                    "caption": "Sentido Portela → Portagem.",
+                },
+                "scenarios": [
+                    {"label": "E3 (2.º autocarro real)", "src": "integration/portagem_proposta_e3/l54_38_all.html"},
+                    {"label": "Fase 3 (D)", "src": "integration/portagem_fase3/l54_38_all.html"},
+                ],
+            },
+            {
+                "title": "Portela",
+                "subtitle": "Linha 54",
+                "current": {
+                    "title": "Proposta E3",
+                    "src": "integration/portela_proposta_e3/l54_all.html",
+                    "caption": "Sentido Portagem → Portela.",
+                },
+                "scenarios": [
+                    {"label": "E3 (2.º autocarro real)", "src": "integration/portela_proposta_e3/l54_all.html"},
+                    {"label": "Fase 3 (D)", "src": "integration/portela_fase3/l54_all.html"},
+                ],
+            },
         ],
     },
     # =====================================================================================

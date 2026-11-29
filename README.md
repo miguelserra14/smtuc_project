@@ -166,16 +166,16 @@ docs/integracao_dados_agit/   plano, decisões e protótipos da integração dos
 ## O que falta fechar
 
 **Análise**
-- Propor 2 ou 3 versões otimizadas da rede que resolvam pelo menos os casos mais graves (N4, proposta E). O desperdício já está medido (N2).
-- Incluir locais de trabalho e de convívio nas isócronas. Hoje só entram nos mapas de população.
+- Ordenar as zonas dos Censos mal servidas na fase 3: fica para quando o SIT estiver integrado, porque o topo da lista são aldeias a mais de 2 km de qualquer paragem SMTUC, que podem ser servidas pelos autocarros regionais.
+- A ESTeSC e o Hospital dos Covões continuam entre os locais piores servidos nas três propostas. O problema é a distância, não a frequência: pede um percurso mais direto, que as operações de hoje (encurtar, cortar, reforçar) não fazem.
 - SIT, a rede interurbana, na fase 2: acessibilidade, cobertura, sobreposição SIT × SMTUC e transbordos SIT ↔ Metro em Portagem e Coimbra B. O plano está em `docs/integracao_dados_agit/README.md` (fase D3).
 
 **Apresentação**
-- Narrativa (o esqueleto já está nos slides, `src/visualizations/presentation_content.py`): 1 fase 1 (set 2025 – set 2026), 1.5 linha 54, 2 Como Vou (a reorganização das linhas SMTUC de setembro de 2026), 3 fase 3 (Linha do Hospital, março de 2027), 4 para onde levar os autocarros que a fase 3 torna redundantes. Cada secção compara dois degraus de uma escada de cenários que diferem numa só coisa: A (fase 1), A′ (A sem a 54), B (SMTUC Ep212 + Metro fase 2), C (Como Vou), D (fase 3, planeado), E (proposta, planeado). Os slides marcados "por construir" esperam por:
+- Narrativa (o esqueleto já está nos slides, `src/visualizations/presentation_content.py`): 1 fase 1 (set 2025 – set 2026), 1.5 linha 54, 2 Como Vou (a reorganização das linhas SMTUC de setembro de 2026), 3 fase 3 (Linha do Hospital, março de 2027), 4 para onde levar os autocarros que a fase 3 torna redundantes. Cada secção compara dois degraus de uma escada de cenários que diferem numa só coisa: A (fase 1), A′ (A sem a 54), B (SMTUC Ep212 + Metro fase 2), C (Como Vou), D (fase 3, planeado), E (proposta, planeado). Os passos:
   - N1 (feito): cenário B, comparação por pares e diferenças Ep212 → Ep225 (secção 2). Fica para depois procurar o horário SMTUC em vigor a 09/09, para tirar de B → C a reestruturação de junho;
   - N2 (feito): ranking das redundâncias com o desperdício, a rede sem a 54 (A′) e as isócronas a partir dos nós (secções 1 e 1.5), e "as maiores redundâncias depois do Como Vou" (secção 2). Fica para depois um mapa dos troços do metro com mais autocarros a par;
   - N3 (feito): horário planeado da Linha do Hospital a partir do KMZ oficial (todas as viagens U2/U3/S2 prolongadas até ao Pediátrico, e a variante com metade), cenários D, isócronas a partir dos Hospitais, o que a Linha do Hospital torna redundante e a capacidade nos corredores das estações novas (secção 3, com o selo "cenário planeado");
-  - N4: onde investir e a proposta E (secção 4).
+  - N4 (feito): os locais de trabalho e de convívio onde chega menos gente na fase 3 (pesquisa "chegar até"), a página "onde investir", as propostas declarativas com o orçamento e as regras de exequibilidade (`data/propostas/`), e as três versões E1 a E3 como cenários, com comparações face a D e o 2.º autocarro da 54 como viagens reais (secção 4).
 - Fazer os mockups finais e melhorar o design. Juntar tudo no dashboard e limar arestas (legendas, etc.). Fechar as transições.
 - A isócrona dinâmica no browser é uma aproximação: o tempo base mais a distância extra a 80 m/min. Rotulá-la como estimativa ou pré-calcular uma grelha de origens.
 

@@ -184,6 +184,8 @@ def test_slides_and_master_link_both_scenarios(tmp_path: Path) -> None:
         "s3_linha": "fase3/linha_hospital.html",
         "s3_redundancia": "comparacao/fase2_vs_fase3.html",
         "s3_capacidade": "redundancia/capacidade_fase2_vs_fase3.html",
+        # N4.6: secção 4 (D -> E, planeado).
+        "s4_onde": "investir/onde_fase2_vs_fase3.html",
     }
     for column in tabs[ids.index("integracao")]["columns"]:
         assert "_fase2" not in column["current"]["src"]  # secção 1.5 = só a fase 1
@@ -197,8 +199,16 @@ def test_slides_and_master_link_both_scenarios(tmp_path: Path) -> None:
     assert master["antes-vs-fase2"]["src"] == "comparacao/antes_vs_fase2.html"
     assert master["redundancia"]["src"] == "redundancia/ranking_fase2.html"
     assert "comparacao/antes_sem54_vs_antes.html" in [f["src"] for f in master["redundancia"]["extra_frames"]]
-    # N2 e N3 fechados: nenhum slide das secções 1, 1.5, 2 e 3 continua por construir.
-    assert not [t["id"] for t in tabs if t["kind"] == "pending" and t.get("section") in ("s1", "s1_5", "s2", "s3")]
+    # N2, N3 e N4 fechados: nenhum slide continua por construir.
+    assert not [t["id"] for t in tabs if t["kind"] == "pending"]
+    # N4.6: a proposta troca entre E1, E2 e E3 (comparação e rede face a D); a 54 abre no E3, com D no botão.
+    for column in tabs[ids.index("s4_proposta")]["columns"]:
+        srcs = [s["src"] for s in column["scenarios"]]
+        assert srcs[0] == column["current"]["src"] and [f"proposta_e{n}" in src for n, src in zip((1, 2, 3), srcs)] == [True] * 3
+        assert all("fase3_vs_proposta_e" in src for src in srcs)
+    for column in tabs[ids.index("s4_54")]["columns"]:
+        srcs = [s["src"] for s in column["scenarios"]]
+        assert srcs[0] == column["current"]["src"] and "_proposta_e3/" in srcs[0] and "_fase3/" in srcs[1]
     # A secção 3 compara C com D (planeado): leva o selo em todos os slides.
     s3 = [t for t in tabs if t.get("section") == "s3" and t["kind"] != "section"]
     assert s3 and all(t["ladder"] == ["C", "D"] for t in s3)
