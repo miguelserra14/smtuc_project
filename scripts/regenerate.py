@@ -49,8 +49,9 @@ from config import (  # noqa: E402
     REACHABILITY_MAX_TRANSFERS,
     SMTUC_LINE_CHANGES_CSV,
     STADIUM_COORD,
+    SYNTHESIS_PAIRS,
 )
-from gtfs_processing.gtfs import load_gtfs_cached  # noqa: E402
+from gtfs_processing.gtfs import dataset_dir, load_gtfs_cached  # noqa: E402
 from gtfs_processing.gtfs_probe import (  # noqa: E402
     ServiceCalendarError,
     active_service_ids,
@@ -666,8 +667,10 @@ def regenerate_hospital_line_html() -> None:
 
 def regenerate_invest_html() -> None:
     """Onde investir (N4.2) por par de INVEST_PAGES -> OUTPUTS_INVEST_DIR/onde_<antes>_vs_<depois>.
-    {html,csv}: acesso aos locais do catálogo nos dois cenários (~2 min cada), linhas do horário do
-    segundo e as horas SMTUC nos corredores das estações novas do metro."""
+    {html,csv}: acesso aos locais do catálogo nos dois cenários (~2 min cada, calculado uma só vez por
+    cenário mesmo que entre em vários pares), linhas do horário do segundo e as horas SMTUC nos
+    corredores das estações novas do metro. Um par sem estações novas (mesmo metro, ex.: fase 3 ->
+    proposta, revisão N5) sai sem orçamento: a página mostra só o acesso nos dois cenários."""
     section = "onde investir"
     print("\n" + "=" * 60)
     print("[INFO] Regenerando a página onde investir...")
@@ -682,7 +685,10 @@ def regenerate_invest_html() -> None:
     except Exception as e:
         _record_skip(section, str(e))
         return
+    import pandas as pd
+
     out_dir = project_root() / OUTPUTS_INVEST_DIR
+    access: dict = {}  # por cenário: o mesmo cenário em vários pares calcula-se uma vez
     for before_name, after_name in INVEST_PAGES:
         stem = f"onde_{before_name}_vs_{after_name}"
         before, after = get_scenario(before_name), get_scenario(after_name)
@@ -693,15 +699,19 @@ def regenerate_invest_html() -> None:
         try:
             places = group_places(load_all_points())
             deadlines = arrival_deadlines()
-            access = {}
             for sc in (before, after):
+                if sc.name in access:
+                    continue
                 day_str = resolve_reference_day(scenario=sc).strftime("%Y-%m-%d")
                 print(f"[INFO] {sc.name}: acesso a {len(places)} locais ({len(deadlines)} chegadas)...")
                 merged = compute_underserved_zones(day_str=day_str, datasets=sc.datasets, output_csv_path=None)
                 access[sc.name] = poi_access(merged, places, sc.datasets, day_str, deadlines, POI_ACCESS_THRESHOLD_MIN)
             stations = _ordered_new_stations(before_name, after_name)
-            freed = metro_extension_increase(scenario_waste(before), scenario_waste(after), stations)
-            freed = freed[freed["horas_novas"] > 0]
+            if stations:
+                freed = metro_extension_increase(scenario_waste(before), scenario_waste(after), stations)
+                freed = freed[freed["horas_novas"] > 0]
+            else:  # mesmo metro: sem estações novas, sem orçamento novo
+                freed = pd.DataFrame({"line": pd.Series(dtype=str), "horas_novas": pd.Series(dtype=float)})
             day = resolve_reference_day(scenario=after)
             near = lines_near(places, line_passages(load_gtfs_cached(after.smtuc), day), CATCHMENT_M)
             table = where_to_invest(access[before_name], access[after_name], places, near, freed)
@@ -726,6 +736,41 @@ def _ordered_new_stations(before_name: str, after_name: str) -> tuple[str, ...]:
 
     order = {station_name(s): i for i, s in enumerate(HOSPITAL_UP)}
     return tuple(sorted(new_stations(before_name, after_name), key=lambda s: (order.get(s, len(order)), s)))
+
+
+def _proposal_budget(before, after) -> dict | None:
+    """Orçamento e frota da proposta de `after` (revisão N5), do PROVENANCE.json da pasta do seu
+    SMTUC; None se essa pasta não vier de uma proposta. Um PROVENANCE sem a frota calcula-a com a
+    regra do build (`proposal.fleet_peaks`), no dia do orçamento."""
+    from datetime import date
+
+    from gtfs_processing.proposal import fleet_peaks, provenance_budget
+
+    budget = provenance_budget(dataset_dir(after.smtuc_base))
+    if budget is None or budget.get("maximo_em_curso"):
+        return budget
+    day = date.fromisoformat(str(budget["dia"]))
+    feeds = [load_gtfs_cached(sc.smtuc) for sc in (before, after)]
+    budget["maximo_em_curso"] = fleet_peaks(*[(g.trips, g.stop_times, active_service_ids(g, day)) for g in feeds])
+    return budget
+
+
+def regenerate_synthesis_html() -> None:
+    """Síntese da escada (revisão N5): uma linha por par de SYNTHESIS_PAIRS, lida dos CSV que
+    regenerate_comparison_html acabou de escrever (os mesmos números, nada recalculado) ->
+    OUTPUTS_COMPARISON_DIR/sintese.html."""
+    section = "síntese da escada"
+    print("\n" + "=" * 60)
+    print("[INFO] Regenerando a síntese da escada de cenários...")
+    print("=" * 60)
+    from visualizations.synthesis_page import create_synthesis_html
+
+    out_dir = project_root() / OUTPUTS_COMPARISON_DIR
+    try:
+        created = create_synthesis_html(out_dir / "sintese.html", SYNTHESIS_PAIRS, out_dir)
+        print(f"[SUCCESS] Síntese: {created}")
+    except Exception as e:
+        _record_failure(section, e)
 
 
 def regenerate_network_diff_html() -> None:
@@ -758,6 +803,7 @@ def regenerate_network_diff_html() -> None:
                 after_label=after.display_name,
                 note_html=default_note_html(day_b.strftime("%d/%m/%Y"), day_a.strftime("%d/%m/%Y")),
                 csv_path=out_dir / f"{stem}.csv",
+                budget=_proposal_budget(before, after),
             )
             print(f"[SUCCESS] Diferenças de rede ({stem}): {created}")
         except Exception as e:
@@ -840,6 +886,7 @@ def main() -> None:
     regenerate_redundancy_html()
     regenerate_hospital_line_html()
     regenerate_invest_html()
+    regenerate_synthesis_html()
     regenerate_master_dashboard()
     regenerate_presentation_dashboard()
     regenerate_feednplay_dashboard()

@@ -442,6 +442,18 @@
             color: var(--ink);
             cursor: pointer;
         }
+        /* Dwell nos botões de cenário (como ◀/▶): a barra de progresso fica por trás do texto. */
+        .scenario-btn {
+            position: relative;
+            overflow: hidden;
+        }
+        .scenario-btn .fnp-dwell-fill {
+            opacity: 0.6;
+        }
+        .scenario-btn-label {
+            position: relative;
+            z-index: 1;
+        }
         .scenario-btn[aria-pressed="true"] {
             background: var(--accent);
             border-color: var(--accent);
@@ -860,6 +872,198 @@
             font-size: 1.15rem;
             font-weight: 700;
         }
+        /* =================================================================================
+           PAREDE (FEEDNPLAY_PREVIEW_MODE=False): layout próprio dos 9 monitores de 1080x1920.
+           A pré-visualização de secretária (modo ligado) não usa nada disto - tudo está debaixo
+           de :root.fnp-wall, a classe que o script põe no <html> só com o modo desligado.
+
+           CALIBRAÇÃO NO LOCAL: só estas variáveis (e --fnp-base-font-px, no topo). Abrir a
+           página com ?bezels=1 (linhas vermelhas = molduras) e ajustar até nada cair numa moldura:
+             --wall-monitors        n.º de monitores lado a lado (a grelha tem 1 coluna por monitor);
+             --wall-head-monitors   monitores à esquerda para o título e a nota (~1 monitor);
+             --wall-gutter          margem dentro de cada monitor, para o texto não tocar na moldura;
+             --wall-top/--wall-bottom  espaço acima (barra ◀/▶) e abaixo do conteúdo;
+             --wall-note-size       letra da nota e do texto corrido;
+             --wall-frame-zoom      ampliação do conteúdo dos iframes (as páginas embebidas são
+                                    desenhadas para ~16 px; 2 = o dobro), aplicada por JS.
+           A largura de cada bloco segue os monitores: tabela + mapas lado a lado em blocos de 3 a
+           5 monitores; as alturas são o que sobra do ecrã (vh), calculadas em _fnpFitFrames.
+           ================================================================================= */
+        :root.fnp-wall {
+            --wall-monitors: 9;
+            --wall-head-monitors: 1;
+            --wall-gutter: 0.45rem;
+            --wall-top: 4rem;
+            --wall-bottom: 0.5rem;
+            --wall-note-size: 0.78rem;
+            --wall-frame-zoom: 2;
+        }
+        .fnp-wall .tab-panel.is-active {
+            display: grid;
+            grid-template-columns: repeat(var(--wall-monitors), minmax(0, 1fr));
+            grid-template-rows: auto minmax(0, 1fr);
+            align-content: start;
+            column-gap: 0;
+            row-gap: 0.35rem;
+            padding: var(--wall-top) 0 var(--wall-bottom);
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+        .fnp-wall .panel-head {
+            grid-column: 1 / span var(--wall-head-monitors);
+            grid-row: 1;
+            padding: 0 var(--wall-gutter);
+            min-width: 0;
+        }
+        .fnp-wall .panel-desc {
+            margin-left: 0;
+            font-size: var(--wall-note-size);
+        }
+        .fnp-wall .frame-shell {
+            overflow: hidden;
+        }
+        .fnp-wall .frame-caption {
+            font-size: calc(var(--wall-note-size) * 0.85);
+        }
+        .fnp-wall .target-card,
+        .fnp-wall .comparison-heading p {
+            font-size: var(--wall-note-size);
+        }
+        .fnp-wall .comparison-col {
+            align-self: start;
+        }
+        /* Slides com conteúdo à direita do título: o corpo deixa de ser uma caixa e os seus
+           filhos passam a células da grelha dos monitores. */
+        .fnp-wall .tab-panel:is([data-kind="scenario-compare"], [data-kind="comparison"], [data-kind="overlap"], [data-kind="methodology"], [data-kind="ladder"], [data-kind="three-up"]) .panel-body {
+            display: contents;
+        }
+        .fnp-wall .panel-body > .panel-note {
+            grid-column: 1 / span var(--wall-head-monitors);
+            grid-row: 2;
+            align-self: start;
+            margin: 0 var(--wall-gutter);
+            font-size: var(--wall-note-size);
+            min-width: 0;
+        }
+        .fnp-wall .panel-body > :not(.panel-note) {
+            grid-row: 1 / span 2;
+            align-self: start;
+            min-width: 0;
+            margin: 0;
+        }
+        /* Grelhas internas: sem espaço entre colunas (cada coluna = monitores inteiros); a
+           margem fica dentro de cada bloco. */
+        .fnp-wall .grid-2,
+        .fnp-wall .grid-3,
+        .fnp-wall .stats-grid {
+            gap: 0;
+        }
+        .fnp-wall .grid-2 > *,
+        .fnp-wall .grid-3 > *,
+        .fnp-wall .panel-body > .frame-card,
+        .fnp-wall .panel-body > .stats-wrap,
+        .fnp-wall .stats-grid > * {
+            margin: 0 var(--wall-gutter);
+            min-width: 0;
+        }
+        /* Tabela + mapas: tabela em 4 monitores, mapas nos 4 seguintes (2 + 2); sem mapas, a
+           tabela ocupa 5 monitores. */
+        .fnp-wall [data-kind="scenario-compare"] .panel-body > .frame-card {
+            grid-column: calc(var(--wall-head-monitors) + 1) / span 5;
+        }
+        .fnp-wall [data-kind="scenario-compare"]:has(.scenario-maps .frame-card) .panel-body > .frame-card {
+            grid-column: calc(var(--wall-head-monitors) + 1) / span 4;
+        }
+        .fnp-wall [data-kind="scenario-compare"] .scenario-maps {
+            grid-column: calc(var(--wall-head-monitors) + 5) / -1;
+            margin-top: 0;
+        }
+        /* Colunas com botões de cenário: 2 colunas = 4 + 4 monitores; 3 colunas = 3 + 3 + 2. */
+        .fnp-wall [data-kind="comparison"] .comparison-grid {
+            grid-column: calc(var(--wall-head-monitors) + 1) / -1;
+        }
+        .fnp-wall [data-kind="comparison"] .comparison-grid.grid-2,
+        .fnp-wall [data-kind="scenario-compare"] .scenario-maps,
+        .fnp-wall [data-kind="methodology"] .grid-2 > .grid-2 {
+            grid-template-columns: 1fr 1fr;
+        }
+        .fnp-wall [data-kind="comparison"] .comparison-grid.grid-3 {
+            grid-template-columns: 3fr 3fr 2fr;
+        }
+        /* Overlap: os dois mapas em 4 monitores, as tabelas nos 4 seguintes. */
+        .fnp-wall [data-kind="overlap"] .panel-body > .grid-2 {
+            grid-column: calc(var(--wall-head-monitors) + 1) / span 4;
+            grid-template-columns: 1fr 1fr;
+        }
+        .fnp-wall [data-kind="overlap"] .stats-wrap {
+            grid-column: calc(var(--wall-head-monitors) + 5) / -1;
+            margin-top: 0;
+        }
+        .fnp-wall [data-kind="overlap"] .stats-grid {
+            grid-template-columns: 1fr;
+            row-gap: 0.35rem;
+        }
+        /* Metodologia: o texto em 2 monitores, os dois mapas em 3 + 3. */
+        .fnp-wall [data-kind="methodology"] .panel-body > .grid-2 {
+            grid-column: calc(var(--wall-head-monitors) + 1) / -1;
+            grid-template-columns: 2fr 6fr;
+        }
+        .fnp-wall [data-kind="methodology"] .panel-body > .grid-2 > .grid-2 {
+            margin: 0;
+        }
+        .fnp-wall [data-kind="methodology"] .lead-text {
+            font-size: var(--wall-note-size);
+        }
+        /* Escada de cenários: um degrau por monitor. */
+        .fnp-wall .ladder {
+            gap: 0;
+        }
+        .fnp-wall .ladder-step {
+            margin: 0 var(--wall-gutter);
+        }
+        .fnp-wall [data-kind="ladder"] .panel-body > .ladder {
+            grid-column: calc(var(--wall-head-monitors) + 1) / span 6;
+            grid-row: 1;
+        }
+        .fnp-wall [data-kind="ladder"] .panel-body > .ladder-map {
+            grid-column: calc(var(--wall-head-monitors) + 1) / -1;
+            grid-row: 2;
+            margin: 0 var(--wall-gutter);
+        }
+        .fnp-wall :is([data-kind="section"], [data-kind="pending"]) .panel-body {
+            grid-column: 1 / -1;
+        }
+        .fnp-wall [data-kind="section"] .section-divider {
+            padding: 0;
+            min-height: 0;
+        }
+        .fnp-wall [data-kind="section"] .section-divider > :not(.ladder) {
+            margin-left: var(--wall-gutter);
+            margin-right: var(--wall-gutter);
+        }
+        .fnp-wall [data-kind="section"] .ladder {
+            grid-template-columns: repeat(6, calc(100vw / var(--wall-monitors)));
+        }
+        .fnp-wall [data-kind="section"] .panel-note {
+            max-width: calc(3 * 100vw / var(--wall-monitors));
+            font-size: var(--wall-note-size);
+        }
+        /* Abertura e fecho: 5 + 4 monitores, sem espaço entre os dois blocos. */
+        .fnp-wall :is([data-kind="hero"], [data-kind="closing"], [data-kind="thanks"]) .panel-body {
+            grid-column: 1 / -1;
+            padding: 0;
+        }
+        .fnp-wall :is([data-kind="hero"], [data-kind="closing"]) .panel-head {
+            grid-column: 1 / -1;
+        }
+        .fnp-wall .grid-hero,
+        .fnp-wall .closing-layout {
+            gap: 0;
+        }
+        .fnp-wall .grid-hero > *,
+        .fnp-wall .closing-layout > * {
+            margin: 0 var(--wall-gutter);
+        }
         /* Guia visual das molduras entre os 9 monitores (só aparece com ?bezels=1 na URL - ver
            bloco de script). Ferramenta de calibração para quem estiver fisicamente na parede a
            decidir onde cada layout deve "respeitar" a moldura física - não é para o público
@@ -959,7 +1163,11 @@
         const FNP_PREVIEW_MODE = __FNP_PREVIEW_MODE__;
         if (FNP_PREVIEW_MODE) {
             document.documentElement.classList.add('fnp-preview-mode');
+        } else {
+            // Layout próprio da parede (CSS em :root.fnp-wall; calibração nas variáveis --wall-*).
+            document.documentElement.classList.add('fnp-wall');
         }
+        const FNP_WALL = !FNP_PREVIEW_MODE;
 
         // ---------------------------------------------------------------------------------
         // Guia visual das molduras entre os 9 monitores (?bezels=1 na URL) - ferramenta de
@@ -1075,11 +1283,26 @@
         // Atualiza o progresso de UMA zona de dwell e devolve true no exato instante em que
         // completa (não em cada tick seguinte enquanto lá se continua) - dispara uma só vez por
         // permanência; é preciso sair da zona para poder disparar outra vez.
-        function _fnpUpdateDwellZone(zoneKey, range, x, y, active, now) {
+        // Com o rato (fallback sem câmara) y é a altura no ecrã: a zona é o botão desenhado. Com a
+        // câmara y é perto/longe da parede: conta a faixa horizontal da zona, desde que perto.
+        function _fnpNear(y, isMouse, el) {
+            if (y === null) return false;
+            if (!isMouse || !el) return y <= FNP_ZONE_MAX_Y;
+            const r = el.getBoundingClientRect();
+            const py = y * window.innerHeight;
+            return py >= r.top && py < r.bottom;
+        }
+
+        function _fnpInNavZone(x, y, isMouse) {
+            return [['back', FNP_ZONE_BACK], ['fwd', FNP_ZONE_FWD]].some(([key, range]) =>
+                x !== null && x >= range[0] && x < range[1] && _fnpNear(y, isMouse, fnpDwellEls[key]));
+        }
+
+        function _fnpUpdateDwellZone(zoneKey, range, x, y, active, now, isMouse = false) {
             const state = fnpDwellState[zoneKey];
             const fillEl = fnpDwellFillEls[zoneKey];
             const available = _fnpZoneAvailable(zoneKey);
-            const nearEnough = y !== null && y <= FNP_ZONE_MAX_Y;
+            const nearEnough = _fnpNear(y, isMouse, fnpDwellEls[zoneKey]);
             const inZone = available && active && nearEnough && x !== null && x >= range[0] && x < range[1];
 
             if (!inZone) {
@@ -1115,6 +1338,56 @@
             fnpActiveIframes = activePanel ? Array.from(activePanel.querySelectorAll('iframe[data-loaded]')) : [];
         }
 
+        // ---------------------------------------------------------------------------------
+        // Dwell nos botões de cenário (E1/E2/E3, B/C, ...): permanecer FNP_DWELL_MS sobre um botão
+        // carrega nele (e as colunas com os mesmos botões trocam juntas, ver o listener de clique).
+        // Mesma posição (câmara ou rato), mesmo tempo e mesma barra de progresso das zonas ◀/▶.
+        // As zonas ◀/▶ têm prioridade: dentro delas os botões de cenário não acumulam.
+        // ---------------------------------------------------------------------------------
+        const fnpScenarioDwell = { button: null, start: null, triggered: false };
+
+        function _fnpScenarioButtonAt(x, y, isMouse) {
+            const panel = panelsEl.querySelector('.tab-panel.is-active');
+            if (!panel || x === null || y === null) return null;
+            const px = x * window.innerWidth;
+            for (const button of panel.querySelectorAll('[data-scenario-src]')) {
+                const r = button.getBoundingClientRect();
+                if (!r.width || px < r.left || px >= r.right) continue;
+                if (_fnpNear(y, isMouse, button)) return button;
+            }
+            return null;
+        }
+
+        function _fnpResetScenarioDwell() {
+            const old = fnpScenarioDwell.button;
+            const fill = old && old.querySelector('.fnp-dwell-fill');
+            if (fill) fill.style.width = '0%';
+            fnpScenarioDwell.button = null;
+            fnpScenarioDwell.start = null;
+            fnpScenarioDwell.triggered = false;
+        }
+
+        function _fnpUpdateScenarioDwell(x, y, active, now, isMouse) {
+            const target = active && !_fnpInNavZone(x, y, isMouse) ? _fnpScenarioButtonAt(x, y, isMouse) : null;
+            // O botão já escolhido não enche (não há nada para trocar).
+            const usable = target && target.getAttribute('aria-pressed') !== 'true' ? target : null;
+            if (usable !== fnpScenarioDwell.button) {
+                _fnpResetScenarioDwell();
+                if (!usable) return;
+                fnpScenarioDwell.button = usable;
+                fnpScenarioDwell.start = now;
+            }
+            if (!usable) return;
+            const progress = fnpScenarioDwell.triggered ? 1 : Math.min(1, (now - fnpScenarioDwell.start) / FNP_DWELL_MS);
+            const fill = usable.querySelector('.fnp-dwell-fill');
+            if (fill) fill.style.width = `${(progress * 100).toFixed(1)}%`;
+            if (progress >= 1 && !fnpScenarioDwell.triggered) {
+                fnpScenarioDwell.triggered = true;
+                usable.click();
+                _fnpResetScenarioDwell();
+            }
+        }
+
         // Ponte central de posição: chamada tanto pela câmara real (window.__fnpOnPresence,
         // via evaluate_js do bridge Python) como pelo mousemove nativo (fallback de
         // desenvolvimento sem Kafka, ver abaixo) - as duas fontes alimentam exatamente a mesma
@@ -1132,10 +1405,12 @@
                     : 'câmara: sem presença (estado ambiente)';
             }
 
-            const backTriggered = _fnpUpdateDwellZone('back', FNP_ZONE_BACK, x, y, active, now);
-            const fwdTriggered = _fnpUpdateDwellZone('fwd', FNP_ZONE_FWD, x, y, active, now);
+            const isMouse = !!(data && data.id === 'mouse');
+            const backTriggered = _fnpUpdateDwellZone('back', FNP_ZONE_BACK, x, y, active, now, isMouse);
+            const fwdTriggered = _fnpUpdateDwellZone('fwd', FNP_ZONE_FWD, x, y, active, now, isMouse);
             if (backTriggered) goToRelativeSlide(-1);
             if (fwdTriggered) goToRelativeSlide(1);
+            if (!backTriggered && !fwdTriggered) _fnpUpdateScenarioDwell(x, y, active, now, isMouse);
 
             // Position-bus só para o(s) iframe(s) do slide visível (ver visualizations/
             // reachability.py) - evaluate_js só chega a este documento de topo, nunca
@@ -1285,7 +1560,7 @@
         function renderScenarioSwitch(column) {
             const options = Array.isArray(column.scenarios) ? column.scenarios : [];
             if (options.length < 2) return '';
-            return `<div class="scenario-switch" role="group" aria-label="Cenário">${options.map((opt, i) => `<button type="button" class="scenario-btn" data-scenario-src="${esc(opt.src || '')}" aria-pressed="${i === 0 ? 'true' : 'false'}">${esc(opt.label || '')}</button>`).join('')}</div>`;
+            return `<div class="scenario-switch" role="group" aria-label="Cenário">${options.map((opt, i) => `<button type="button" class="scenario-btn" data-scenario-src="${esc(opt.src || '')}" aria-pressed="${i === 0 ? 'true' : 'false'}"><span class="fnp-dwell-fill" aria-hidden="true"></span><span class="scenario-btn-label">${esc(opt.label || '')}</span></button>`).join('')}</div>`;
         }
 
         function columnFrame(column) {
@@ -1538,7 +1813,7 @@
                         ${panelHead(item)}
                         <div class="panel-body">
                             <div class="panel-note">${esc(item.note || '')}</div>
-                            <div class="grid-2">
+                            <div class="${(item.columns || []).length === 3 ? 'grid-3' : 'grid-2'} comparison-grid">
                                 ${(item.columns || []).map((column) => `
                                     <div class="comparison-col">
                                         <div class="comparison-heading">
@@ -1619,9 +1894,51 @@
         // coluna de um slide com botões de cenário) ficam com a altura que sobra do ecrã até ao
         // fundo, descontado o que vem por baixo deles na mesma coluna/cartão (legenda, cartão das
         // versões). Nunca menos do que a altura de partida do CSS.
+        // Parede: TODOS os iframes do slide vão até ao fundo do ecrã (menos o que vem por baixo
+        // deles e --wall-bottom) e o conteúdo é ampliado --wall-frame-zoom vezes (transform: o
+        // iframe é desenhado com 1/zoom do tamanho e esticado, porque as páginas embebidas são de
+        // secretária). Calibrar a ampliação no CSS, não aqui.
+        function _fnpFitWallFrames(panel) {
+            const css = getComputedStyle(document.documentElement);
+            const zoom = parseFloat(css.getPropertyValue('--wall-frame-zoom')) || 1;
+            const bottomPad = parseFloat(getComputedStyle(panel).paddingBottom) || 0;
+            const panelTop = panel.getBoundingClientRect().top;
+            // Sem repor as alturas antes de medir: a medida (topo do iframe e o que vem por baixo
+            // dele na coluna) não depende da própria altura, e redimensionar um mapa Leaflet já
+            // carregado desloca-lhe a vista. Só se aplica o que mudou.
+            const shells = Array.from(panel.querySelectorAll('.frame-shell'));
+            const heights = shells.map((shell) => {
+                const rect = shell.getBoundingClientRect();
+                // O que vem por baixo do iframe NA SUA coluna (legenda, cartão das versões): cada
+                // coluna vai até ao fundo do ecrã, sem esperar pelas outras.
+                const card = shell.closest('.frame-card');
+                const col = shell.closest('.comparison-col');
+                const last = col ? col.lastElementChild : card;
+                const after = last ? Math.max(0, last.getBoundingClientRect().bottom - rect.bottom) : 0;
+                return Math.max(120, Math.floor(window.innerHeight - (rect.top - panelTop) - after - bottomPad));
+            });
+            shells.forEach((shell, i) => {
+                const iframe = shell.querySelector('iframe');
+                const target = {
+                    width: `${Math.floor(shell.clientWidth / zoom)}px`,
+                    height: `${Math.floor(heights[i] / zoom)}px`,
+                    transform: `scale(${zoom})`,
+                    transformOrigin: '0 0',
+                };
+                if (shell.style.height !== `${heights[i]}px`) shell.style.height = `${heights[i]}px`;
+                if (iframe && (iframe.style.width !== target.width || iframe.style.height !== target.height)) {
+                    Object.assign(iframe.style, target);
+                }
+            });
+        }
+
         function _fnpFitFrames() {
             const panel = panelsEl.querySelector('.tab-panel.is-active');
             if (!panel) return;
+            if (FNP_WALL) {
+                _fnpFitWallFrames(panel);
+                return;
+            }
             const panelTop = panel.getBoundingClientRect().top - panel.scrollTop;
             const frames = Array.from(panel.querySelectorAll('.frame-shell.fit iframe'));
             // Mede tudo com as alturas de partida e só depois aplica: as colunas de uma grelha
@@ -1654,19 +1971,23 @@
                 const active = panel.dataset.panelId === tabId;
                 panel.classList.toggle('is-active', active);
                 panel.hidden = !active;
-                if (active) {
-                    panel.querySelectorAll('iframe[data-src]').forEach((iframe) => {
-                        if (!iframe.dataset.loaded) {
-                            iframe.src = _fnpWithInteractiveFlag(iframe.dataset.src);
-                            iframe.dataset.loaded = '1';
-                        }
-                    });
-                }
             });
+            // Tamanhos primeiro, src depois: as páginas embebidas (mapas Leaflet, gráficos) arrancam
+            // já com o tamanho final em vez de serem redimensionadas depois de carregar.
+            _fnpFitFrames();
+            const activePanel = panelsEl.querySelector('.tab-panel.is-active');
+            if (activePanel) {
+                activePanel.querySelectorAll('iframe[data-src]').forEach((iframe) => {
+                    if (!iframe.dataset.loaded) {
+                        iframe.src = _fnpWithInteractiveFlag(iframe.dataset.src);
+                        iframe.dataset.loaded = '1';
+                    }
+                });
+            }
 
             _fnpRefreshDwellAvailability();
             _fnpRefreshActiveIframes();
-            _fnpFitFrames();
+            _fnpResetScenarioDwell();
         }
 
         function renderTabs() {
@@ -1686,7 +2007,7 @@
             `).join('');
 
             panelsEl.innerHTML = tabs.map((item, index) => {
-                const html = renderPanel(item);
+                const html = renderPanel(item).replace('<article class="tab-panel', `<article data-kind="${esc(item.kind || 'hero')}" class="tab-panel`);
                 if (index === 0) return html;
                 return html.replace('tab-panel is-active', 'tab-panel').replace(' hidden', ' hidden');
             }).join('');

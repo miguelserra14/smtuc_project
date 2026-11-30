@@ -224,7 +224,12 @@ def test_slides_and_master_link_both_scenarios(tmp_path: Path) -> None:
         "s3_capacidade": "redundancia/capacidade_fase2_vs_fase3.html",
         # N4.6: secção 4 (D -> E, planeado).
         "s4_onde": "investir/onde_fase2_vs_fase3.html",
+        # Revisão N5: síntese da escada antes das conclusões (sem secção).
+        "sintese": "comparacao/sintese.html",
     }
+    # Revisão N5 (decisão do utilizador): slides repetidos cortados; o conteúdo fica no master.
+    assert "overlap_fase2" not in ids and "subservico" not in ids
+    assert ids.index("sintese") == ids.index("conclusao") - 1
     for column in tabs[ids.index("integracao")]["columns"]:
         assert "_fase2" not in column["current"]["src"]  # secção 1.5 = só a fase 1
     for column in tabs[ids.index("integracao_fase2")]["columns"]:

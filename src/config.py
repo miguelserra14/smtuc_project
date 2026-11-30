@@ -123,7 +123,12 @@ UNDERSERVED_PAGES: tuple[tuple[str, str], ...] = (("fase2", "fase3"),)
 PROPOSAL_TERMINAL_RADIUS_M = 200.0
 PROPOSAL_MODEL_WINDOW_MIN = 60.0
 OUTPUTS_INVEST_DIR = "outputs/investir"
-INVEST_PAGES: tuple[tuple[str, str], ...] = (("fase2", "fase3"),)
+# (fase3, proposta_e<n>) (revisão N5): o mesmo metro, por isso sem orçamento novo - a página mostra
+# o acesso a cada local em D e na proposta (o orçamento da proposta está nas diferenças de rede).
+INVEST_PAGES: tuple[tuple[str, str], ...] = (
+    ("fase2", "fase3"),
+    ("fase3", "proposta_e1"), ("fase3", "proposta_e2"), ("fase3", "proposta_e3"),
+)
 INVEST_WORST_N = 8
 OUTPUTS_OVERLAP_DIR = "outputs/overlap"
 OUTPUTS_INTEGRATION_DIR = "outputs/integration"

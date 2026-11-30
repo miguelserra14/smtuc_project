@@ -1194,7 +1194,7 @@
                         ${panelHead(item)}
                         <div class="panel-body">
                             <div class="panel-note">${esc(item.note || '')}</div>
-                            <div class="grid-2">
+                            <div class="${(item.columns || []).length === 3 ? 'grid-3' : 'grid-2'} comparison-grid">
                                 ${(item.columns || []).map((column) => `
                                     <div class="comparison-col">
                                         <div class="comparison-heading">

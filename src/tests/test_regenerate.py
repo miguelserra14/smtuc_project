@@ -27,6 +27,7 @@ SECTIONS = (
     "regenerate_redundancy_html",
     "regenerate_hospital_line_html",
     "regenerate_invest_html",
+    "regenerate_synthesis_html",
     "regenerate_master_dashboard",
     "regenerate_presentation_dashboard",
     "regenerate_feednplay_dashboard",

@@ -103,3 +103,30 @@ def test_slide_texts_take_parameters_from_config() -> None:
     assert f"{SPATIAL_OVERLAP_WALK_MIN:g} minutos a pé" in overlap["note"]
     assert f"até {TEMPORAL_OVERLAP_MAX_MIN:g} minutos antes" in overlap["note"]
 
+
+def test_wall_layout_only_without_preview_mode(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Revisão N5 (D1): o layout da parede vive só debaixo de .fnp-wall, que o script põe no <html>
+    # só com FEEDNPLAY_PREVIEW_MODE=False - a pré-visualização de secretária não muda.
+    import visualizations.dashboard as dashboard
+
+    text = (_TEMPLATES / "feednplay_dashboard.html").read_text(encoding="utf-8")
+    style = text.split("<style>", 1)[1].split("</style>", 1)[0]
+    kind_rules = [line for line in style.splitlines() if "data-kind=" in line]
+    assert kind_rules and all(".fnp-wall" in line for line in kind_rules)
+    script = text.split("const FNP_PREVIEW_MODE = __FNP_PREVIEW_MODE__;", 1)[1].split("const FNP_WALL", 1)[0]
+    assert script.index("fnp-preview-mode") < script.index("} else {") < script.index("fnp-wall")
+    for preview in (True, False):
+        monkeypatch.setattr(dashboard, "FEEDNPLAY_PREVIEW_MODE", preview)
+        out = Path(dashboard.create_feednplay_dashboard_html(tmp_path / f"p{preview}.html")).read_text(encoding="utf-8")
+        assert f"const FNP_PREVIEW_MODE = {str(preview).lower()};" in out
+
+
+def test_scenario_buttons_also_by_dwell() -> None:
+    # Revisão N5 (D6): os botões de cenário enchem e carregam-se por permanência, como ◀/▶, com a
+    # mesma barra de progresso; as zonas ◀/▶ têm prioridade.
+    text = (_TEMPLATES / "feednplay_dashboard.html").read_text(encoding="utf-8")
+    handler = text.split("function _fnpHandlePosition(data)", 1)[1].split("function _fnpQueuePosition", 1)[0]
+    assert "_fnpUpdateScenarioDwell(" in handler
+    switch = text.split("function renderScenarioSwitch", 1)[1].split("function columnFrame", 1)[0]
+    assert 'class="fnp-dwell-fill"' in switch
+    assert "_fnpInNavZone(x, y, isMouse)" in text
