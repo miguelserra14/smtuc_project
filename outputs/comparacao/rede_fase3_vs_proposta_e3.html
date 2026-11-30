@@ -57,6 +57,12 @@
     td.barcell { position: relative; min-width: 9em; }
     td.barcell .bar { position: absolute; left: 0; top: 18%; bottom: 18%; background: var(--accent); opacity: 0.55; border-radius: 0 3px 3px 0; }
     td.barcell .barval { position: relative; }
+    /* Síntese da escada (synthesis_page.py): selos de natureza como nos slides, valor e diferença. */
+    table.synthesis td { white-space: normal; text-align: center; }
+    table.synthesis td .delta { font-weight: 600; }
+    .badge { display: inline-block; margin-left: 0.4em; padding: 0 0.45em; border-radius: 999px; font-size: 0.75em; font-weight: 600; border: 1px solid var(--muted); color: var(--muted); }
+    .badge.nature-planeado { border: 2px dashed #ffb500; color: #8a5f00; }
+    .badge.nature-hipotetico { border: 2px dotted #ffb500; color: #8a5f00; }
     @media (max-width: 560px) {
       body { padding: 0.75em 0.5em; }
       th, td { padding: 0.35em 0.3em; }
@@ -66,6 +72,14 @@
 </head>
 <body>
 
+<section>
+  <h2>Orçamento da proposta (dia útil de 09/11/2026)</h2>
+  <table class="counts">
+    <thead><tr><th scope="col">Autocarros·hora</th><th scope="col">Valor</th></tr></thead>
+    <tbody><tr><th scope="row">Retirados (troços encurtados e linhas cortadas)</th><td>18,8</td></tr><tr><th scope="row">Acrescentados (viagens novas)</th><td>13,5</td></tr><tr><th scope="row">Saldo por usar</th><td>5,3</td></tr><tr><th scope="row">Máximo de autocarros em curso ao mesmo tempo</th><td>99 às 08:15 → 99 às 08:15</td></tr></tbody>
+  </table>
+  <p class="note">Do registo da construção da proposta (PROVENANCE.json): as viagens novas não podem passar as horas retiradas e o máximo de autocarros na estrada ao mesmo tempo não pode subir.</p>
+</section>
 <section>
   <h2>Resumo: Fase 3 (planeado) → E3 (proposta)</h2>
   <table>

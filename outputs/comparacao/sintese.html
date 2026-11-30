@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light only" />
+  <title>Síntese da escada de cenários</title>
+  <!-- Sem recursos externos: a página tem de funcionar offline (parede FeedNPlay) e dentro de
+       um iframe num cartão branco dos slides - por isso fundo claro e as cores da apresentação. -->
+  <style>
+    :root {
+      --ink: #221d13;
+      --muted: #5c574c;
+      --border: #e7e2d8;
+      --card: #ffffff;
+      --card-soft: #faf8f4;
+      --accent: #ffdd2b;
+      --good: #1f7a3a;
+      --good-bg: #e6f4ea;
+      --bad: #a3361f;
+      --bad-bg: #fbe9e4;
+      color-scheme: light only;
+    }
+    html, body { margin: 0; background: var(--card); color: var(--ink); }
+    body {
+      font-family: 'Inter Tight', 'Segoe UI', Tahoma, sans-serif;
+      font-size: clamp(13px, 1.25vw, 17px);
+      line-height: 1.4;
+      padding: 1em 1.2em;
+      box-sizing: border-box;
+    }
+    h2 {
+      font-family: 'Space Mono', 'Courier New', monospace;
+      font-size: 1.05em;
+      margin: 0 0 0.5em;
+      letter-spacing: 0.01em;
+    }
+    section + section { margin-top: 1.4em; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { padding: 0.45em 0.6em; border-bottom: 1px solid var(--border); text-align: right; vertical-align: top; }
+    thead th { background: var(--card-soft); font-size: 0.85em; color: var(--muted); font-weight: 600; border-bottom: 2px solid var(--accent); }
+    thead th span { font-weight: 400; }
+    th[scope="row"], thead th:first-child { text-align: left; font-weight: 500; color: var(--ink); }
+    td { white-space: nowrap; }
+    .trend-melhor { color: var(--good); background: var(--good-bg); font-weight: 600; }
+    .trend-pior { color: var(--bad); background: var(--bad-bg); font-weight: 600; }
+    span.trend-melhor, span.trend-pior { padding: 0 0.3em; border-radius: 3px; }
+    .note { color: var(--muted); font-size: 0.85em; margin: 0.5em 0 0; }
+    .sources { margin-top: 1.4em; }
+    code { font-size: 0.95em; }
+    /* Diferenças de rede (network_diff_page.py): colunas de texto, nome da linha, tabela de contagens. */
+    td.text { text-align: left; white-space: normal; }
+    th .name { font-weight: 400; font-size: 0.8em; color: var(--muted); }
+    table.counts { width: auto; min-width: 50%; margin-top: 0.8em; }
+    .note code { overflow-wrap: anywhere; }
+    /* Redundância (redundancy_page.py): barra proporcional atrás do valor. */
+    td.barcell { position: relative; min-width: 9em; }
+    td.barcell .bar { position: absolute; left: 0; top: 18%; bottom: 18%; background: var(--accent); opacity: 0.55; border-radius: 0 3px 3px 0; }
+    td.barcell .barval { position: relative; }
+    /* Síntese da escada (synthesis_page.py): selos de natureza como nos slides, valor e diferença. */
+    table.synthesis td { white-space: normal; text-align: center; }
+    table.synthesis td .delta { font-weight: 600; }
+    .badge { display: inline-block; margin-left: 0.4em; padding: 0 0.45em; border-radius: 999px; font-size: 0.75em; font-weight: 600; border: 1px solid var(--muted); color: var(--muted); }
+    .badge.nature-planeado { border: 2px dashed #ffb500; color: #8a5f00; }
+    .badge.nature-hipotetico { border: 2px dotted #ffb500; color: #8a5f00; }
+    @media (max-width: 560px) {
+      body { padding: 0.75em 0.5em; }
+      th, td { padding: 0.35em 0.3em; }
+      td { white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+
+<section>
+  <h2>O que mudou em cada degrau da escada</h2>
+  <table class="synthesis">
+    <thead><tr><th scope="col">Degrau</th><th scope="col">Autocarros·hora a par do metro, dia útil</th><th scope="col">Tempo médio a partir da estação Portela</th><th scope="col">Tempo médio a partir dos Hospitais (H.U.C.)</th><th scope="col">População sem paragem a ≤ 500 m</th><th scope="col">Espera mediana, Portagem metro→autocarro (54)</th></tr></thead>
+    <tbody><tr><th scope="row"><strong>A′ → A</strong> <span class="badge nature-contrafactual">contrafactual</span><br><span class="name">Fase 1 sem a 54 → Fase 1</span></th><td class="trend-pior">67 → 70<br><span class="delta">+3</span></td><td class="trend-melhor">47,0 min → 46,0 min<br><span class="delta">−1,0 min</span></td><td>45,5 min → 45,5 min<br><span class="delta">=</span></td><td>13 701 → 13 701<br><span class="delta">=</span></td><td>– → 19,0 min<br><span class="delta">–</span></td></tr><tr><th scope="row"><strong>A → B</strong> <span class="badge nature-contrafactual">contrafactual</span><br><span class="name">Fase 1 → Metro novo, rede antiga</span></th><td class="trend-pior">70 → 194<br><span class="delta">+124</span></td><td class="trend-melhor">46,0 min → 44,1 min<br><span class="delta">−1,9 min</span></td><td class="trend-melhor">45,5 min → 45,3 min<br><span class="delta">−0,2 min</span></td><td>13 701 → 13 701<br><span class="delta">=</span></td><td class="trend-melhor">19,0 min → 18,5 min<br><span class="delta">−0,5 min</span></td></tr><tr><th scope="row"><strong>B → C</strong> <span class="badge nature-contrafactual">contrafactual</span><br><span class="name">Metro novo, rede antiga → Como Vou</span></th><td class="trend-melhor">194 → 150<br><span class="delta">−44</span></td><td class="trend-melhor">44,1 min → 43,9 min<br><span class="delta">−0,2 min</span></td><td class="trend-pior">45,3 min → 46,6 min<br><span class="delta">+1,3 min</span></td><td class="trend-melhor">13 701 → 13 534<br><span class="delta">−167</span></td><td class="trend-pior">18,5 min → 19,0 min<br><span class="delta">+0,5 min</span></td></tr><tr><th scope="row"><strong>C → D</strong> <span class="badge nature-planeado">cenário planeado</span><br><span class="name">Como Vou → Fase 3 (planeado)</span></th><td class="trend-pior">150 → 186<br><span class="delta">+36</span></td><td>43,9 min → 43,9 min<br><span class="delta">=</span></td><td class="trend-melhor">46,6 min → 41,6 min<br><span class="delta">−5,0 min</span></td><td>13 534 → 13 534<br><span class="delta">=</span></td><td>19,0 min → 19,0 min<br><span class="delta">=</span></td></tr><tr><th scope="row"><strong>C → D</strong> <span class="badge nature-planeado">cenário planeado</span><br><span class="name">Como Vou → Fase 3, metade das viagens (planeado)</span></th><td class="trend-pior">150 → 186<br><span class="delta">+36</span></td><td>43,9 min → 43,9 min<br><span class="delta">=</span></td><td class="trend-melhor">46,6 min → 42,9 min<br><span class="delta">−3,7 min</span></td><td>13 534 → 13 534<br><span class="delta">=</span></td><td>19,0 min → 19,0 min<br><span class="delta">=</span></td></tr><tr><th scope="row"><strong>D → E</strong> <span class="badge nature-planeado">cenário planeado</span> <span class="badge nature-hipotetico">proposta hipotética</span><br><span class="name">Fase 3 (planeado) → E1 (proposta)</span></th><td class="trend-melhor">186 → 180<br><span class="delta">−6</span></td><td class="trend-melhor">43,9 min → 43,8 min<br><span class="delta">−0,1 min</span></td><td class="trend-melhor">41,6 min → 41,4 min<br><span class="delta">−0,2 min</span></td><td>13 534 → 13 534<br><span class="delta">=</span></td><td>19,0 min → 19,0 min<br><span class="delta">=</span></td></tr><tr><th scope="row"><strong>D → E</strong> <span class="badge nature-planeado">cenário planeado</span> <span class="badge nature-hipotetico">proposta hipotética</span><br><span class="name">Fase 3 (planeado) → E2 (proposta)</span></th><td class="trend-melhor">186 → 175<br><span class="delta">−11</span></td><td class="trend-melhor">43,9 min → 43,8 min<br><span class="delta">−0,1 min</span></td><td class="trend-melhor">41,6 min → 41,4 min<br><span class="delta">−0,2 min</span></td><td>13 534 → 13 534<br><span class="delta">=</span></td><td>19,0 min → 19,0 min<br><span class="delta">=</span></td></tr><tr><th scope="row"><strong>D → E</strong> <span class="badge nature-planeado">cenário planeado</span> <span class="badge nature-hipotetico">proposta hipotética</span><br><span class="name">Fase 3 (planeado) → E3 (proposta)</span></th><td class="trend-melhor">186 → 178<br><span class="delta">−8</span></td><td class="trend-melhor">43,9 min → 43,8 min<br><span class="delta">−0,1 min</span></td><td class="trend-melhor">41,6 min → 41,4 min<br><span class="delta">−0,2 min</span></td><td>13 534 → 13 534<br><span class="delta">=</span></td><td class="trend-melhor">19,0 min → 13,7 min<br><span class="delta">−5,3 min</span></td></tr></tbody>
+  </table>
+  <p class="note">Antes → depois e, por baixo, a diferença: <span class="trend-melhor">melhor</span>, <span class="trend-pior">pior</span>.
+  Cada linha é a página de comparação desse par (mesmos números). Tempos de viagem: média ponderada pelos residentes;
+  esperas da 54: mediana das ligações do dia.</p>
+</section>
+
+</body>
+</html>
