@@ -113,6 +113,8 @@ def _wait_chart_traces(
         color="wait_class",
         labels={"index_label": trigger_label, "wait_min": "Espera (min)"},
         color_discrete_map={"<=10": "#2a9d8f", "10-15": "#e9c46a", ">15": "#e76f51"},
+        # Legenda sempre da espera mais curta para a mais longa (antes: ordem de aparição).
+        category_orders={"wait_class": ["<=10", "10-15", ">15"]},
         hover_data={
             "metro_time": True,
             "next_bus_time": True,
@@ -202,6 +204,9 @@ def _equity_heat_pivot(waits_df: pd.DataFrame) -> pd.DataFrame:
 
     heat_df = pd.DataFrame(heat_records)
     return heat_df.pivot(index="metric", columns="period", values="value")
+
+
+_MAX_TIME_TICKS = 24
 
 
 def _build_direction_figures(
@@ -332,14 +337,18 @@ def _build_direction_figures(
         tr.zmin = 0
         tr.zmax = equity_z_max
 
+    # Uma etiqueta HH:MM por barra ficava ilegível (40+ horas sobrepostas): no máximo
+    # _MAX_TIME_TICKS etiquetas, espaçadas por igual; o hover continua a dar a hora exata.
+    tick_step = max(1, -(-len(x_categories) // _MAX_TIME_TICKS))
+    tick_positions = list(range(0, len(x_categories), tick_step))
     fig_wait.update_layout(
         title=wait_title,
         plot_bgcolor="white",
         xaxis={
             "title": wait_trigger_label,
             "tickmode": "array",
-            "tickvals": list(range(len(x_categories))),
-            "ticktext": x_categories,
+            "tickvals": tick_positions,
+            "ticktext": [x_categories[i][:5] for i in tick_positions],
             "showgrid": False,
             "tickangle": -45,
         },

@@ -6,7 +6,7 @@ dois partilham exatamente o mesmo conteúdo. Para mudar o texto que aparece em q
 edita só este ficheiro; não é preciso mexer em `dashboard.py` nem nos templates.
 
 Narrativa (decidida a 2026-11-26): abertura -> 1 fase 1 -> 1.5 linha 54 -> 2 Como Vou -> 3 fase 3
--> 4 sugestões -> fecho. Cada secção responde a UMA pergunta com UMA comparação entre degraus da
+-> 4 proposta -> fecho. Cada secção responde a UMA pergunta com UMA comparação entre degraus da
 escada de cenários (`SCENARIO_LADDER`), que diferem numa só coisa - é isto que impede misturar as
 três teses (fontes de redundância / impacto das medidas tomadas / redundância por resolver e onde
 investir).
@@ -31,21 +31,49 @@ Kinds novos desta narrativa:
 Uma exceção ao "só texto": a chave "stats" dos slides de kind "overlap" não vive aqui - é
 calculada em tempo real a partir do cache de métricas por linha do cenário do slide (ver
 `load_overlap_stats` e `_OVERLAP_TAB_SCENARIO` em `dashboard.py`), porque são dados.
+
+Regra dos textos: nenhum número escrito à mão. Os parâmetros (minutos a pé, raios, limiares) vêm de
+`config` pelas constantes `_P_*` abaixo; os resultados ficam nas páginas geradas (iframes).
 """
 
 from __future__ import annotations
 
 from typing import Any
 
+from config import (
+    CATCHMENT_M,
+    POI_ACCESS_THRESHOLD_MIN,
+    POPULATION_STADIUM_MAP_RADIUS_M,
+    SPATIAL_OVERLAP_WALK_MIN,
+    TEMPORAL_OVERLAP_MAX_MIN,
+    WALK_SPEED_M_MIN,
+)
+
+
+def _num(value: float) -> str:
+    """Parâmetro do config em PT-PT, sem casas decimais inúteis (3.0 -> "3", 1.5 -> "1,5")."""
+    return f"{float(value):g}".replace(".", ",")
+
+
+_P_WALK_MIN = _num(SPATIAL_OVERLAP_WALK_MIN)
+_P_WALK_M = _num(WALK_SPEED_M_MIN * SPATIAL_OVERLAP_WALK_MIN)
+_P_TEMPORAL_MIN = _num(TEMPORAL_OVERLAP_MAX_MIN)
+_P_CATCHMENT_M = _num(CATCHMENT_M)
+_P_POI_MIN = _num(POI_ACCESS_THRESHOLD_MIN)
+_P_STADIUM_KM = _num(POPULATION_STADIUM_MAP_RADIUS_M / 1000)
+
 # Natureza de cada degrau: "oficial" (dados oficiais tal e qual), "contrafactual" (dados oficiais
-# recombinados: uma rede que não existiu nesse dia) ou "planeado" (horário assumido - leva o selo
-# "cenário planeado" em todos os slides que o mostram).
+# recombinados: uma rede que não existiu nesse dia), "planeado" (horário assumido - leva o selo
+# "cenário planeado" em todos os slides que o mostram) ou "hipotetico" (proposta desta análise, sobre
+# um cenário planeado). "scenarios" = os cenários de config.SCENARIOS que o degrau representa (D inclui
+# a sensibilidade "metade"; E as três propostas) - usado pela página de síntese.
 SCENARIO_LADDER: list[dict[str, Any]] = [
     {
         "id": "A",
         "tag": "A",
+        "scenarios": ["antes"],
         "title": "Fase 1",
-        "detail": "SMTUC Ep212 + Metro fase 1",
+        "detail": "Horário SMTUC de março (Ep212) + Metro fase 1",
         "day": "11/05/2026",
         "nature": "oficial",
         "status": "existe",
@@ -53,8 +81,9 @@ SCENARIO_LADDER: list[dict[str, Any]] = [
     {
         "id": "A_sem54",
         "tag": "A′",
+        "scenarios": ["antes_sem54"],
         "title": "Fase 1 sem a 54",
-        "detail": "SMTUC Ep212 sem a linha 54 + Metro fase 1",
+        "detail": "Horário SMTUC de março (Ep212) sem a linha 54 + Metro fase 1",
         "day": "11/05/2026",
         "nature": "contrafactual",
         "status": "existe",
@@ -62,8 +91,9 @@ SCENARIO_LADDER: list[dict[str, Any]] = [
     {
         "id": "B",
         "tag": "B",
+        "scenarios": ["fase2_ep212"],
         "title": "Metro novo, rede antiga",
-        "detail": "SMTUC Ep212 + Metro fase 2",
+        "detail": "Horário SMTUC de março (Ep212) + Metro fase 2",
         "day": "09/11/2026",
         "nature": "contrafactual",
         "status": "existe",
@@ -71,8 +101,9 @@ SCENARIO_LADDER: list[dict[str, Any]] = [
     {
         "id": "C",
         "tag": "C",
+        "scenarios": ["fase2"],
         "title": "Como Vou",
-        "detail": "SMTUC Ep225 + Metro fase 2",
+        "detail": "Como Vou (Ep225) + Metro fase 2",
         "day": "09/11/2026",
         "nature": "oficial",
         "status": "existe",
@@ -80,8 +111,9 @@ SCENARIO_LADDER: list[dict[str, Any]] = [
     {
         "id": "D",
         "tag": "D",
+        "scenarios": ["fase3", "fase3_metade"],
         "title": "Fase 3",
-        "detail": "SMTUC Ep225 + Metro fase 2 + Linha do Hospital",
+        "detail": "Como Vou + Metro fase 2 + Linha do Hospital (horário assumido, medido no dia útil de referência do Como Vou)",
         "day": "09/11/2026",
         "nature": "planeado",
         "status": "existe",
@@ -89,10 +121,11 @@ SCENARIO_LADDER: list[dict[str, Any]] = [
     {
         "id": "E",
         "tag": "E",
+        "scenarios": ["proposta_e1", "proposta_e2", "proposta_e3"],
         "title": "Proposta",
         "detail": "Fase 3 com os autocarros redundantes redirecionados (três versões, E1 a E3)",
         "day": "09/11/2026",
-        "nature": "planeado",
+        "nature": "hipotetico",
         "status": "existe",
     },
 ]
@@ -128,10 +161,10 @@ SECTIONS: list[dict[str, Any]] = [
         "title": "Como Vou",
         "period": "desde 10/09/2026",
         "thesis": "Impacto das medidas tomadas",
-        "question": "O que mudou com a reorganização das linhas SMTUC, separado do que mudou por causa do metro da fase 2?",
+        "question": "O que mudou o Como Vou, descontado o efeito do metro novo?",
         "compare": ["B", "C"],
         "context": ["A"],
-        "note": "O metro da fase 2 e o Como Vou entraram no mesmo dia, 10/09/2026, por isso a rede real nunca separou os dois efeitos. O cenário B separa-os: A → B mede só o metro; B → C, com o mesmo metro e o mesmo dia, mede só o horário SMTUC.",
+        "note": "O metro da fase 2 e o Como Vou entraram no mesmo dia, 10/09/2026, por isso a rede real nunca separou os dois efeitos. O cenário B separa-os: A → B mede o metro novo (o horário SMTUC é o mesmo; muda o dia útil de referência); B → C, com o mesmo metro e o mesmo dia, mede só o horário SMTUC.",
     },
     {
         "id": "s3",
@@ -139,7 +172,7 @@ SECTIONS: list[dict[str, Any]] = [
         "title": "Fase 3",
         "period": "março 2027",
         "thesis": "Redundância por resolver",
-        "question": "Que linhas SMTUC ficam redundantes quando o metro chegar ao hospital, e que redundâncias ficaram por resolver?",
+        "question": "Que autocarros passam a repetir o percurso do metro quando este chegar aos Hospitais?",
         "compare": ["C", "D"],
         "context": [],
         "note": "A Linha do Hospital prolonga até ao Pediátrico a linha da fase 2 que acaba na República. As estações são as oficiais (mapa do Metro Mondego); o horário é assumido.",
@@ -147,7 +180,7 @@ SECTIONS: list[dict[str, Any]] = [
     {
         "id": "s4",
         "number": "4",
-        "title": "Sugestões",
+        "title": "Proposta",
         "period": "a partir de março 2027",
         "thesis": "Onde investir",
         "question": "Para onde levar os autocarros que a fase 3 torna redundantes?",
@@ -174,7 +207,7 @@ PRESENTATION_TABS: list[dict[str, Any]] = [
             "1.5 · Linha 54: o que acrescentou",
             "2 · Como Vou: o que mudou na rede",
             "3 · Fase 3: o que fica redundante com o hospital",
-            "4 · Sugestões: para onde levar os autocarros",
+            "4 · Proposta: para onde levar os autocarros",
         ],
     },
     {
@@ -182,9 +215,21 @@ PRESENTATION_TABS: list[dict[str, Any]] = [
         "label": "Metodologia",
         "kind": "methodology",
         "description": "Como os dados de SMTUC, Metrobus e população entram no mesmo fluxo de análise.",
-        "note": "Cruzam-se os horários oficiais do SMTUC e do Metro Mondego com a população (Censos 2021) e com os polos de emprego e locais concorridos.",
-        "steps": ["Recolha", "Limpeza", "Métricas", "Visualização"],
-        "source_tags": ["SMTUC", "Metrobus", "População", "Locais de trabalho", "Locais de convívio"],
+        "note": (
+            "Horários oficiais do SMTUC e do Metro Mondego num dia útil de referência, cruzados com a "
+            "população dos Censos 2021 e com os principais locais de trabalho. Quatro termos atravessam a "
+            f"apresentação. «A par do metro»: troço de autocarro entre duas paragens a ≤ {_P_WALK_MIN} min a pé "
+            f"({_P_WALK_M} m) de uma estação. «Autocarros·hora»: horas de condução somadas viagem a viagem. "
+            "«Tempo a partir de um ponto»: tempo médio de viagem até cada zona, ponderado pelos residentes. "
+            "«Espera»: minutos entre chegar e partir no transbordo, com o caminho a pé, pela mediana do dia. "
+            "O tempo a partir do estádio parte sempre do mesmo ponto e à mesma hora em todos os cenários, para "
+            "que a diferença venha só da rede."
+        ),
+        "steps": ["Horários oficiais", "Dia útil de referência", "Escada de cenários", "Mesmo painel em todas as secções"],
+        "source_tags": [
+            "SMTUC", "Metrobus", "População", "Locais de trabalho", "Locais de convívio",
+            "Dados: AGIT / dados.gov.pt (CC BY 4.0), Município de Coimbra, INE (BGRI 2021)",
+        ],
         "iframes": [
             {
                 "title": "Heatmap de população",
@@ -203,57 +248,35 @@ PRESENTATION_TABS: list[dict[str, Any]] = [
         "label": "Cenários",
         "kind": "ladder",
         "description": "Cada secção compara dois cenários que diferem numa só coisa.",
-        "note": "Comparar a rede antes e depois de setembro de 2026 mistura duas mudanças: o metro da fase 2 e o Como Vou. A escada separa-as: cada degrau muda uma coisa, cada secção mede um degrau e todas usam o mesmo painel de indicadores (overlap espacial e temporal, acessibilidade, população sem oferta, esperas da 54).",
+        "note": "Comparar a rede antes e depois de setembro de 2026 mistura duas mudanças: o metro da fase 2 e o Como Vou. A escada separa-as: cada degrau muda uma coisa, cada secção mede um degrau e todas usam o mesmo painel (autocarros a par do metro, tempos de viagem, população sem paragem, esperas da 54).",
     },
     # =====================================================================================
     # Secção 1: fase 1 (cenário A) - maiores fontes de redundância
     # =====================================================================================
     {"id": "secao_1", "label": "1 · Fase 1", "kind": "section", "section": "s1"},
-    {
-        "id": "subservico",
-        "label": "População e subserviço",
-        "kind": "three-up",
-        "section": "s1",
-        "ladder": ["A"],
-        "description": "Onde vive a população e onde a oferta é mais fraca face a ela.",
-        "note": "O índice de subserviço relaciona a população de cada subsecção com a oferta a menos de 500 m. É também o ponto de partida da secção 4: onde falta serviço.",
-        "iframes": [
-            {
-                "title": "Mapa global de subserviço",
-                "src": "population/bgri.html?show=choropleth",
-                "caption": "Índice de subserviço em Coimbra.",
-            },
-            {
-                "title": "Subserviço a 2 km",
-                "src": "population/bgri.html?show=stadium",
-                "caption": "Leitura de detalhe da pressão territorial.",
-            },
-            {
-                "title": "Isócronas dinâmicas",
-                "src": "overlap/overlap_reachability_now.html",
-                "caption": "Cobertura, acessibilidade e overlap temporal.",
-            },
-        ],
-    },
     # "stats" é anexado em tempo real (ver dashboard.py).
     {
         "id": "overlap",
-        "label": "Overlap na fase 1",
+        "label": "A par do metro na fase 1",
         "kind": "overlap",
         "section": "s1",
         "ladder": ["A"],
-        "description": "Onde a rede SMTUC e o Metrobus se sobrepõem, no espaço e no tempo.",
-        "note": "Uma paragem SMTUC está em overlap espacial se ficar a até 3 minutos a pé de uma estação; em overlap temporal se, nessa paragem, passar um metro até 5 minutos antes ou depois do autocarro.",
+        "description": "Onde a rede SMTUC corre a par do metro, no espaço e no tempo.",
+        "note": (
+            f"Uma paragem SMTUC está a par do metro se ficar a até {_P_WALK_MIN} minutos a pé ({_P_WALK_M} m) de "
+            f"uma estação; há coincidência horária se, nessa paragem, passar um metro até {_P_TEMPORAL_MIN} "
+            "minutos antes ou depois do autocarro. Quanto pesa cada linha, viagem a viagem, está no slide seguinte."
+        ),
         "iframes": [
             {
-                "title": "Reachability e overlap temporal",
+                "title": "Acessibilidade e coincidência horária",
                 "src": "overlap/overlap_reachability_now.html",
-                "caption": "Mapa principal com cobertura e temporalidade.",
+                "caption": "Tempo de viagem a partir do estádio, com a coincidência horária nas paragens.",
             },
             {
-                "title": "Mapa de linhas sobrepostas",
+                "title": "Linhas a par do metro",
                 "src": "overlap/overlap_lines_map.html",
-                "caption": "Linhas com maior e menor overlap.",
+                "caption": "A verde, as linhas com maior parte do percurso junto ao metro.",
             },
         ],
     },
@@ -265,7 +288,7 @@ PRESENTATION_TABS: list[dict[str, Any]] = [
         "section": "s1",
         "ladder": ["A"],
         "description": "As linhas e os troços do metro onde mais autocarros fazem o mesmo percurso que o metro, e o que isso custa.",
-        "note": "Conta-se cada viagem do dia útil, com as suas paragens: um autocarro que passa 60 vezes no mesmo troço pesa 60 vezes. O ano é uma estimativa pela semana-tipo do horário; o CO₂ usa a frota SMTUC repartida por igual pelas linhas. Esta lista é a referência a que as secções 2 e 3 voltam.",
+        "note": "Conta-se cada viagem do dia útil, com as suas paragens: um troço por onde passam muitos autocarros pesa tantas vezes quantas as passagens. O ano é uma estimativa pela semana-tipo do horário; o CO₂ usa a frota SMTUC repartida por igual pelas linhas. Esta lista é a referência a que as secções 2 e 3 voltam.",
         "table": {
             "title": "Redundância autocarro × metro na fase 1",
             "src": "redundancia/ranking.html",
@@ -283,11 +306,11 @@ PRESENTATION_TABS: list[dict[str, Any]] = [
         "section": "s1_5",
         "ladder": ["A_sem54", "A"],
         "description": "A mesma rede da fase 1, com e sem a linha 54: só muda essa linha.",
-        "note": "Não há horário oficial sem a 54 (começou antes do horário de março), por isso a rede sem ela é o mesmo horário com a linha retirada. O que a 54 traz não está na cobertura nem no estádio: está nas viagens a partir das estações do metro. As isócronas dos nós são a média das partidas da ponta da manhã, para não dependerem de uma hora que calhe ou não com a 54.",
+        "note": "Não há horário oficial sem a 54, por isso retira-se a linha do horário de março. A cobertura e o tempo a partir do estádio não mudam: as diferenças estão no tempo a partir da estação da Portela e na redundância, porque a própria 54 corre em parte a par do metro. Os tempos a partir das estações são a média das partidas da ponta da manhã.",
         "table": {
             "title": "Indicadores: fase 1 sem a 54 → fase 1",
             "src": "comparacao/antes_sem54_vs_antes.html",
-            "caption": "Overlap, população sem oferta, isócronas do estádio e das estações de Portagem e da Portela, redundância.",
+            "caption": "A par do metro, população sem paragem, tempos a partir do estádio e das estações de Portagem e da Portela, redundância.",
         },
     },
     # "scenarios" (opcional, por coluna): botões que trocam o iframe entre cenários; o primeiro é
@@ -295,19 +318,19 @@ PRESENTATION_TABS: list[dict[str, Any]] = [
     # título "optimized_title" (por omissão "Versão otimizada").
     {
         "id": "integracao",
-        "label": "Integração da 54 com o metro",
+        "label": "Esperas entre a 54 e o metro",
         "kind": "comparison",
         "section": "s1_5",
         "ladder": ["A"],
         "description": "Esperas no transbordo entre a 54 e o metro, em Portagem e na Portela, na fase 1.",
-        "note": "As esperas incluem o tempo a pé entre a paragem e a estação. Mostra-se o horário em vigor na fase 1; as propostas de melhoria ficam para a secção 4.",
+        "note": "As esperas incluem o tempo a pé entre a paragem e a estação; mostra-se o horário em vigor na fase 1. A 10 de setembro de 2026 a rede mudou duas vezes no mesmo dia: o metro chegou à Baixa e o SMTUC reorganizou as linhas.",
         "columns": [
             {
                 "title": "Portagem",
                 "subtitle": "Linha 54 + 38",
                 "current": {
                     "title": "Fase 1",
-                    "src": "integration/portagem/l54_38_all.html",
+                    "src": "integration/portagem/l54_38_all.html?variantes=0",
                     "caption": "Fase 1, sentido Portela → Portagem.",
                 },
             },
@@ -316,7 +339,7 @@ PRESENTATION_TABS: list[dict[str, Any]] = [
                 "subtitle": "Linha 54",
                 "current": {
                     "title": "Fase 1",
-                    "src": "integration/portela/l54_all.html",
+                    "src": "integration/portela/l54_all.html?variantes=0",
                     "caption": "Fase 1, sentido Portagem → Portela.",
                 },
             },
@@ -331,25 +354,25 @@ PRESENTATION_TABS: list[dict[str, Any]] = [
     # separador do dashboard master.
     {
         "id": "efeito_metro",
-        "label": "Efeito do metro",
+        "label": "Só o metro novo",
         "kind": "scenario-compare",
         "section": "s2",
         "ladder": ["A", "B"],
         "description": "O que mudou só por causa do metro da fase 2: o horário SMTUC é o mesmo nos dois lados.",
         "note": "Contexto da secção. Com a fase 2 o metro passa a ir à Baixa, a Coimbra B e à República e a correr ao lado de muito mais rede SMTUC - antes de o SMTUC mudar uma única linha.",
         "table": {
-            "title": "Indicadores: fase 1 → metro da fase 2 com o horário SMTUC de março",
+            "title": "Indicadores: fase 1 → metro novo, rede antiga",
             "src": "comparacao/antes_vs_fase2_ep212.html",
-            "caption": "Overlap, acessibilidade a partir do estádio, população sem oferta e esperas da linha 54.",
+            "caption": "A par do metro, tempos de viagem, população sem paragem e esperas da linha 54.",
         },
         "iframes": [
             {
-                "title": "Linhas sobrepostas: fase 1",
+                "title": "Linhas a par do metro: fase 1",
                 "src": "overlap/overlap_lines_map.html",
                 "caption": "Fase 1 (11/05/2026).",
             },
             {
-                "title": "Linhas sobrepostas: metro da fase 2, SMTUC Ep212",
+                "title": "Linhas a par do metro: metro novo, rede antiga",
                 "src": "overlap/overlap_lines_map_fase2_ep212.html",
                 "caption": "As mesmas linhas SMTUC, com o metro da fase 2 (09/11/2026).",
             },
@@ -362,59 +385,36 @@ PRESENTATION_TABS: list[dict[str, Any]] = [
         "section": "s2",
         "ladder": ["B", "C"],
         "description": "As linhas SMTUC antes e depois do Como Vou, com o mesmo metro e o mesmo dia.",
-        "note": "Linha a linha: cortadas, novas, com percurso alterado ou só com ajustes de paragens. O horário de partida é o de março, por isso as linhas reestruturadas em junho (5, 5T, 5F, 33 e 33R) aparecem assinaladas como anteriores ao Como Vou.",
+        "note": "Linha a linha: cortadas, novas, com percurso alterado ou só com ajustes de paragens. A rede de comparação é a de março, por isso as linhas reestruturadas em junho aparecem assinaladas como anteriores ao Como Vou. A extensão a par do metro desta tabela soma só as linhas com viagens no dia; a do slide seguinte soma todas as linhas do horário.",
         "table": {
             "title": "Diferenças de rede, linha a linha",
             "src": "comparacao/rede_fase2_ep212_vs_fase2.html",
-            "caption": "Viagens no dia, paragens mantidas / deslocadas / retiradas / novas e extensão a par do metro de cada linha.",
+            "caption": "Viagens no dia, paragens mantidas / deslocadas / retiradas / novas e extensão a par do metro de cada linha com viagens no dia.",
         },
     },
     {
         "id": "como_vou",
-        "label": "Efeito do Como Vou",
+        "label": "Só o Como Vou",
         "kind": "scenario-compare",
         "section": "s2",
         "ladder": ["B", "C"],
         "description": "O que mudou só por causa do horário SMTUC: o metro e o dia são os mesmos nos dois lados.",
-        "note": "Mesmo metro, mesmo dia: a diferença é toda do horário SMTUC - o Como Vou e, antes dele, a reestruturação de junho das linhas 5, 5T, 5F, 33 e 33R.",
+        "note": "Mesmo metro, mesmo dia: a diferença é toda do horário SMTUC - o Como Vou e, antes dele, a reestruturação de junho de algumas linhas (assinaladas nas diferenças de rede).",
         "table": {
-            "title": "Indicadores: metro da fase 2 com o horário de março → Como Vou",
+            "title": "Indicadores: metro novo, rede antiga → Como Vou",
             "src": "comparacao/fase2_ep212_vs_fase2.html",
-            "caption": "Overlap, acessibilidade a partir do estádio, população sem oferta e esperas da linha 54.",
+            "caption": "A par do metro, tempos de viagem, população sem paragem e esperas da linha 54.",
         },
         "iframes": [
             {
-                "title": "Linhas sobrepostas: SMTUC Ep212",
+                "title": "Linhas a par do metro: rede antiga",
                 "src": "overlap/overlap_lines_map_fase2_ep212.html",
                 "caption": "Horário SMTUC de março, com o metro da fase 2 (09/11/2026).",
             },
             {
-                "title": "Linhas sobrepostas: Como Vou",
+                "title": "Linhas a par do metro: Como Vou",
                 "src": "overlap/overlap_lines_map_fase2.html",
-                "caption": "Rede atual (09/11/2026).",
-            },
-        ],
-    },
-    # "stats" também anexado em tempo real, a partir do cache do cenário fase2 (ver
-    # _OVERLAP_TAB_SCENARIO em dashboard.py).
-    {
-        "id": "overlap_fase2",
-        "label": "Overlap com o Como Vou",
-        "kind": "overlap",
-        "section": "s2",
-        "ladder": ["C"],
-        "description": "O overlap e as isócronas na rede atual: metro da fase 2 e horário SMTUC Ep225.",
-        "note": "Dados oficiais: Metro Mondego (NeTEx de 11/11/2026; fase 2 em operação desde 10/09/2026) e SMTUC (horário Ep225 do Como Vou, GTFS do Município), num dia útil de referência, 09/11/2026. Dados: AGIT / dados.gov.pt (CC BY 4.0).",
-        "iframes": [
-            {
-                "title": "Reachability e overlap temporal (rede atual)",
-                "src": "overlap/overlap_reachability_now_fase2.html",
-                "caption": "A mesma leitura do slide da fase 1, na rede atual.",
-            },
-            {
-                "title": "Mapa de linhas sobrepostas (rede atual)",
-                "src": "overlap/overlap_lines_map_fase2.html",
-                "caption": "Linhas SMTUC com maior e menor overlap face à rede atual.",
+                "caption": "Como Vou (09/11/2026).",
             },
         ],
     },
@@ -425,7 +425,7 @@ PRESENTATION_TABS: list[dict[str, Any]] = [
         "section": "s2",
         "ladder": ["B", "C"],
         "description": "O que o Como Vou fez às linhas que mais corriam a par do metro, e quais ficam no topo depois dele.",
-        "note": "Mesmo metro, mesmo dia: a diferença é só do horário SMTUC. Cada linha leva o estado das diferenças de rede e o aviso SMTUC. As que continuam no topo do ranking da rede atual são a redundância por resolver que passa para a secção 3.",
+        "note": "Mesmo metro, mesmo dia: a diferença é só do horário SMTUC. Cada linha leva o estado das diferenças de rede e o aviso SMTUC. As que continuam no topo do ranking do Como Vou são a redundância por resolver: o ponto de partida da fase 3.",
         "table": {
             "title": "As linhas mais redundantes antes do Como Vou, e depois",
             "src": "redundancia/medidas_fase2_ep212_vs_fase2.html",
@@ -433,7 +433,7 @@ PRESENTATION_TABS: list[dict[str, Any]] = [
         },
         "iframes": [
             {
-                "title": "Ranking da rede atual",
+                "title": "Ranking do Como Vou",
                 "src": "redundancia/ranking_fase2.html",
                 "caption": "Como Vou (09/11/2026): as linhas e os troços do metro com mais redundância.",
             },
@@ -445,33 +445,33 @@ PRESENTATION_TABS: list[dict[str, Any]] = [
         "kind": "comparison",
         "section": "s2",
         "ladder": ["B", "C"],
-        "description": "Esperas no transbordo entre a 54 e o metro, na rede atual.",
-        "note": "O mesmo cálculo da secção 1.5, na rede atual; o botão mostra o mesmo metro com o horário SMTUC de março, para separar o que mudou com o Como Vou. Na Portagem aparece também, só como informação, o sentido norte (para Coimbra B ou República), que só existe com o metro da fase 2.",
+        "description": "Esperas no transbordo entre a 54 e o metro, com o Como Vou.",
+        "note": "O mesmo cálculo da secção 1.5, com o Como Vou; o botão mostra o mesmo metro com o horário SMTUC de março, para separar o que mudou com o Como Vou. Na Portagem aparece também, só como informação, o sentido norte (para Coimbra B ou República), que só existe com o metro da fase 2.",
         "columns": [
             {
                 "title": "Portagem",
                 "subtitle": "Linha 54 + 38",
                 "current": {
-                    "title": "Rede atual",
-                    "src": "integration/portagem_fase2/l54_38_all.html",
+                    "title": "Como Vou",
+                    "src": "integration/portagem_fase2/l54_38_all.html?variantes=0",
                     "caption": "Sentido Portela → Portagem.",
                 },
                 "scenarios": [
-                    {"label": "Como Vou (C)", "src": "integration/portagem_fase2/l54_38_all.html"},
-                    {"label": "SMTUC de março (B)", "src": "integration/portagem_fase2_ep212/l54_38_all.html"},
+                    {"label": "Como Vou (C)", "src": "integration/portagem_fase2/l54_38_all.html?variantes=0"},
+                    {"label": "Metro novo, rede antiga (B)", "src": "integration/portagem_fase2_ep212/l54_38_all.html?variantes=0"},
                 ],
             },
             {
                 "title": "Portela",
                 "subtitle": "Linha 54",
                 "current": {
-                    "title": "Rede atual",
-                    "src": "integration/portela_fase2/l54_all.html",
+                    "title": "Como Vou",
+                    "src": "integration/portela_fase2/l54_all.html?variantes=0",
                     "caption": "Sentido Portagem → Portela.",
                 },
                 "scenarios": [
-                    {"label": "Como Vou (C)", "src": "integration/portela_fase2/l54_all.html"},
-                    {"label": "SMTUC de março (B)", "src": "integration/portela_fase2_ep212/l54_all.html"},
+                    {"label": "Como Vou (C)", "src": "integration/portela_fase2/l54_all.html?variantes=0"},
+                    {"label": "Metro novo, rede antiga (B)", "src": "integration/portela_fase2_ep212/l54_all.html?variantes=0"},
                 ],
             },
         ],
@@ -488,7 +488,7 @@ PRESENTATION_TABS: list[dict[str, Any]] = [
         "kind": "scenario-compare",
         "section": "s3",
         "ladder": ["C", "D"],
-        "description": "Cinco estações novas entre a República e o Pediátrico, com um horário assumido.",
+        "description": "As estações novas entre a República e o Pediátrico, com um horário assumido.",
         "note": "As estações e a via são as do mapa oficial do Metro Mondego; o horário não existe ainda. Assume-se que as viagens que hoje acabam na República seguem até ao Pediátrico, com a mesma frequência, e que cada troço novo demora o que demoraria à velocidade média do troço urbano Loja do Cidadão – República. Como o horário é assumido, mede-se também uma variante com metade das viagens prolongadas.",
         "table": {
             "title": "Linha do Hospital: tempos assumidos e serviço nos Hospitais",
@@ -497,46 +497,59 @@ PRESENTATION_TABS: list[dict[str, Any]] = [
         },
         "iframes": [
             {
-                "title": "Linhas sobrepostas: Como Vou",
+                "title": "Linhas a par do metro: Como Vou",
                 "src": "overlap/overlap_lines_map_fase2.html",
-                "caption": "Rede atual (09/11/2026), metro até à República.",
+                "caption": "Como Vou (09/11/2026), metro até à República.",
             },
             {
-                "title": "Linhas sobrepostas: fase 3",
+                "title": "Linhas a par do metro: fase 3",
                 "src": "overlap/overlap_lines_map_fase3.html",
                 "caption": "O mesmo horário SMTUC, com a Linha do Hospital (cenário planeado).",
             },
         ],
     },
+    # Os botões da 1.ª coluna mostram a sensibilidade do horário assumido (metade das viagens
+    # prolongadas, cenário fase3_metade); os da 2.ª, o que fica redundante de novo e o ranking todo.
     {
         "id": "s3_redundancia",
         "label": "Redundância por resolver",
-        "kind": "scenario-compare",
+        "kind": "comparison",
         "section": "s3",
         "ladder": ["C", "D"],
         "description": "O que a Linha do Hospital acrescenta à redundância que o Como Vou deixou ficar.",
-        "note": "Mesmo horário SMTUC, mesmo dia: a diferença é só a Linha do Hospital. As linhas que sobem a Celas e aos Hospitais passam a correr a par do metro, com a mesma regra das secções anteriores. O painel inclui o tempo de viagem a partir dos Hospitais, medido do mesmo ponto nos dois cenários. Com metade das viagens a redundância é a mesma (só conta a distância às estações); muda o overlap temporal.",
-        "table": {
-            "title": "Indicadores: Como Vou → fase 3",
-            "src": "comparacao/fase2_vs_fase3.html",
-            "caption": "Overlap, acessibilidade a partir do estádio, das estações e dos Hospitais, população sem oferta, redundância.",
-        },
-        "iframes": [
+        "note": "Mesmo horário SMTUC, mesmo dia: só muda a Linha do Hospital. As linhas que sobem a Celas e aos Hospitais passam a correr a par do metro. Como o horário do metro é assumido, o botão mostra a variante com metade das viagens prolongadas: a redundância é a mesma (depende só da distância às estações), mas o tempo a partir dos Hospitais e a coincidência horária mudam.",
+        "columns": [
             {
-                "title": "O que a Linha do Hospital torna redundante",
-                "src": "redundancia/aumento_fase2_vs_fase3.html",
-                "caption": "Linha a linha, com o overlap temporal nas duas variantes do horário.",
+                "title": "Indicadores",
+                "subtitle": "Como Vou → fase 3",
+                "current": {
+                    "title": "Indicadores: Como Vou → fase 3",
+                    "src": "comparacao/fase2_vs_fase3.html",
+                    "caption": "A par do metro, tempos a partir do estádio, das estações e dos Hospitais, população sem paragem, redundância.",
+                },
+                "scenarios": [
+                    {"label": "Fase 3 (D)", "src": "comparacao/fase2_vs_fase3.html"},
+                    {"label": "Metade das viagens", "src": "comparacao/fase2_vs_fase3_metade.html"},
+                ],
             },
             {
-                "title": "Ranking da fase 3",
-                "src": "redundancia/ranking_fase3.html",
-                "caption": "Toda a redundância por resolver: a que o Como Vou deixou e a nova.",
+                "title": "O que fica redundante",
+                "subtitle": "Linha a linha",
+                "current": {
+                    "title": "O que a Linha do Hospital torna redundante",
+                    "src": "redundancia/aumento_fase2_vs_fase3.html",
+                    "caption": "Linha a linha, com a coincidência horária nas duas variantes do horário; o botão mostra toda a redundância por resolver.",
+                },
+                "scenarios": [
+                    {"label": "O que a fase 3 acrescenta", "src": "redundancia/aumento_fase2_vs_fase3.html"},
+                    {"label": "Ranking da fase 3", "src": "redundancia/ranking_fase3.html"},
+                ],
             },
         ],
     },
     {
         "id": "s3_capacidade",
-        "label": "Capacidade a libertar",
+        "label": "O orçamento da secção 4",
         "kind": "scenario-compare",
         "section": "s3",
         "ladder": ["C", "D"],
@@ -549,21 +562,22 @@ PRESENTATION_TABS: list[dict[str, Any]] = [
         },
     },
     # =====================================================================================
-    # Secção 4: sugestões (D -> E, planeado) - onde investir
+    # Secção 4: proposta (D -> E, planeado/hipotético) - onde investir
     # =====================================================================================
-    {"id": "secao_4", "label": "4 · Sugestões", "kind": "section", "section": "s4"},
+    {"id": "secao_4", "label": "4 · Proposta", "kind": "section", "section": "s4"},
     # N4.2 / N4.5 / N4.6: páginas de regenerate_invest_html, regenerate_comparison_html (pares
     # (fase3, proposta_e<n>)), regenerate_network_diff_html e da integração por cenário. As três
     # versões da proposta (data/propostas/E<n>.json, aprovadas a 2026-11-28) partilham o degrau E;
     # os botões trocam entre elas. Números só dos dados.
     {
         "id": "s4_onde",
-        "label": "Onde investir",
+        "label": "Onde chega menos gente",
         "kind": "scenario-compare",
         "section": "s4",
-        "ladder": ["D"],
+        # A página põe o Como Vou (C) ao lado da fase 3 (D), para comparar: o slide declara os dois.
+        "ladder": ["C", "D"],
         "description": "Os locais de trabalho e de convívio onde chega menos gente quando a Linha do Hospital estiver a funcionar.",
-        "note": "Para cada local conta-se a população que lá chega de transportes públicos em meia hora ou menos, à hora de entrada no trabalho ou na escola. Ao lado ficam as linhas que já lá passam e as que têm horas nos corredores da Linha do Hospital: o orçamento. As zonas rurais mais longe da rede SMTUC ficam para quando os autocarros regionais (SIT) estiverem integrados.",
+        "note": f"Para cada local conta-se a população que lá chega de transportes públicos em {_P_POI_MIN} minutos ou menos, à hora de entrada no trabalho ou na escola, na fase 3 e, ao lado, com o Como Vou. Também ficam as linhas que já lá passam e as que têm horas nos corredores da Linha do Hospital: o orçamento. As zonas rurais mais longe da rede SMTUC ficam para quando os autocarros regionais (SIT) estiverem integrados.",
         "table": {
             "title": "Onde chega menos gente na fase 3",
             "src": "investir/onde_fase2_vs_fase3.html",
@@ -579,12 +593,12 @@ PRESENTATION_TABS: list[dict[str, Any]] = [
     },
     {
         "id": "s4_proposta",
-        "label": "Proposta",
+        "label": "O que a proposta muda",
         "kind": "comparison",
         "section": "s4",
         "ladder": ["D", "E"],
-        "description": "Três versões da rede com os autocarros redirecionados, medidas com o mesmo painel.",
-        "note": "Cada versão encurta linhas que repetem o percurso da Linha do Hospital e usa as horas libertadas onde falta serviço. Todas cabem no orçamento e podem ser operadas: as linhas encurtadas acabam em terminais que já existem, nenhuma paragem perde mais autocarros do que os que lhe ficam (a não ser ao lado do metro), as viagens novas copiam viagens reais da mesma hora e nunca há mais autocarros na estrada do que na hora de ponta de hoje. O que limita é a frota na ponta da manhã, não as horas.",
+        "description": "Três versões da rede com os autocarros redirecionados: o painel, a rede com o orçamento e onde passa a chegar mais gente.",
+        "note": "Cada versão encurta linhas que repetem a Linha do Hospital e põe parte das horas libertadas onde chega menos gente. Todas cumprem as regras de exequibilidade: terminais que já existem, nenhuma paragem longe do metro perde mais passagens do que as que lhe ficam, viagens novas copiadas de viagens reais e nunca mais autocarros na estrada do que hoje na ponta. O que limita é a frota na ponta da manhã, não as horas.",
         "columns": [
             {
                 "title": "Indicadores",
@@ -592,7 +606,7 @@ PRESENTATION_TABS: list[dict[str, Any]] = [
                 "current": {
                     "title": "Painel de indicadores",
                     "src": "comparacao/fase3_vs_proposta_e1.html",
-                    "caption": "Overlap, acessibilidade, população sem oferta, esperas da 54, redundância.",
+                    "caption": "A par do metro, tempos de viagem, população sem paragem, esperas da 54, redundância.",
                 },
                 "scenarios": [
                     {"label": "E1", "src": "comparacao/fase3_vs_proposta_e1.html"},
@@ -620,28 +634,42 @@ PRESENTATION_TABS: list[dict[str, Any]] = [
                     {"label": "E3", "src": "comparacao/rede_fase3_vs_proposta_e3.html"},
                 ],
             },
+            {
+                "title": "Onde chega gente",
+                "subtitle": "Local a local",
+                "current": {
+                    "title": "Onde investir: fase 3 → proposta",
+                    "src": "investir/onde_fase3_vs_proposta_e1.html",
+                    "caption": "População que chega a cada local de trabalho e de convívio, na fase 3 e com a proposta.",
+                },
+                "scenarios": [
+                    {"label": "E1", "src": "investir/onde_fase3_vs_proposta_e1.html"},
+                    {"label": "E2", "src": "investir/onde_fase3_vs_proposta_e2.html"},
+                    {"label": "E3", "src": "investir/onde_fase3_vs_proposta_e3.html"},
+                ],
+            },
         ],
     },
     {
         "id": "s4_54",
-        "label": "54: o 2.º autocarro",
+        "label": "Um 2.º autocarro na 54",
         "kind": "comparison",
         "section": "s4",
         "ladder": ["D", "E"],
         "description": "O 2.º autocarro da 54 como viagens reais, com horas que a fase 3 liberta.",
-        "note": "No E3 o 2.º autocarro já faz parte do horário: conta o horário atual da página (o otimizado e o melhorado somam-se a ele). Fora da ponta da manhã a 54 passa de 40 em 40 para 20 em 20 minutos; na ponta não há autocarro livre, porque a frota já está toda na estrada. O botão mostra a fase 3 sem a proposta, onde o melhorado é a simulação do 2.º autocarro o dia todo.",
+        "note": "No E3 o 2.º autocarro da 54 faz parte do horário: o gráfico mostra as viagens reais. Fora da ponta da manhã a 54 passa mais vezes; na ponta não há autocarro livre, porque a frota já está toda na estrada. O botão mostra a fase 3 sem a proposta.",
         "columns": [
             {
                 "title": "Portagem",
                 "subtitle": "Linha 54 + 38",
                 "current": {
                     "title": "Proposta E3",
-                    "src": "integration/portagem_proposta_e3/l54_38_all.html",
+                    "src": "integration/portagem_proposta_e3/l54_38_all.html?variantes=0",
                     "caption": "Sentido Portela → Portagem.",
                 },
                 "scenarios": [
-                    {"label": "E3 (2.º autocarro real)", "src": "integration/portagem_proposta_e3/l54_38_all.html"},
-                    {"label": "Fase 3 (D)", "src": "integration/portagem_fase3/l54_38_all.html"},
+                    {"label": "E3 (2.º autocarro real)", "src": "integration/portagem_proposta_e3/l54_38_all.html?variantes=0"},
+                    {"label": "Fase 3 (D)", "src": "integration/portagem_fase3/l54_38_all.html?variantes=0"},
                 ],
             },
             {
@@ -649,12 +677,12 @@ PRESENTATION_TABS: list[dict[str, Any]] = [
                 "subtitle": "Linha 54",
                 "current": {
                     "title": "Proposta E3",
-                    "src": "integration/portela_proposta_e3/l54_all.html",
+                    "src": "integration/portela_proposta_e3/l54_all.html?variantes=0",
                     "caption": "Sentido Portagem → Portela.",
                 },
                 "scenarios": [
-                    {"label": "E3 (2.º autocarro real)", "src": "integration/portela_proposta_e3/l54_all.html"},
-                    {"label": "Fase 3 (D)", "src": "integration/portela_fase3/l54_all.html"},
+                    {"label": "E3 (2.º autocarro real)", "src": "integration/portela_proposta_e3/l54_all.html?variantes=0"},
+                    {"label": "Fase 3 (D)", "src": "integration/portela_fase3/l54_all.html?variantes=0"},
                 ],
             },
         ],
@@ -662,17 +690,31 @@ PRESENTATION_TABS: list[dict[str, Any]] = [
     # =====================================================================================
     # Fecho
     # =====================================================================================
+    # Síntese (revisão N5): uma linha por degrau da escada, lida dos CSV das páginas de comparação
+    # (regenerate_synthesis_html, config.SYNTHESIS_PAIRS); sem secção, por isso sem "ladder".
+    {
+        "id": "sintese",
+        "label": "Síntese",
+        "kind": "scenario-compare",
+        "description": "Cada degrau da escada medido com os mesmos indicadores, do contributo da 54 às propostas.",
+        "note": "Os números são os das páginas de comparação de cada secção. Os degraus contrafactuais, planeados e hipotéticos estão marcados.",
+        "table": {
+            "title": "O que mudou em cada degrau",
+            "src": "comparacao/sintese.html",
+            "caption": "Antes → depois e a diferença; verde = melhor, vermelho = pior.",
+        },
+    },
     {
         "id": "conclusao",
         "label": "Conclusões",
         "kind": "closing",
         "description": "O que a apresentação quer deixar claro no final.",
         "headline": "Cada fase do metro pede uma resposta do SMTUC, e a da fase 3 pode ser preparada já.",
-        "lead": "A fase 1 criou redundância; a 54 e o Como Vou foram as primeiras respostas. A Linha do Hospital vai libertar mais autocarros, e decidir para onde vão antes de março de 2027 é o que transforma redundância em serviço novo.",
+        "lead": "Na fase 1, parte do serviço SMTUC já corria a par do metro. A 54 encurtou as viagens a partir da estação da Portela e o Como Vou tirou serviço de ao lado do metro; a Linha do Hospital vai pôr mais horas de autocarro ao lado do metro. Essas horas podem ir para onde hoje chega menos gente: o limite é a frota na ponta da manhã, não as horas.",
         "points": [
-            "Separar cada mudança permite medir o efeito de cada medida, em vez de as misturar.",
-            "Os autocarros que a fase 3 torna redundantes devem ir para onde falta serviço, não ficar a competir com o metro.",
-            "Março de 2027 é a próxima oportunidade: a proposta pode ser preparada e medida antes.",
+            "Medir uma mudança de cada vez separa o efeito do metro do efeito do horário SMTUC.",
+            "As horas de autocarro que a fase 3 põe ao lado do metro são o orçamento para os locais onde chega menos gente.",
+            "Antes de março de 2027 dá para decidir para onde vão: as propostas já cumprem o orçamento e a frota de hoje.",
         ],
     },
     {

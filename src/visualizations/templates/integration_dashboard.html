@@ -203,54 +203,37 @@
             infoGroups.push([group, item.variants, noteBar.id, note.id]);
         });
 
-        function pad2(v) {
-            return String(v).padStart(2, '0');
+        // A data dos títulos é a do dia de referência do cenário, escrita pelo Python
+        // (integration.py, `sample_date`). Antes um script trocava-a no browser pelo dia útil
+        // mais próximo de HOJE (resto de quando o dia não era fixo): o gráfico dizia uma data em
+        // que os dados não foram calculados.
+        const pageParams = new URLSearchParams(window.location.search);
+        // Embebida (iframe de um slide) ou com ?ajustar=1: o gráfico da espera ocupa a altura da
+        // janela e cabe inteiro (eixo das horas incluído) - sem isto o iframe cortava-o por baixo e
+        // só se viam as esperas longas. Fora de um iframe a página fica como sempre (560 px).
+        const fitToWindow = pageParams.get('ajustar') === '1' || window.self !== window.top;
+        // ?variantes=0 (slides) ou ?interactive=0 (parede, sem rato): sem botões Atual/Otimizado/
+        // Melhorado - mostra-se só o horário em vigor.
+        const showVariants = pageParams.get('variantes') !== '0' && pageParams.get('interactive') !== '0';
+
+        function fitFirstPlot() {
+            const el = document.getElementById('plot_waits');
+            if (!el) return;
+            const top = el.getBoundingClientRect().top + window.scrollY;
+            const available = Math.floor(window.innerHeight - top - 8);
+            el.style.height = `${Math.max(240, available)}px`;
         }
 
-        function nearestBusinessDayStr(now) {
-            const d = new Date(now.getTime());
-            const wd = d.getDay();
-            if (wd === 6) d.setDate(d.getDate() - 1);
-            else if (wd === 0) d.setDate(d.getDate() + 1);
-            return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-        }
-
-        function replaceDateSuffix(text, dayStr) {
-            if (!text) return text;
-            const re = /\(\d{4}-\d{2}-\d{2}\)$/;
-            if (re.test(text)) return text.replace(re, `(${dayStr})`);
-            return `${text} (${dayStr})`;
-        }
-
-        function updateFigTitle(fig, dayStr) {
-            fig.layout = fig.layout || {};
-            fig.layout.title = fig.layout.title || {};
-            if (typeof fig.layout.title === 'string') {
-                fig.layout.title = replaceDateSuffix(fig.layout.title, dayStr);
-            } else {
-                fig.layout.title.text = replaceDateSuffix(fig.layout.title.text || '', dayStr);
-            }
-        }
-
-        function applyAutoBusinessDay() {
-            const dayStr = nearestBusinessDayStr(new Date());
-            const titleEl = document.getElementById('dashboard-title');
-            if (titleEl) titleEl.textContent = replaceDateSuffix(titleEl.textContent, dayStr);
-            document.title = replaceDateSuffix(document.title, dayStr);
-            allFigs.forEach(([, fig]) => updateFigTitle(fig, dayStr));
-        }
-
-        applyAutoBusinessDay();
+        if (fitToWindow) fitFirstPlot();
         allFigs.forEach(([plotId, fig]) => {
             Plotly.newPlot(plotId, fig.data, fig.layout, cfg);
         });
-
-        setInterval(() => {
-            applyAutoBusinessDay();
-            allFigs.forEach(([plotId, fig]) => {
-                Plotly.relayout(plotId, fig.layout);
+        if (fitToWindow) {
+            window.addEventListener('resize', () => {
+                fitFirstPlot();
+                Plotly.Plots.resize('plot_waits');
             });
-        }, 60000);
+        }
 
         // Comparação "horário atual vs. propostas otimizada/melhorada" - as figuras já trazem
         // todas as versões embutidas como traces extra (visible=false por omissão). Cada
@@ -262,7 +245,7 @@
         // (índices de traces por modo, por figura). Partilhado pelos dois sentidos (metro->bus e
         // bus->metro), chamado uma vez por cada.
         function wireVariantToggles(scopeEl, payload, noteBarId, noteId) {
-            if (!payload) return;
+            if (!payload || !showVariants) return;
             const modes = payload.modes || ['atual'];
             const labels = payload.labels || {};
             const notes = payload.notes || {};

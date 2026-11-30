@@ -8,6 +8,7 @@ que vem dos dados é escapado. Grava também o CSV completo, para se poder confe
 from __future__ import annotations
 
 import html
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -77,7 +78,40 @@ def _line_list(diff: pd.DataFrame, status: str) -> str:
     return ", ".join(html.escape(str(line)) for line in lines) or "nenhuma"
 
 
-def _render_body(diff: pd.DataFrame, before_label: str, after_label: str, note_html: str) -> str:
+def _budget_html(budget: dict | None) -> str:
+    """Bloco "Orçamento" de uma proposta (revisão N5): autocarros·hora retirados, acrescentados e
+    saldo no dia do orçamento, e o máximo de autocarros em curso antes/depois - lido do PROVENANCE
+    da pasta da proposta (`proposal.provenance_budget`). "" sem orçamento (pares que não são uma
+    proposta)."""
+    if not budget:
+        return ""
+    try:
+        day = date.fromisoformat(str(budget.get("dia"))).strftime("%d/%m/%Y")
+    except ValueError:
+        day = str(budget.get("dia") or "?")
+    rows = [
+        ("Retirados (troços encurtados e linhas cortadas)", _fmt_number(budget.get("autocarros_hora_retirados"), 1)),
+        ("Acrescentados (viagens novas)", _fmt_number(budget.get("autocarros_hora_acrescentados"), 1)),
+        ("Saldo por usar", _fmt_number(budget.get("saldo"), 1)),
+    ]
+    peak = budget.get("maximo_em_curso")
+    if peak:
+        rows.append(("Máximo de autocarros em curso ao mesmo tempo",
+                     f"{_fmt_number(peak.get('antes'))} às {str(peak.get('antes_as') or '?')[:5]} → "
+                     f"{_fmt_number(peak.get('depois'))} às {str(peak.get('depois_as') or '?')[:5]}"))
+    body = "".join(f"<tr><th scope=\"row\">{html.escape(k)}</th><td>{html.escape(v)}</td></tr>" for k, v in rows)
+    return f"""
+<section>
+  <h2>Orçamento da proposta (dia útil de {html.escape(day)})</h2>
+  <table class="counts">
+    <thead><tr><th scope="col">Autocarros·hora</th><th scope="col">Valor</th></tr></thead>
+    <tbody>{body}</tbody>
+  </table>
+  <p class="note">Do registo da construção da proposta (PROVENANCE.json): as viagens novas não podem passar as horas retiradas e o máximo de autocarros na estrada ao mesmo tempo não pode subir.</p>
+</section>"""
+
+
+def _render_body(diff: pd.DataFrame, before_label: str, after_label: str, note_html: str, budget: dict | None = None) -> str:
     summary = summarize(diff)
     b, a = html.escape(before_label), html.escape(after_label)
     status_rows = "".join(
@@ -103,7 +137,7 @@ def _render_body(diff: pd.DataFrame, before_label: str, after_label: str, note_h
         '<p class="note">Avisos SMTUC: ' + " · ".join(f"<code>{html.escape(u)}</code>" for u in sources) + "</p>"
         if sources else ""
     )
-    return f"""
+    return _budget_html(budget) + f"""
 <section>
   <h2>Resumo: {b} → {a}</h2>
   <table>
@@ -135,15 +169,17 @@ def create_network_diff_html(
     after_label: str,
     note_html: str = "",
     csv_path: Path | str | None = None,
+    budget: dict | None = None,
 ) -> str:
     """Escreve a página (e, se `csv_path`, a tabela completa em CSV). `note_html` é a nota final
-    (método e fontes) e NÃO é escapada: só texto do chamador, nunca dados."""
+    (método e fontes) e NÃO é escapada: só texto do chamador, nunca dados. `budget` (opcional,
+    `proposal.provenance_budget`): bloco "Orçamento" no topo, quando o depois é uma proposta."""
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     title = f"O que mudou na rede SMTUC: {before_label} → {after_label}"
     page = _read_template("scenario_comparison.html")
     page = page.replace("__TITLE__", html.escape(title))
-    page = page.replace("__BODY__", _render_body(diff, before_label, after_label, note_html))
+    page = page.replace("__BODY__", _render_body(diff, before_label, after_label, note_html, budget))
     output_path.write_text(page, encoding="utf-8")
     if csv_path is not None:
         Path(csv_path).parent.mkdir(parents=True, exist_ok=True)

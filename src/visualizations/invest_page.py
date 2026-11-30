@@ -54,7 +54,13 @@ def create_invest_html(
 ) -> str:
     """`table` = population.where_to_invest.where_to_invest; `matrix` = distance_matrix dos locais
     piores; `freed_hours`/`freed_lines` = autocarros·hora por dia útil e linhas nos corredores das
-    estações novas. Com `csv_path`, grava `table` nesse CSV."""
+    estações novas. Com `csv_path`, grava `table` nesse CSV.
+
+    Sem estações novas entre os dois cenários (`freed_lines == 0`, ex.: fase 3 -> proposta, o mesmo
+    metro) não há orçamento novo: a página mostra só quanto chega a cada local nos dois cenários,
+    sem o bloco do orçamento, sem a coluna e sem a matriz das linhas com horas nos corredores (o
+    orçamento da proposta está na página de diferenças de rede)."""
+    has_budget = freed_lines > 0
     lb, la = html.escape(label_before), html.escape(label_after)
     radius = _fmt_number(radius_m)
     thr = _fmt_number(threshold_min)
@@ -74,8 +80,8 @@ def create_invest_html(
             f"<td{cls}>{_fmt_delta(before, after, 0, '')}</td>"
             f"<td>{_fmt_number(_num(r.tempo_depois_min), 0)}</td>"
             f"<td class=\"text\">{_serving(r.linhas_que_servem)}</td>"
-            f"<td>{freed}</td>"
-            "</tr>"
+            + (f"<td>{freed}</td>" if has_budget else "")
+            + "</tr>"
         )
 
     head = "".join(f"<th scope=\"col\">{html.escape(short_name(c))}</th>" for c in matrix.columns)
@@ -91,7 +97,7 @@ def create_invest_html(
 
     link = (f' A lista das zonas dos Censos com menos oferta está na <a href="{html.escape(underserved_href)}">página do subserviço</a>.'
             if underserved_href else "")
-    body = f"""
+    budget_section = f"""
 <section>
   <h2>O orçamento</h2>
   <table class="counts">
@@ -102,15 +108,10 @@ def create_invest_html(
     </tbody>
   </table>
   <p class="note">É o tempo de condução que fica ao lado da Linha do Hospital e que pode ser levado para outro sítio (página da capacidade). A proposta da secção 4 não pode acrescentar mais autocarros·hora do que os que retira.</p>
-</section>
-<section>
-  <h2>Os locais onde chega menos gente em {la}</h2>
-  <table>
-    <thead><tr><th scope="col">Local</th><th scope="col">Pessoas que chegam em ≤ {thr} min<br><span>{lb}</span></th><th scope="col">Pessoas que chegam em ≤ {thr} min<br><span>{la}</span></th><th scope="col">Diferença</th><th scope="col">Tempo médio (min)<br><span>{la}</span></th><th scope="col">Linhas SMTUC a ≤ {radius} m<br><span>viagens no dia, mais primeiro</span></th><th scope="col">Linha com horas nos corredores novos mais perto</th></tr></thead>
-    <tbody>{''.join(rows)}</tbody>
-  </table>
-  <p class="note">Pessoas que chegam = população dos Censos 2021 que chega ao local de transportes públicos (autocarro, metro e a pé) em ≤ {thr} min, em média pelas chegadas {html.escape(arrivals_label)} (hora de entrada no trabalho ou na escola). O tempo de cada zona é a hora de chegada menos a partida mais tardia que ainda chega a tempo, por isso inclui a espera no destino; o tempo médio é o das pessoas que lá chegam, pesado pela população. Locais do catálogo com as mesmas coordenadas aparecem juntos.</p>
-</section>
+</section>""" if has_budget else """
+<p class="note">O metro é o mesmo nos dois cenários: não há estações novas nem orçamento novo nesta página. O orçamento da proposta (horas retiradas, acrescentadas e saldo) está na página de diferenças de rede.</p>"""
+    freed_head = '<th scope="col">Linha com horas nos corredores novos mais perto</th>' if has_budget else ""
+    matrix_section = f"""
 <section>
   <h2>Que linhas com horas nos corredores novos passam perto dos {len(matrix.columns)} piores</h2>
   <table>
@@ -118,7 +119,16 @@ def create_invest_html(
     <tbody>{''.join(cells)}</tbody>
   </table>
   <p class="note">Distância em km da paragem da linha mais próxima de cada local, no dia útil de referência de {la}; a verde as que já passam a ≤ {radius} m. Linhas ordenadas pelos autocarros·hora nos corredores das estações novas, mais primeiro. Uma linha perto de um local é candidata a reforço (mais viagens) ou a desvio, com as horas que deixa de fazer a par do metro.</p>
-</section>
+</section>""" if has_budget else ""
+    body = budget_section + f"""
+<section>
+  <h2>Os locais onde chega menos gente em {la}</h2>
+  <table>
+    <thead><tr><th scope="col">Local</th><th scope="col">Pessoas que chegam em ≤ {thr} min<br><span>{lb}</span></th><th scope="col">Pessoas que chegam em ≤ {thr} min<br><span>{la}</span></th><th scope="col">Diferença</th><th scope="col">Tempo médio (min)<br><span>{la}</span></th><th scope="col">Linhas SMTUC a ≤ {radius} m<br><span>viagens no dia, mais primeiro</span></th>{freed_head}</tr></thead>
+    <tbody>{''.join(rows)}</tbody>
+  </table>
+  <p class="note">Pessoas que chegam = população dos Censos 2021 que chega ao local de transportes públicos (autocarro, metro e a pé) em ≤ {thr} min, em média pelas chegadas {html.escape(arrivals_label)} (hora de entrada no trabalho ou na escola). O tempo de cada zona é a hora de chegada menos a partida mais tardia que ainda chega a tempo, por isso inclui a espera no destino; o tempo médio é o das pessoas que lá chegam, pesado pela população. Locais do catálogo com as mesmas coordenadas aparecem juntos.</p>
+</section>""" + matrix_section + f"""
 <section>
   <h2>O que fica de fora</h2>
   <p class="note">As zonas dos Censos mais mal servidas são sobretudo aldeias a mais de 2 km de qualquer paragem SMTUC, que podem ser servidas pelos autocarros regionais (SIT) ou pela CP. Como pesá-las fica para quando o SIT estiver integrado.{link}</p>

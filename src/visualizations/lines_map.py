@@ -150,9 +150,9 @@ def create_overlap_lines_map(
     # Helper to add SMTUC line feature groups
     line_map = line_to_route_ids(gtfs_smtuc)
 
-    def _add_line_groups(lines: Iterable[str], color: str, prefix: str) -> None:
+    def _add_line_groups(lines: Iterable[str], color: str, prefix: str, show: bool = False) -> None:
         for line in lines:
-            fg = FeatureGroup(name=f"{prefix} {line}", show=False)
+            fg = FeatureGroup(name=f"{prefix} {line}", show=show)
             for rid in line_map.get(str(line), []):
                 for lat_arr, lon_arr, _stop_ids, _count in iter_route_direction_stop_arrays(gtfs_smtuc, rid):
                     pts = list(zip(lat_arr.tolist(), lon_arr.tolist()))
@@ -160,7 +160,9 @@ def create_overlap_lines_map(
                         folium.PolyLine(pts, color=color, weight=3, opacity=0.85).add_to(fg)
             m.add_child(fg)
 
-    _add_line_groups(top_lines, "#2e7d32", "Top")
+    # As linhas Top abrem ligadas: na parede (sem rato) e nos slides o mapa "de linhas sobrepostas"
+    # saía só com o metro, porque todas as camadas de linhas começavam desligadas.
+    _add_line_groups(top_lines, "#2e7d32", "Top", show=True)
     _add_line_groups(bottom_lines, "#b71c1c", "Bottom")
     _add_line_groups(stadium_lines, "#f57c00", "Estádio")
 

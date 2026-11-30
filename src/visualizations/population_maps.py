@@ -320,8 +320,8 @@ def _add_poi_overlay(fig: object, poi_df: Optional[pd.DataFrame]) -> None:
                 borderwidth=1,
                 font=dict(color="#5a6573", size=12),
                 buttons=[
-                    dict(label="Sem POI", method="restyle", args=[{"visible": False}, [poi_trace_index]]),
-                    dict(label="Com POI", method="restyle", args=[{"visible": True}, [poi_trace_index]]),
+                    dict(label="Sem locais de trabalho", method="restyle", args=[{"visible": False}, [poi_trace_index]]),
+                    dict(label="Com locais de trabalho", method="restyle", args=[{"visible": True}, [poi_trace_index]]),
                 ],
             )
         ]

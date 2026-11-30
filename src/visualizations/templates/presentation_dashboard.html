@@ -198,6 +198,10 @@
             grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
             gap: 16px;
         }
+        /* Um só cartão numa grelha de 2 ocupa a linha toda (mesma regra da parede). */
+        .grid-2 > :only-child {
+            grid-column: 1 / -1;
+        }
         .grid-3 {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -657,6 +661,9 @@
         .ladder-step.nature-planeado {
             border-style: dashed;
         }
+        .ladder-step.nature-hipotetico {
+            border-style: dotted;
+        }
         .ladder-step.is-on {
             opacity: 1;
             border-color: var(--accent);
@@ -823,7 +830,7 @@
         <section class="hero">
             <div class="eyebrow">Mockups da apresentação</div>
             <h1>SMTUC: A caminho da complementaridade</h1>
-            <p>Tabs organizadas como o fluxo da apresentação, uma linha por secção: abertura, 1 fase 1, 1.5 linha 54, 2 Como Vou, 3 fase 3, 4 sugestões e fecho.</p>
+            <p>Tabs organizadas como o fluxo da apresentação, uma linha por secção: abertura, 1 fase 1, 1.5 linha 54, 2 Como Vou, 3 fase 3, 4 proposta e fecho.</p>
         </section>
 
         <nav class="tabs" id="dashboard-tabs" aria-label="Tabs da apresentação"></nav>
@@ -883,11 +890,11 @@
                     <thead>
                         <tr>
                             <th>Linha</th>
-                            <th>Overlap (%)</th>
-                            <th>Overlap (m)</th>
+                            <th>% do percurso junto ao metro</th>
+                            <th>Junto ao metro (m)</th>
                             <th>Extensão (m)</th>
-                            <th>Paragens</th>
-                            <th>Freq. média</th>
+                            <th>Paragens junto ao metro</th>
+                            <th>Intervalo típico (min)</th>
                         </tr>
                     </thead>
                     <tbody>${body}</tbody>
@@ -904,12 +911,12 @@
             const temporal = stats.temporal_summary || {};
             const summary = temporal.total_spatial_candidates ? `
                 <div class="panel-note" style="margin-top:14px;">
-                    <strong>Resumo temporal:</strong> ${esc(temporal.temporal_overlap_pct || 0)}% das combinações espaciais passaram também o limiar temporal definido.
+                    <strong>Coincidência horária:</strong> em ${esc(temporal.temporal_overlap_pct_fmt || '')} das passagens de autocarro pelas paragens junto ao metro, passa também um metro a ≤ ${esc(temporal.temporal_max_min_fmt || '')} min.
                 </div>
             ` : '';
             const totalExtension = temporal.total_overlap_extension_fmt ? `
                 <div class="panel-note" style="margin-top:14px;">
-                    <strong>Extensão total em overlap:</strong> ${esc(temporal.total_overlap_extension_fmt)} de linhas SMTUC coincidem, a pé, com paragens do Metrobus (soma de todas as linhas com overlap).
+                    <strong>Extensão a par do metro:</strong> ${esc(temporal.total_overlap_extension_fmt)} de percurso SMTUC, somado linha a linha (todas as linhas do horário, mesmo as que não circulam no dia). Intervalo típico = mediana do tempo entre autocarros (${esc(temporal.frequency_window_fmt || '')}), média dos sentidos; — = poucas viagens para o calcular.
                 </div>
             ` : '';
 
@@ -917,11 +924,11 @@
                 <section class="stats-wrap">
                     <div class="stats-grid">
                         <article class="stats-card">
-                            <h4>Top 5 maior overlap</h4>
+                            <h4>Linhas com maior parte do percurso junto ao metro (sem contar viagens)</h4>
                             ${renderOverlapTable(stats.top5 || [])}
                         </article>
                         <article class="stats-card">
-                            <h4>Bottom 5 menor overlap</h4>
+                            <h4>Linhas junto ao estádio com menor parte do percurso junto ao metro</h4>
                             ${renderOverlapTable(stats.bottom5_stadium || stats.bottom5 || [])}
                         </article>
                     </div>
@@ -946,7 +953,7 @@
 
         // ---- Narrativa por secções (presentation_content.py; resolvida em
         // dashboard._attach_narrative). Mesmo código em feednplay_dashboard.html. ----
-        const NATURE_LABELS = { oficial: 'dados oficiais', contrafactual: 'contrafactual', planeado: 'cenário planeado' };
+        const NATURE_LABELS = { oficial: 'dados oficiais', contrafactual: 'contrafactual', planeado: 'cenário planeado', hipotetico: 'proposta hipotética' };
         const PLANNED_BADGE = '<span class="planned-badge">Cenário planeado</span>';
 
         // Tags dos degraus ("A′", "B", ...) unidas por setas; devolve HTML já escapado (a seta vai
@@ -1329,18 +1336,33 @@
             setActiveTab(tabs[0].id, false);
         }
 
-        // Um só listener delegado para todos os seletores de cenário (os painéis são gerados por
-        // innerHTML): troca o src do iframe da mesma coluna e marca o botão ativo.
-        panelsEl.addEventListener('click', (event) => {
-            const button = event.target.closest('[data-scenario-src]');
-            if (!button) return;
-            const column = button.closest('.comparison-col');
+        function applyScenario(column, button) {
             const iframe = column && column.querySelector('iframe');
-            if (!iframe) return;
+            if (!iframe || !button) return;
             column.querySelectorAll('[data-scenario-src]').forEach((b) => b.setAttribute('aria-pressed', b === button ? 'true' : 'false'));
             iframe.dataset.src = button.dataset.scenarioSrc;
             iframe.dataset.loaded = '1';
             iframe.src = button.dataset.scenarioSrc;
+        }
+
+        // Um só listener delegado para todos os seletores de cenário (os painéis são gerados por
+        // innerHTML): troca o src do iframe da coluna e marca o botão ativo. Colunas do mesmo slide
+        // com os MESMOS botões (E1/E2/E3, C/B, E3/D) trocam juntas, como na parede.
+        panelsEl.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-scenario-src]');
+            if (!button) return;
+            const group = button.closest('.scenario-switch');
+            const panel = button.closest('.tab-panel');
+            if (!group || !panel) return;
+            const buttonsOf = (sw) => Array.from(sw.querySelectorAll('[data-scenario-src]'));
+            const labelsOf = (sw) => buttonsOf(sw).map((b) => b.textContent.trim()).join('|');
+            const index = buttonsOf(group).indexOf(button);
+            const labels = labelsOf(group);
+            panel.querySelectorAll('.scenario-switch').forEach((sw) => {
+                if (sw === group || labelsOf(sw) === labels) {
+                    applyScenario(sw.closest('.comparison-col'), buttonsOf(sw)[index]);
+                }
+            });
         });
 
         renderTabs();

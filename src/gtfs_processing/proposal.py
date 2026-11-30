@@ -144,6 +144,32 @@ def _peak_in_service(trips: pd.DataFrame, st: pd.DataFrame, active: set[str]) ->
     return int(running.max()), seconds_to_hhmmss(int(running.idxmax()))
 
 
+def fleet_peaks(before: tuple[pd.DataFrame, pd.DataFrame, set[str]],
+                after: tuple[pd.DataFrame, pd.DataFrame, set[str]]) -> dict:
+    """`maximo_em_curso` do PROVENANCE (regra da frota do build, `_peak_in_service`) para dois
+    horários dados como (trips, stop_times, service_ids ativos no dia). Para pastas antigas cujo
+    PROVENANCE não o tenha - a regra é a mesma, não uma cópia."""
+    pb, pa = _peak_in_service(*before), _peak_in_service(*after)
+    return {"antes": pb[0], "antes_as": pb[1], "depois": pa[0], "depois_as": pa[1]}
+
+
+def provenance_budget(folder: Path | str) -> dict | None:
+    """Orçamento e frota de uma pasta construída por uma proposta, lidos do PROVENANCE.json (passo
+    PROPOSTA): {"dia", "autocarros_hora_retirados", "autocarros_hora_acrescentados", "saldo",
+    "maximo_em_curso"} - "maximo_em_curso" é None se o PROVENANCE não o tiver (ver `fleet_peaks`).
+    None se a pasta não tiver PROVENANCE ou não vier de uma proposta."""
+    path = Path(folder) / "PROVENANCE.json"
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    step = next((s for s in data.get("transformacoes", []) if isinstance(s, dict) and "orcamento" in s), None)
+    if step is None:
+        return None
+    budget = dict(step["orcamento"])
+    budget["maximo_em_curso"] = (step.get("exequibilidade") or {}).get("maximo_em_curso")
+    return budget
+
+
 def _passages(trips: pd.DataFrame, st: pd.DataFrame, active: set[str]) -> pd.Series:
     on_day = st[st["trip_id"].isin(trips.loc[trips["service_id"].isin(active), "trip_id"])]
     return on_day.groupby("stop_id")["trip_id"].nunique()

@@ -125,6 +125,44 @@ def test_wait_trend_follows_displayed_rounding() -> None:
     ]
 
 
+def test_delta_and_colour_use_the_displayed_values() -> None:
+    # A diferença é a dos valores arredondados que a página mostra (quem lê faz a conta de cabeça):
+    # 47,0 -> 46,0 é "−1,0" (não "−0,9"), 43,9 -> 43,8 é "−0,1" a verde (não "=" a verde) e
+    # 33,0 -> 33,0 é "=" sem cor (não "+0,1").
+    def snaps(before: float, after: float):
+        key = ("isocrona", "total", "tempo_medio_ponderado_min")
+        return _snap("antes", "2026-05-11", {key: before}), _snap("antes", "2026-05-11", {key: after})
+
+    for before, after, delta, trend in (
+        (46.958, 46.0133, "−1,0 min", "melhor"),
+        (43.8614, 43.8482, "−0,1 min", "melhor"),
+        (32.9648, 33.0155, "=", ""),
+    ):
+        row = _kpi(build_comparison_rows(*snaps(before, after)), "isocrona/total/tempo_medio_ponderado_min")
+        assert (row["delta"], row["trend"]) == (delta, trend), (before, after)
+
+
+def test_no_54_variants_when_the_timetable_already_has_the_second_bus(tmp_path: Path) -> None:
+    # Decisão do utilizador: no E3 o 2.º autocarro já está no horário, por isso a página (e o CSV)
+    # mostram só o horário em vigor - sem as simulações otimizado/melhorado por cima.
+    from gtfs_processing.scenarios import get_scenario
+
+    assert not get_scenario("proposta_e3").wait_variants
+    assert get_scenario("fase3").wait_variants and get_scenario("proposta_e1").wait_variants
+    e3 = AFTER.copy()
+    e3.loc[e3["metric"] == "cenario", "value"] = "proposta_e3"
+    page = Path(create_scenario_comparison_html(tmp_path / "e3.html", BEFORE, e3, csv_path=tmp_path / "e3.csv"))
+    text = page.read_text(encoding="utf-8")
+    assert "melhorado (2 autocarros)" not in text and "<span>otimizado</span>" not in text
+    assert "já tem o 2.º autocarro da 54" in text
+    with (tmp_path / "e3.csv").open(encoding="utf-8") as fh:
+        variants = {r["variante"] for r in csv.DictReader(fh) if r["tabela"] == "esperas_54_mediana_min"}
+    assert variants == {"atual"}
+    # Os outros cenários continuam com as três colunas.
+    other = Path(create_scenario_comparison_html(tmp_path / "c.html", BEFORE, AFTER)).read_text(encoding="utf-8")
+    assert "melhorado (2 autocarros)" in other
+
+
 def test_informative_north_sense_only_after(tmp_path: Path) -> None:
     # O norte de Portagem só existe na fase 2: "–" no antes, sem tendência, marcado com * e nota.
     after = pd.concat([AFTER, pd.DataFrame(
@@ -137,7 +175,8 @@ def test_informative_north_sense_only_after(tmp_path: Path) -> None:
     assert labels.index("Portagem autocarro→metro (norte) *") == labels.index("Portagem autocarro→metro") + 1
     north = _wait(rows, "Portagem autocarro→metro (norte) *")
     assert (north["before"], north["atual"], north["trend"]) == ("–", "5,7 min", "")
-    assert north["otimizado_trend"] == "pior"
+    # Só informativo (decisão do utilizador): o valor sai, mas sem cor de melhor/pior.
+    assert north["otimizado_trend"] == "" and north["otimizado"] == "5,8 min"
     text = Path(create_scenario_comparison_html(tmp_path / "c.html", BEFORE, after, csv_path=tmp_path / "c.csv")).read_text(encoding="utf-8")
     assert "* Informativo" in text
     assert "* Informativo" not in Path(create_scenario_comparison_html(tmp_path / "d.html", BEFORE, AFTER, csv_path=tmp_path / "d.csv")).read_text(encoding="utf-8")
@@ -182,7 +221,6 @@ def test_slides_and_master_link_both_scenarios(tmp_path: Path) -> None:
         "como_vou": "comparacao/fase2_ep212_vs_fase2.html",
         # N3.5: secção 3 (C -> D, planeado).
         "s3_linha": "fase3/linha_hospital.html",
-        "s3_redundancia": "comparacao/fase2_vs_fase3.html",
         "s3_capacidade": "redundancia/capacidade_fase2_vs_fase3.html",
         # N4.6: secção 4 (D -> E, planeado).
         "s4_onde": "investir/onde_fase2_vs_fase3.html",
@@ -209,6 +247,17 @@ def test_slides_and_master_link_both_scenarios(tmp_path: Path) -> None:
     for column in tabs[ids.index("s4_54")]["columns"]:
         srcs = [s["src"] for s in column["scenarios"]]
         assert srcs[0] == column["current"]["src"] and "_proposta_e3/" in srcs[0] and "_fase3/" in srcs[1]
+    # A redundância da fase 3 abre em D e o botão mostra a sensibilidade (metade das viagens).
+    indicators = tabs[ids.index("s3_redundancia")]["columns"][0]
+    assert [s["src"] for s in indicators["scenarios"]] == [
+        "comparacao/fase2_vs_fase3.html", "comparacao/fase2_vs_fase3_metade.html",
+    ]
+    assert indicators["current"]["src"] == indicators["scenarios"][0]["src"]
+    # Nos slides as páginas de integração vêm sem as variantes otimizado/melhorado (?variantes=0).
+    for tab_id in ("integracao", "integracao_fase2", "s4_54"):
+        for column in tabs[ids.index(tab_id)]["columns"]:
+            srcs = [column["current"]["src"], *[s["src"] for s in column.get("scenarios", [])]]
+            assert all("variantes=0" in src for src in srcs), tab_id
     # A secção 3 compara C com D (planeado): leva o selo em todos os slides.
     s3 = [t for t in tabs if t.get("section") == "s3" and t["kind"] != "section"]
     assert s3 and all(t["ladder"] == ["C", "D"] for t in s3)
@@ -234,8 +283,9 @@ def test_what_changes_is_computed_from_the_feeds(tmp_path: Path) -> None:
     assert "Cada um é medido" not in what_changes(MIDDLE, AFTER)  # mesmo dia
     assert "mudam o metro <strong>e</strong>" in what_changes(BEFORE, AFTER)
     text = Path(create_scenario_comparison_html(tmp_path / "m.html", MIDDLE, AFTER)).read_text(encoding="utf-8")
-    assert "Metro da fase 2 + SMTUC Ep212 (09/11/2026)" in text
-    assert "horário atual de Como Vou (e esse com Metro da fase 2 + SMTUC Ep212)" in text
+    # B tem o mesmo nome do degrau da escada da apresentação (um só nome por degrau).
+    assert "Metro novo, rede antiga (09/11/2026)" in text
+    assert "horário atual de Como Vou (e esse com Metro novo, rede antiga)" in text
 
 
 def test_what_changes_names_the_excluded_line(tmp_path: Path) -> None:

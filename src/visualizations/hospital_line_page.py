@@ -77,7 +77,7 @@ def create_hospital_line_html(
         f"<td>{_fmt_min(legs['min_subir'].sum())}</td><td>{_fmt_min(legs['min_descer'].sum())}</td></tr>"
     )
     speed_text = " ".join(
-        f"A {html.escape(sense)}: {html.escape(str(sp['troco']).replace(' -> ', ' → '))},{_fmt_number(sp['eixo_m'])} m em "
+        f"A {html.escape(sense)}: {html.escape(str(sp['troco']).replace(' -> ', ' → '))}, {_fmt_number(sp['eixo_m'])} m em "
         f"{_fmt_number(sp['minutos_medios'], 2)} min, média de {sp['viagens']} viagens = {_fmt_number(sp['km_h'], 1)} km/h."
         for sense, sp in speeds.items()
     )

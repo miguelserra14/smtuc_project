@@ -35,6 +35,11 @@ class Scenario:
     # o nome da VISTA do dataset (gtfs.dataset_view, ex.: "smtuc-sem-54"), que todo o código lê
     # como um dataset normal; `smtuc_base` é o feed de onde vem.
     exclude_lines: tuple[str, ...] = ()
+    # Variantes "otimizado"/"melhorado" da 54 nas páginas (integração e comparação). False quando o
+    # próprio horário do cenário já tem o 2.º autocarro (proposta E3): aí conta só o horário em
+    # vigor (decisão do utilizador) - simular outro autocarro por cima não tem sentido. Só muda o que
+    # as páginas mostram; os snapshots/registos calculam as variantes como sempre.
+    wait_variants: bool = True
 
     @property
     def smtuc_base(self) -> str:
@@ -90,6 +95,7 @@ def get_scenario(scenario: str | Scenario | None = None) -> Scenario:
         output_suffix=str(spec["output_suffix"]),
         label=str(spec.get("label") or ""),
         exclude_lines=excluded,
+        wait_variants=bool(spec.get("wait_variants", True)),
     )
 
 

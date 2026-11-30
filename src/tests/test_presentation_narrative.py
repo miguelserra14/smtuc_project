@@ -84,3 +84,22 @@ def test_both_templates_render_every_kind(tmp_path: Path) -> None:
         data = json.loads(re.search(r"const tabs = (\[.*?\]);\n", out.read_text(encoding="utf-8"), re.S).group(1))
         assert [tab["id"] for tab in data] == [tab["id"] for tab in PRESENTATION_TABS]
         assert all("section_meta" in tab for tab in data if tab.get("section"))
+
+
+def test_integration_page_keeps_the_scenario_day_and_hides_variants_on_request() -> None:
+    # A data dos títulos dos gráficos de espera é a do dia de referência do cenário (escrita pelo
+    # Python). Um script trocava-a no browser pelo dia útil mais próximo de HOJE: o slide dizia
+    # 11/05/2026 e o gráfico 30/11/2026 (revisão N5). Os slides pedem a página sem variantes.
+    text = (_TEMPLATES / "integration_dashboard.html").read_text(encoding="utf-8")
+    assert "new Date(" not in text and "setInterval" not in text
+    assert "get('variantes') !== '0'" in text
+
+
+def test_slide_texts_take_parameters_from_config() -> None:
+    # Regra dos textos: os parâmetros vêm do config (nada de "3 minutos" escrito à mão).
+    from config import SPATIAL_OVERLAP_WALK_MIN, TEMPORAL_OVERLAP_MAX_MIN
+
+    overlap = next(tab for tab in PRESENTATION_TABS if tab["id"] == "overlap")
+    assert f"{SPATIAL_OVERLAP_WALK_MIN:g} minutos a pé" in overlap["note"]
+    assert f"até {TEMPORAL_OVERLAP_MAX_MIN:g} minutos antes" in overlap["note"]
+

@@ -34,6 +34,11 @@ def _to_float(value: str | None) -> float:
         return 0.0
 
 
+def _pt_number(value: float, decimals: int = 0) -> str:
+    """PT-PT, como as páginas de comparação: espaço nos milhares e vírgula decimal."""
+    return f"{value:,.{decimals}f}".replace(",", " ").replace(".", ",")
+
+
 def load_overlap_stats(
     metrics_path: str | Path | None = None,
 ) -> dict[str, list[dict[str, str]]] | None:
@@ -73,17 +78,17 @@ def load_overlap_stats(
             out.append(
                 {
                     "line": str(row.get("line", "-")),
-                    "overlap_pct": f"{_to_float(row.get('overlap_pct')):.2f}%",
-                    "overlap_m": f"{_to_float(row.get('overlap_extension_m')):.1f}",
-                    "extension_m": f"{_to_float(row.get('line_extension_m')):.1f}",
+                    "overlap_pct": f"{_pt_number(_to_float(row.get('overlap_pct')), 1)} %",
+                    "overlap_m": _pt_number(_to_float(row.get("overlap_extension_m"))),
+                    "extension_m": _pt_number(_to_float(row.get("line_extension_m"))),
                     "overlap_stops": str(row.get("overlap_stops", "-")),
                     "total_stops": str(row.get("total_stops", "-")),
-                    # Vazio = sem passagens suficientes no dia/janela de referência -> "-", nunca
+                    # Vazio = sem passagens suficientes no dia/janela de referência -> "—", nunca
                     # "0.0" (que se leria como "passa de 0 em 0 min").
                     "avg_freq_min": (
-                        f"{_to_float(row.get('avg_freq_min')):.1f}"
+                        _pt_number(_to_float(row.get("avg_freq_min")), 1)
                         if str(row.get("avg_freq_min") or "").strip() not in ("", "nan", "None")
-                        else "-"
+                        else "—"
                     ),
                 }
             )
@@ -116,7 +121,13 @@ def load_overlap_stats(
     temporal_overlap_pct = (total_temporal_overlaps / total_spatial_candidates) * 100.0 if total_spatial_candidates > 0 else 0.0
 
     # Import configured temporal threshold and walk speed from central config
-    from config import TEMPORAL_OVERLAP_MAX_MIN, WALK_SPEED_M_MIN, SPATIAL_OVERLAP_WALK_MIN
+    from config import (
+        FREQUENCY_WINDOW_END_H,
+        FREQUENCY_WINDOW_START_H,
+        SPATIAL_OVERLAP_WALK_MIN,
+        TEMPORAL_OVERLAP_MAX_MIN,
+        WALK_SPEED_M_MIN,
+    )
 
     walk_distance_threshold = WALK_SPEED_M_MIN * SPATIAL_OVERLAP_WALK_MIN
 
@@ -125,9 +136,9 @@ def load_overlap_stats(
     # total de linhas SMTUC que coincide (a pé) com o Metrobus, para o slide de overlap.
     total_overlap_extension_m = sum(_to_float(r.get("overlap_extension_m")) for r in rows)
     if total_overlap_extension_m >= 1000:
-        total_overlap_extension_fmt = f"{total_overlap_extension_m / 1000:.1f} km"
+        total_overlap_extension_fmt = f"{_pt_number(total_overlap_extension_m / 1000, 1)} km"
     else:
-        total_overlap_extension_fmt = f"{total_overlap_extension_m:.0f} m"
+        total_overlap_extension_fmt = f"{_pt_number(total_overlap_extension_m)} m"
 
     return {
         "top5": _fmt(top5),
@@ -141,7 +152,10 @@ def load_overlap_stats(
             "temporal_overlap_times": temporal_overlap_times,
             "temporal_overlap_stations": temporal_overlap_stations,
             "temporal_overlap_lines": temporal_overlap_lines,
+            "temporal_overlap_pct_fmt": f"{_pt_number(temporal_overlap_pct, 1)} %",
             "TEMPORAL_OVERLAP_MAX_MIN": TEMPORAL_OVERLAP_MAX_MIN,
+            "temporal_max_min_fmt": _pt_number(TEMPORAL_OVERLAP_MAX_MIN),
+            "frequency_window_fmt": f"{FREQUENCY_WINDOW_START_H:g}h–{FREQUENCY_WINDOW_END_H:g}h",
             "walk_distance_threshold": walk_distance_threshold,
             "total_overlap_extension_m": round(total_overlap_extension_m, 1),
             "total_overlap_extension_fmt": total_overlap_extension_fmt,

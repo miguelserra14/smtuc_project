@@ -143,6 +143,19 @@ COMPARISON_PAIRS: tuple[tuple[str, str], ...] = (
     ("fase3", "proposta_e2"),
     ("fase3", "proposta_e3"),
 )
+# Síntese da escada (revisão N5, slide antes das conclusões): um degrau por linha, lido dos CSV das
+# páginas de comparação acima -> OUTPUTS_COMPARISON_DIR/sintese.html. Cada par tem de estar em
+# COMPARISON_PAIRS (não se recalcula nada).
+SYNTHESIS_PAIRS: tuple[tuple[str, str], ...] = (
+    ("antes_sem54", "antes"),
+    ("antes", "fase2_ep212"),
+    ("fase2_ep212", "fase2"),
+    ("fase2", "fase3"),
+    ("fase2", "fase3_metade"),
+    ("fase3", "proposta_e1"),
+    ("fase3", "proposta_e2"),
+    ("fase3", "proposta_e3"),
+)
 # Diferenças de rede SMTUC linha a linha (N1.3, overlap/network_diff.py): pares de cenários com
 # o mesmo metro e horários SMTUC diferentes -> OUTPUTS_COMPARISON_DIR/rede_<antes>_vs_<depois>.
 # {html,csv}, com as linhas assinaladas pelos avisos SMTUC de SMTUC_LINE_CHANGES_CSV.
@@ -249,7 +262,8 @@ SCENARIOS: dict[str, dict[str, object]] = {
     # Uteis"), por isso cobre 09/11 sem transformar dados: são as mesmas viagens de 11/05.
     "fase2_ep212": {
         "description": "Contrafactual: Metro fase 2 (NeTEx AGIT 2026-11-11) com o SMTUC Ep212 (horário de março, anterior ao Como Vou)",
-        "label": "Metro da fase 2 + SMTUC Ep212",
+        # Mesmo nome que o degrau B da escada (presentation_content.SCENARIO_LADDER): um só nome por degrau.
+        "label": "Metro novo, rede antiga",
         "smtuc": "smtuc",
         "metro": "metro_fase2_oficial",
         "reference_day": "2026-11-09",
@@ -320,6 +334,9 @@ SCENARIOS: dict[str, dict[str, object]] = {
         "reference_day": "2026-11-09",
         "reference_time": "08:20:00",
         "output_suffix": "_proposta_e3",
+        # O 2.º autocarro da 54 já está no horário: as páginas mostram só o horário em vigor, sem as
+        # variantes otimizado/melhorado (Scenario.wait_variants; decisão do utilizador, N4.6).
+        "wait_variants": False,
     },
 }
 DEFAULT_SCENARIO = "antes"

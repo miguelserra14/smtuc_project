@@ -72,10 +72,12 @@ def _fmt_number(value: float | None, decimals: int = 0, unit: str = "") -> str:
 
 
 def _fmt_delta(before: float | None, after: float | None, decimals: int, unit: str) -> str:
+    """Diferença entre os valores ARREDONDADOS como aparecem na página (47,0 -> 46,0 dá "−1,0",
+    nunca "−0,9"), pelo mesmo critério de `_trend`: quem lê faz a conta de cabeça."""
     if before is None or after is None:
         return "–"
-    delta = after - before
-    if round(delta, decimals) == 0:
+    delta = round(round(after, decimals) - round(before, decimals), decimals)
+    if delta == 0:
         return "="
     sign = "+" if delta > 0 else "−"
     return f"{sign}{_fmt_number(abs(delta), decimals, unit)}"
@@ -151,7 +153,9 @@ KPIS: tuple[_Kpi, ...] = (
          "overlap_resumo", "total", "overlap_lines"),
     _Kpi(lambda s: f"Paragens SMTUC a ≤ {_param(s, 'walk_distance_threshold', '240')} m de uma estação",
          "overlap_resumo", "total", "overlap_stations"),
-    _Kpi(lambda s: "Extensão de linhas SMTUC a par do metro (soma por linha)",
+    # Soma do cache de métricas por linha: TODAS as linhas do horário, mesmo as que não circulam no
+    # dia de referência - a página de diferenças de rede soma só as que circulam (outro número).
+    _Kpi(lambda s: "Extensão de linhas SMTUC a par do metro (soma por linha; todas as linhas do horário, mesmo sem viagens no dia)",
          "overlap_resumo", "total", "total_overlap_extension_m", decimals=1, unit="km", scale=1 / 1000),
     _Kpi(lambda s: f"Passagens nessas paragens com um metro a ≤ {_param(s, 'TEMPORAL_OVERLAP_MAX_MIN', '5')} min",
          "overlap_resumo", "total", "temporal_overlap_pct", decimals=1, unit="%", delta_unit="p.p."),
@@ -160,7 +164,7 @@ KPIS: tuple[_Kpi, ...] = (
          "isocrona", "total", "tempo_medio_ponderado_min", decimals=1, unit="min", better="lower"),
     _Kpi(lambda s: "População a ≤ 10 min do estádio",
          "isocrona", "faixa 0-10", "populacao", better="higher"),
-    _Kpi(lambda s: "População em subsecções sem oferta",
+    _Kpi(lambda s: f"População em zonas dos Censos sem paragem a ≤ {_param(s, 'CATCHMENT_M', '500')} m",
          "populacao", "sem_oferta", "populacao", better="lower"),
     *_node_kpis(),
     *_hospital_kpis(),
@@ -224,14 +228,16 @@ def build_comparison_rows(before: pd.DataFrame, after: pd.DataFrame) -> dict[str
             "before_value": raw_b or "",
         }
         after_atual = _number(snapshot_value(after, "esperas_54", f"{sense} | atual", "median"))
+        # Sentido só informativo (decisão do utilizador): sai na tabela, mas sem cor de melhor/pior.
+        better = "" if sense in INFORMATIVE_WAIT_SENSES else "lower"
         for variant in WAIT_VARIANTS:
             raw = snapshot_value(after, "esperas_54", f"{sense} | {variant}", "median")
             value = _number(raw)
             row[variant] = _fmt_number(value, 1, "min")
             row[f"{variant}_value"] = raw or ""
             if variant != "atual":
-                row[f"{variant}_trend"] = _trend(after_atual, value, "lower", 1)
-        row["trend"] = _trend(_number(raw_b), after_atual, "lower", 1)
+                row[f"{variant}_trend"] = _trend(after_atual, value, better, 1)
+        row["trend"] = _trend(_number(raw_b), after_atual, better, 1)
         waits.append(row)
     return {"kpis": kpis, "waits": waits}
 
@@ -243,6 +249,16 @@ def scenario_label(name: str) -> str:
         return get_scenario(name).display_name
     except ValueError:
         return name
+
+
+def shows_wait_variants(snap: pd.DataFrame) -> bool:
+    """Se a página mostra as variantes otimizado/melhorado da 54 para o cenário do snapshot
+    (`Scenario.wait_variants`; False no E3, que já tem o 2.º autocarro no horário). Um snapshot
+    ad hoc (cenário fora de config.SCENARIOS) mostra-as, como antes."""
+    try:
+        return get_scenario(snapshot_value(snap, "meta", "snapshot", "cenario") or "").wait_variants
+    except ValueError:
+        return True
 
 
 def _snapshot_label(snap: pd.DataFrame, fallback: str) -> str:
@@ -319,11 +335,25 @@ def _render_body(before: pd.DataFrame, after: pd.DataFrame, rows: dict[str, list
     )
     label_b = html.escape(_snapshot_label(before, "antes"))
     label_a = html.escape(_snapshot_label(after, "depois"))
+    variants = shows_wait_variants(after)
     wait_rows = "".join(
         f"<tr><th scope=\"row\">{html.escape(r['label'])}</th>{_cell(r['before'])}"
-        f"{_cell(r['atual'], r['trend'])}{_cell(r['otimizado'], r.get('otimizado_trend', ''))}"
-        f"{_cell(r['melhorado'], r.get('melhorado_trend', ''))}</tr>"
+        f"{_cell(r['atual'], r['trend'])}"
+        + (f"{_cell(r['otimizado'], r.get('otimizado_trend', ''))}"
+           f"{_cell(r['melhorado'], r.get('melhorado_trend', ''))}" if variants else "")
+        + "</tr>"
         for r in rows["waits"]
+    )
+    variant_heads = (
+        f'<th scope="col">{head_a}<br><span>otimizado</span></th>'
+        f'<th scope="col">{head_a}<br><span>melhorado (2 autocarros)</span></th>'
+        if variants else ""
+    )
+    color_note = (
+        f"A cor compara as propostas com o horário atual de {label_a} (e esse com {label_b})"
+        if variants else
+        f"Conta só o horário em vigor de {label_a}, que já tem o 2.º autocarro da 54: as simulações "
+        f"otimizado/melhorado não se aplicam. A cor compara-o com {label_b}"
     )
     feeds = []
     for snap in (before, after):
@@ -344,17 +374,19 @@ def _render_body(before: pd.DataFrame, after: pd.DataFrame, rows: dict[str, list
 <section>
   <h2>Linha 54: espera mediana no transbordo</h2>
   <table>
-    <thead><tr><th scope="col">Sentido</th><th scope="col">{head_b}<br><span>atual</span></th><th scope="col">{head_a}<br><span>atual</span></th><th scope="col">{head_a}<br><span>otimizado</span></th><th scope="col">{head_a}<br><span>melhorado (2 autocarros)</span></th></tr></thead>
+    <thead><tr><th scope="col">Sentido</th><th scope="col">{head_b}<br><span>atual</span></th><th scope="col">{head_a}<br><span>atual</span></th>{variant_heads}</tr></thead>
     <tbody>{wait_rows}</tbody>
   </table>
-  <p class="note">A cor compara as propostas com o horário atual de {label_a} (e esse com {label_b}): <span class="trend-melhor">menos espera</span>, <span class="trend-pior">mais espera</span>.</p>
+  <p class="note">{color_note}: <span class="trend-melhor">menos espera</span>, <span class="trend-pior">mais espera</span>.</p>
   {informative_note}
 </section>
+<p class="note">Tempos de viagem: média ponderada pelos residentes. Esperas da 54: mediana das ligações do dia.</p>
 <p class="note sources">{what_changes(before, after)} {' · '.join(feeds)}. Dados: AGIT / dados.gov.pt (CC BY 4.0), SMTUC, INE (BGRI 2021).</p>
 """
 
 
-def write_comparison_csv(rows: dict[str, list[dict[str, str]]], path: Path | str) -> Path:
+def write_comparison_csv(rows: dict[str, list[dict[str, str]]], path: Path | str, variants: bool = True) -> Path:
+    """O CSV leva os mesmos números da página: sem as variantes da 54 se a página não as mostra."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as fh:
@@ -363,7 +395,7 @@ def write_comparison_csv(rows: dict[str, list[dict[str, str]]], path: Path | str
         for r in rows["kpis"]:
             writer.writerow(["indicadores", r["source"], "", r["before_value"], r["after_value"]])
         for r in rows["waits"]:
-            for variant in WAIT_VARIANTS:
+            for variant in WAIT_VARIANTS if variants else ("atual",):
                 writer.writerow(["esperas_54_mediana_min", r["label"], variant,
                                  r["before_value"] if variant == "atual" else "", r[f"{variant}_value"]])
     return path
@@ -388,5 +420,5 @@ def create_scenario_comparison_html(
     page = page.replace("__BODY__", _render_body(before, after, rows))
     output_path.write_text(page, encoding="utf-8")
     if csv_path is not None:
-        write_comparison_csv(rows, csv_path)
+        write_comparison_csv(rows, csv_path, variants=shows_wait_variants(after))
     return str(output_path)
