@@ -123,7 +123,7 @@ pytest
 pytest -m "not integration"     # sem os testes que leem os GTFS e a BGRI do disco
 ```
 
-Os testes só escrevem em pastas temporárias: a sessão falha se algum mexer em `outputs/`.
+Os testes só escrevem em pastas temporárias: a sessão falha se algum mexer em `outputs/`, `reports/` ou `data/`. Estão arrumados por etapa do fluxo de dados; o mapa das pastas e as regras estão em `src/tests/README.md`.
 
 **Números de controlo e desvios da 54.** Correr antes e depois de cada troca de dados ou mudança de cálculo:
 
@@ -152,7 +152,7 @@ src/
   population/            BGRI, subserviço, pontos de interesse
   visualizations/        mapas Folium, gráficos Plotly, dashboards; textos dos slides em presentation_content.py
   feednplay/             ponte para a parede (pywebview + câmara via Kafka)
-  tests/                 testes pytest
+  tests/                 testes pytest, uma pasta por etapa (dados, feeds, metricas, integracao_54, populacao, paginas, pipeline); ver src/tests/README.md
 scripts/                 regenerate, fetch_feeds, build_feeds, snapshot_metrics, search_phase_shift, FeedNPlay local
 data/                    feeds GTFS, ficheiros oficiais congelados (raw/), BGRI, pontos de interesse
 outputs/                 HTML e CSV gerados (versionados)

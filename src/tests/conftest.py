@@ -19,11 +19,11 @@ reescreveram outputs/redundancia/ de N2.5 a N3.4 sem ninguém dar por isso.
 from __future__ import annotations
 
 import os
-from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
+from paths import PROJECT_ROOT as ROOT
+
 GUARDED = tuple(ROOT / name for name in ("outputs", "reports", "data"))
 _SNAPSHOT_KEY = pytest.StashKey[dict[str, tuple[int, int]]]()
 _SESSION_PROBLEMS_KEY = pytest.StashKey[list[str]]()
