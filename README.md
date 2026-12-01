@@ -191,5 +191,7 @@ docs/integracao_dados_agit/   plano, decisões e protótipos da integração dos
 - O JSON metido em `<script>` nos três dashboards e no mapa de linhas não escapa `</`. O título do `visualizations/io.py` não é escapado. O `postMessage` das isócronas não confere a origem (só move o marcador).
 - O script PowerShell do FeedNPlay para à força o PID guardado sem confirmar que é o produtor.
 
+**Auditoria de 2026-11-30** (arquitetura, integridade e testes). Corrigido: o Ep212 (único feed em uso sem PROVENANCE) e os metros versionados passam a FALHAR os testes se mudarem sem atualizar as impressões digitais (antes os testes saltavam, e na CI saltavam sempre); retirado o `gtfs.py integrate`, que escrevia em `data/gtfs/` sem MANIFEST nem PROVENANCE; o CSV dos pontos de interesse tem de ser igual à lista; o mapa de linhas e o regenerate falham em vez de imprimir um aviso; o resumo das esperas da 54 e a formatação PT-PT têm uma regra só (`overlap/waits.py`, `visualizations/formatting.py`); testes arrumados por pastas, com testes novos para as métricas por linha a frio, as páginas da 54 e o mapa de linhas. Por fazer (decisão do utilizador): partir `overlap/transit.py` (1300 linhas) e as funções de 300-500 linhas dos mapas; a sugestão de percursos casa → trabalho (em `transit.py`) continua em suspenso.
+
 **Relatório**
 - Escrever e finalizar o relatório com a narrativa centrada no impacto do Metrobus e na adaptação do SMTUC. Os relatórios em `reports/` são de maio de 2026 e usam números do metro sintético.
