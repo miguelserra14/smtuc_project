@@ -4,7 +4,7 @@ import geopandas as gpd
 
 try:
     import folium
-except Exception:  # pragma: no cover - optional dependency guard
+except ImportError:  # pragma: no cover - dependência opcional (outro erro ao importar = falha, não "indisponível")
     folium = None
 
 from visualizations.basemap import new_map

@@ -9,7 +9,7 @@ from overlap.overlap_db import line_metrics_db_path
 try:
     import plotly.graph_objects as go
     from plotly.subplots import make_subplots
-except Exception:  # pragma: no cover - optional dependency guard
+except ImportError:  # pragma: no cover - dependência opcional (outro erro ao importar = falha, não "indisponível")
     go = None
     make_subplots = None
 

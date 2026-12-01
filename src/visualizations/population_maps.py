@@ -12,7 +12,7 @@ from overlap.transit import resolve_reference_day
 
 try:
     import plotly.express as px
-except Exception:  # pragma: no cover - optional dependency guard
+except ImportError:  # pragma: no cover - dependência opcional (outro erro ao importar = falha, não "indisponível")
     px = None
 
 

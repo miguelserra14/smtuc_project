@@ -4,7 +4,7 @@ from pathlib import Path
 
 try:
     import plotly.io as pio
-except Exception:  # pragma: no cover - optional dependency guard
+except ImportError:  # pragma: no cover - dependência opcional (outro erro ao importar = falha, não "indisponível")
     pio = None
 
 

@@ -18,7 +18,7 @@ from config import CATCHMENT_M, DEFAULT_BGRI_GPKG_PATH, DEFAULT_BGRI_LAYER, DEFA
 from gtfs_processing.scenarios import DEFAULT_DATASETS
 try:
     import geopandas as gpd
-except Exception:  # pragma: no cover - optional dependency guard
+except ImportError:  # pragma: no cover - dependência opcional (outro erro ao importar = falha, não "indisponível")
     gpd = None
 
 

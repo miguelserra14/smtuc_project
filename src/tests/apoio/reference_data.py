@@ -3,8 +3,11 @@ calibrados (contagens de viagens, frequências, transbordos, desvios de fase...)
 
 Esses valores só fazem sentido para ESTES dados. Quando os feeds mudarem (ex.: dados oficiais
 AGIT, Fase D do roadmap), os testes que chamam `require_reference_data(...)` SALTAM em vez de
-falhar, com a lista do que mudou. Para os reativar: confirmar os valores novos (correr os
-scripts/a regeneração e comparar), atualizar os números nos testes e correr
+falhar, com a lista do que mudou. Mas um feed VERSIONADO no git (`versioned`) com outra impressão
+digital faz FALHAR guardas/test_reference_data.py (também na CI; auditoria de 2026-11-30): mudar
+dados de propósito obriga a atualizar REFERENCE_FINGERPRINTS no MESMO commit. Para isso:
+confirmar os valores novos (correr os scripts/a regeneração e comparar), atualizar os números nos
+testes e correr
 
     python src/tests/apoio/reference_data.py
 
@@ -13,6 +16,7 @@ para imprimir as impressões digitais novas e colá-las em REFERENCE_FINGERPRINT
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -49,6 +53,18 @@ def dataset_fingerprint(dataset: str) -> str | None:
     except KeyError:
         return None
     return feed_fingerprint(folder)
+
+
+def versioned(dataset: str) -> bool:
+    """True se os .txt do feed estão no git (e por isso também na CI): pasta sem PROVENANCE.json
+    (o Ep212, posto à mão - o original já não existe no catálogo) ou com PROVENANCE sem
+    `"versionado": false` (os feeds do Município - Ep225 e propostas - não estão no git)."""
+    from gtfs_processing.gtfs import dataset_dir
+
+    provenance = dataset_dir(dataset, ROOT) / "PROVENANCE.json"
+    if not provenance.exists():
+        return True
+    return json.loads(provenance.read_text(encoding="utf-8")).get("versionado", True) is not False
 
 
 def require_reference_data(*datasets: str) -> None:

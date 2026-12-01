@@ -7,7 +7,7 @@ from typing import Iterable
 try:
     import folium
     from folium import FeatureGroup
-except Exception:  # pragma: no cover - optional dependency
+except ImportError:  # pragma: no cover - dependência opcional (outro erro ao importar = falha, não "indisponível")
     folium = None
 
 import pandas as pd
@@ -116,36 +116,34 @@ def create_overlap_lines_map(
     # estilo de marcador que o Estádio acima, para ficarem visualmente consistentes como
     # "pontos de referência" no mapa; agrupados por categoria (emprego / outro) em vez de um
     # marcador por local, para não sobrecarregar o controlo de camadas com ~27 entradas.
-    try:
-        poi_path = project_path(points_of_interest_csv)
-        if poi_path.exists():
-            poi_df = pd.read_csv(poi_path)
-            poi_groups = {
-                "emprego": FeatureGroup(name="Polos de emprego", show=False),
-                "outro": FeatureGroup(name="Outros locais concorridos", show=False),
-            }
-            for _, poi in poi_df.iterrows():
-                fg = poi_groups.get(str(poi.get("categoria")))
-                if fg is None:
-                    continue
-                pessoas = poi.get("pessoas_estimadas")
-                pessoas_str = "sem estimativa" if pd.isna(pessoas) else f"{int(pessoas):,}".replace(",", " ")
-                confianca = poi.get("confianca", "-")
-                popup = f"{poi['nome']}<br>Pessoas/dia estimadas: {pessoas_str} (confiança: {confianca})"
-                folium.CircleMarker(
-                    location=(float(poi["lat"]), float(poi["lon"])),
-                    radius=6,
-                    color="#000000",
-                    weight=1,
-                    fill=True,
-                    fill_color="#ffd600",
-                    fill_opacity=1.0,
-                    popup=folium.Popup(popup, max_width=320),
-                ).add_to(fg)
-            for fg in poi_groups.values():
-                m.add_child(fg)
-    except Exception as exc:
-        print(f"[WARNING] Não foi possível carregar pontos de interesse ({points_of_interest_csv}): {exc}")
+    # Uma falha aqui LEVANTA (auditoria de 2026-11-30): antes era só um print e o mapa saía sem a
+    # camada de pontos de interesse, com o regenerate verde.
+    poi_path = project_path(points_of_interest_csv)
+    poi_df = pd.read_csv(poi_path)  # ficheiro em falta ou ilegível = erro (o regenerate regista-o)
+    poi_groups = {
+        "emprego": FeatureGroup(name="Polos de emprego", show=False),
+        "outro": FeatureGroup(name="Outros locais concorridos", show=False),
+    }
+    for _, poi in poi_df.iterrows():
+        fg = poi_groups.get(str(poi.get("categoria")))
+        if fg is None:
+            continue
+        pessoas = poi.get("pessoas_estimadas")
+        pessoas_str = "sem estimativa" if pd.isna(pessoas) else f"{int(pessoas):,}".replace(",", " ")
+        confianca = poi.get("confianca", "-")
+        popup = f"{poi['nome']}<br>Pessoas/dia estimadas: {pessoas_str} (confiança: {confianca})"
+        folium.CircleMarker(
+            location=(float(poi["lat"]), float(poi["lon"])),
+            radius=6,
+            color="#000000",
+            weight=1,
+            fill=True,
+            fill_color="#ffd600",
+            fill_opacity=1.0,
+            popup=folium.Popup(popup, max_width=320),
+        ).add_to(fg)
+    for fg in poi_groups.values():
+        m.add_child(fg)
 
     # Helper to add SMTUC line feature groups
     line_map = line_to_route_ids(gtfs_smtuc)
@@ -170,36 +168,31 @@ def create_overlap_lines_map(
 
     out_path = Path(output_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    # Dados das linhas (coords + métricas) para a caixa "Mostrar linha"
     metrics_df = df.fillna("")
 
+    # Dados de TODAS as linhas (coords + métricas) para a caixa "Mostrar linha". Uma falha LEVANTA (auditoria de
+    # 2026-11-30): antes era só um print e a caixa respondia "não encontrada" a qualquer linha.
     lines_data: dict = {}
-    try:
-        for line in sorted(set(metrics_df["line"].tolist())):
-            if line not in line_map:
-                continue
-            route_ids = line_map.get(line, [])
-            # Guarda TODOS os sentidos/variantes da linha (não só o mais comprido) - cada um
-            # vira um segmento da mesma polyline multi-parte no mapa.
-            directions_coords: list[list[tuple[float, float]]] = []
-            for rid in route_ids:
-                for lat_arr, lon_arr, _stop_ids, _count in iter_route_direction_stop_arrays(gtfs_smtuc, rid):
-                    if len(lat_arr) >= 2:
-                        directions_coords.append(list(zip(lat_arr.tolist(), lon_arr.tolist())))
-            if not directions_coords:
-                continue
-            row = metrics_df[metrics_df["line"] == line].iloc[0].to_dict() if not metrics_df.empty else {}
-            lines_data[line] = {
-                "coords": directions_coords,
-                "overlap_pct": row.get("overlap_pct", ""),
-                "overlap_m": row.get("overlap_extension_m", ""),
-                "extension_m": row.get("line_extension_m", ""),
-            }
-    except Exception as exc:
-        # Sem isto a caixa "Mostrar linha" fica silenciosamente sempre a devolver "não
-        # encontrada" para qualquer linha, sem qualquer sinal de que a construção falhou.
-        print(f"[WARNING] Falha ao construir lines_data para a caixa de pesquisa do mapa de linhas: {exc}")
-        lines_data = {}
+    for line in sorted(set(metrics_df["line"].tolist())):
+        if line not in line_map:
+            continue
+        route_ids = line_map.get(line, [])
+        # Guarda TODOS os sentidos/variantes da linha (não só o mais comprido) - cada um
+        # vira um segmento da mesma polyline multi-parte no mapa.
+        directions_coords: list[list[tuple[float, float]]] = []
+        for rid in route_ids:
+            for lat_arr, lon_arr, _stop_ids, _count in iter_route_direction_stop_arrays(gtfs_smtuc, rid):
+                if len(lat_arr) >= 2:
+                    directions_coords.append(list(zip(lat_arr.tolist(), lon_arr.tolist())))
+        if not directions_coords:
+            continue
+        row = metrics_df[metrics_df["line"] == line].iloc[0].to_dict() if not metrics_df.empty else {}
+        lines_data[line] = {
+            "coords": directions_coords,
+            "overlap_pct": row.get("overlap_pct", ""),
+            "overlap_m": row.get("overlap_extension_m", ""),
+            "extension_m": row.get("line_extension_m", ""),
+        }
 
     # embed a small control and the lines_data JSON into the page
     control_html = """

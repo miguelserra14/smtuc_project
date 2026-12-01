@@ -260,12 +260,12 @@ def regenerate_population_htmls() -> None:
 
     try:
         require_geo_stack()
-    except Exception as e:
+    except RuntimeError as e:  # só "indisponível"; outro erro = falha
         _record_skip("população", f"geostack não disponível: {e}")
         return
     try:
         gpkg = require_bgri_data()
-    except Exception as e:
+    except RuntimeError as e:  # só "indisponível"; outro erro = falha
         _record_skip("população", f"dataset BGRI não disponível: {e}")
         return
 
@@ -340,7 +340,7 @@ def regenerate_overlap_scenario_htmls(scenario: str) -> None:
     try:
         require_geo_stack()
         gpkg = require_bgri_data()
-    except Exception as e:
+    except RuntimeError as e:  # só "indisponível"; outro erro = falha
         _record_skip(section, f"geostack/BGRI não disponível: {e}")
         return
 
@@ -513,7 +513,7 @@ def regenerate_comparison_html() -> None:
     try:
         require_geo_stack()
         require_bgri_data()
-    except Exception as e:
+    except RuntimeError as e:  # só "indisponível"; outro erro = falha
         _record_skip(section, f"geostack/BGRI não disponível (isócronas e população): {e}")
         return
 
@@ -682,7 +682,7 @@ def regenerate_invest_html() -> None:
     try:
         require_geo_stack()
         require_bgri_data()
-    except Exception as e:
+    except RuntimeError as e:  # só "indisponível"; outro erro = falha
         _record_skip(section, str(e))
         return
     import pandas as pd
@@ -876,20 +876,28 @@ def main() -> None:
         print("[ERROR] Dia de referência inválido para pelo menos um feed GTFS - nada foi regenerado.")
         sys.exit(1)
 
-    # Regenerar em ordem
-    regenerate_population_htmls()
-    regenerate_overlap_htmls()
-    regenerate_overlap_other_scenarios_htmls()
-    regenerate_integration_htmls()
-    regenerate_comparison_html()
-    regenerate_network_diff_html()
-    regenerate_redundancy_html()
-    regenerate_hospital_line_html()
-    regenerate_invest_html()
-    regenerate_synthesis_html()
-    regenerate_master_dashboard()
-    regenerate_presentation_dashboard()
-    regenerate_feednplay_dashboard()
+    # Regenerar em ordem. Um erro que escape a uma secção (fora dos try de cada artefacto) é
+    # registado como falha dessa secção e as seguintes correm na mesma (auditoria de 2026-11-30:
+    # antes os require_* apanhavam qualquer Exception e um erro real passava por "indisponível").
+    for section in (
+        regenerate_population_htmls,
+        regenerate_overlap_htmls,
+        regenerate_overlap_other_scenarios_htmls,
+        regenerate_integration_htmls,
+        regenerate_comparison_html,
+        regenerate_network_diff_html,
+        regenerate_redundancy_html,
+        regenerate_hospital_line_html,
+        regenerate_invest_html,
+        regenerate_synthesis_html,
+        regenerate_master_dashboard,
+        regenerate_presentation_dashboard,
+        regenerate_feednplay_dashboard,
+    ):
+        try:
+            section()
+        except Exception as exc:
+            _record_failure(section.__name__, exc)
 
     exit_code = _print_summary()
     print("[INFO] Ver: python -m http.server 8000 (raiz do repo) -> http://localhost:8000/outputs/dashboard.html")

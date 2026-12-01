@@ -29,7 +29,7 @@ try:
     import plotly.express as px
     import plotly.graph_objects as go
     import plotly.io as pio
-except Exception:  # pragma: no cover - optional dependency guard
+except ImportError:  # pragma: no cover - dependência opcional (outro erro ao importar = falha, não "indisponível")
     px = None
     go = None
     pio = None

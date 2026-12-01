@@ -27,8 +27,10 @@ pytest src/tests/feeds/test_calendar.py::test_normal_days
 - **Só se escreve em `tmp_path`.** O `conftest.py` desta pasta compara `outputs/`, `reports/` e `data/`
   antes e depois de CADA teste (e da sessão). Julgar sempre pelo código de saída, nunca pela última linha.
 - **Valores fixos calibrados para dados concretos** (contagens, frequências, esperas) chamam
-  `tests.apoio.reference_data.require_reference_data(...)`: saltam se os feeds mudarem. Depois de
-  rever os valores: `python src/tests/apoio/reference_data.py` imprime as impressões digitais novas.
+  `tests.apoio.reference_data.require_reference_data(...)`: saltam se os feeds mudarem. Mas um feed
+  **versionado no git** (Ep212, metros) com outra impressão digital faz FALHAR `guardas/`, também
+  na CI: mudar dados de propósito = rever os valores e correr `python src/tests/apoio/reference_data.py`
+  (imprime as impressões digitais novas para `REFERENCE_FINGERPRINTS`) no MESMO commit.
 - **Scripts** de `scripts/` carregam-se com `tests.apoio.script_loader.load_script("nome")`.
 - **Um teste nunca importa outro ficheiro de teste**: o que for partilhado vai para `apoio/`.
 - **Nomes de ficheiro únicos** em todas as pastas (o pytest importa-os pelo nome, sem `__init__.py`).

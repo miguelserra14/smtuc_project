@@ -61,7 +61,7 @@ def test_sections_list_covers_every_section_of_main() -> None:
     import inspect
     import re
 
-    called = re.findall(r"^\s+(regenerate_\w+)\(\)", inspect.getsource(regen.main), flags=re.MULTILINE)
+    called = re.findall(r"^\s+(regenerate_\w+),$", inspect.getsource(regen.main), flags=re.MULTILINE)
     assert called and list(called) == list(SECTIONS)
 
 
@@ -104,6 +104,38 @@ def test_main_one_section_failing_exits_one_but_runs_the_rest(monkeypatch: pytes
     assert exc_info.value.code == 1
     assert calls == list(SECTIONS)  # uma falha não impede as secções seguintes
     assert [s for s, _ in regen._FAILURES] == ["regenerate_integration_htmls"]
+
+
+def test_main_records_an_unexpected_error_and_runs_the_rest(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Um erro que escapa à própria secção (fora dos try de cada artefacto) é uma falha dessa secção.
+    calls: list[str] = []
+    _stub_sections(monkeypatch, calls)
+
+    def _crash() -> None:
+        calls.append("regenerate_comparison_html")
+        raise ValueError("snapshot partido")
+
+    _crash.__name__ = "regenerate_comparison_html"
+    monkeypatch.setattr(regen, "regenerate_comparison_html", _crash)
+    monkeypatch.setattr(regen, "_validate_reference_day", lambda: True)
+    with pytest.raises(SystemExit) as exc_info:
+        regen.main()
+    assert exc_info.value.code == 1
+    assert calls == list(SECTIONS)
+    assert regen._FAILURES == [("regenerate_comparison_html", "ValueError: snapshot partido")]
+
+
+def test_only_an_unavailable_geo_stack_is_a_skip(monkeypatch: pytest.MonkeyPatch) -> None:
+    # require_geo_stack/require_bgri_data levantam RuntimeError quando falta o pacote/ficheiro:
+    # isso é um "salto". Qualquer outro erro sobe (e o main regista-o como falha) - antes um
+    # `except Exception` tornava, p.ex., um GeoPackage corrompido num salto e o regenerate ficava verde.
+    monkeypatch.setattr(regen, "require_geo_stack", lambda: (_ for _ in ()).throw(RuntimeError("sem geopandas")))
+    regen.regenerate_population_htmls()
+    assert [s for s, _ in regen._SKIPPED] == ["população"] and regen._FAILURES == []
+
+    monkeypatch.setattr(regen, "require_geo_stack", lambda: (_ for _ in ()).throw(ValueError("gpkg corrompido")))
+    with pytest.raises(ValueError, match="gpkg corrompido"):
+        regen.regenerate_population_htmls()
 
 
 def test_main_invalid_reference_day_generates_nothing(monkeypatch: pytest.MonkeyPatch) -> None:

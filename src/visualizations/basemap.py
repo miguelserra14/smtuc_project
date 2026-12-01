@@ -15,7 +15,7 @@ import config
 
 try:
     import folium
-except Exception:  # pragma: no cover - optional dependency guard
+except ImportError:  # pragma: no cover - dependência opcional (outro erro ao importar = falha, não "indisponível")
     folium = None
 
 BASEMAP_LAYER_NAME = "Mapa base"
