@@ -12,43 +12,25 @@ import pandas as pd
 
 from gtfs_processing.timeutil import hhmmss_to_seconds, seconds_to_hhmmss
 from overlap.transit import compute_transfer_waits
-
-
-def period_label(seconds: int) -> str:
-    hour = int(seconds // 3600)
-    if 6 <= hour < 12:
-        return "manha"
-    if 12 <= hour < 17:
-        return "meio_dia"
-    if 17 <= hour < 24:
-        return "tarde_noite"
-    return "fora_faixa"
+from overlap.waits import period_label, wait_class
 
 
 def build_waits_table(schedule_df: pd.DataFrame) -> pd.DataFrame:
     """Tabela de esperas por chegada (gatilho), com a regra única de transbordo de
     `overlap.transit.compute_transfer_waits`: a partida seguinte só conta se der para lá chegar a
     pé (distância real entre paragens + margem). `wait_min` = minutos entre a chegada e a partida
-    apanhada, caminhada incluída; `transfer_min` = a parte que é caminhada + margem."""
+    apanhada, caminhada incluída; `transfer_min` = a parte que é caminhada + margem. Classes e
+    faixas do dia: `overlap.waits`."""
     rows: list[dict] = []
     for w in compute_transfer_waits(schedule_df):
-        wait_min = w["wait_min"]
-        if wait_min is None:
-            class_label = "sem_ligacao"
-        elif wait_min <= 10:
-            class_label = "<=10"
-        elif wait_min <= 15:
-            class_label = "10-15"
-        else:
-            class_label = ">15"
         rows.append(
             {
                 "metro_time": seconds_to_hhmmss(w["trigger_s"]),
                 "next_bus_time": w["target_time"],
                 "next_bus_line": w["target_line"],
-                "wait_min": wait_min,
+                "wait_min": w["wait_min"],
                 "transfer_min": w["transfer_min"],
-                "wait_class": class_label,
+                "wait_class": wait_class(w["wait_min"]),
                 "period": period_label(w["trigger_s"]),
             }
         )

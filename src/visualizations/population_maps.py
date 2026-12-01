@@ -10,24 +10,19 @@ import pandas as pd
 from config import POPULATION_STADIUM_MAP_RADIUS_M
 from overlap.transit import resolve_reference_day
 
+from .io import read_template
+
 try:
     import plotly.express as px
 except ImportError:  # pragma: no cover - dependência opcional (outro erro ao importar = falha, não "indisponível")
     px = None
 
 
-_TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
-
 # Casas decimais mantidas nas coordenadas do GeoJSON embutido no HTML. 6 casas decimais
 # equivalem a ~11cm de precisão em Coimbra - muito acima do que um mapa web consegue sequer
 # desenhar - mas os polígonos BGRI vêm de `geopandas` com precisão float64 completa (~15
 # dígitos), o que quase duplicava o tamanho do HTML gerado sem qualquer ganho visual.
 _GEOJSON_COORD_PRECISION = 6
-
-
-def _read_template(template_name: str) -> str:
-    template_path = _TEMPLATE_DIR / template_name
-    return template_path.read_text(encoding="utf-8")
 
 
 def _round_coordinates(coords: Any, ndigits: int = _GEOJSON_COORD_PRECISION) -> Any:
@@ -90,7 +85,7 @@ def create_population_dashboard_html(
     radius_km = stadium_radius_m / 1000.0
     radius_label = f"{radius_km:g} km"
 
-    page = _read_template("population_dashboard.html")
+    page = read_template("population_dashboard.html")
     page = page.replace("__TITLE__", html.escape(title))
     page = page.replace("__HEATMAP_SRCDOC__", heatmap_srcdoc)
     page = page.replace("__CHOROPLETH_SRCDOC__", choropleth_srcdoc)

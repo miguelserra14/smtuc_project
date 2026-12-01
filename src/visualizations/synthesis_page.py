@@ -18,9 +18,10 @@ from pathlib import Path
 
 from gtfs_processing.scenarios import get_scenario
 
-from .io import _read_template
+from .io import read_template
 from .presentation_content import SCENARIO_LADDER
-from .scenario_comparison import WAIT_SENSES, _fmt_delta, _fmt_number, _number, _trend
+from .formatting import fmt_delta, fmt_number, to_number, trend_label
+from .scenario_comparison import WAIT_SENSES
 
 NATURE_BADGES = {"contrafactual": "contrafactual", "planeado": "cenário planeado", "hipotetico": "proposta hipotética"}
 
@@ -51,7 +52,7 @@ def synthesis_columns() -> tuple[SynthesisColumn, ...]:
                         f"isocrona_nos/{portela} | total/tempo_medio_ponderado_min", decimals=1, unit="min"),
         SynthesisColumn(f"Tempo médio a partir dos {huc}", "indicadores",
                         f"isocrona_huc/{huc} | total/tempo_medio_ponderado_min", decimals=1, unit="min"),
-        SynthesisColumn(f"População sem paragem a ≤ {_fmt_number(CATCHMENT_M)} m", "indicadores",
+        SynthesisColumn(f"População sem paragem a ≤ {fmt_number(CATCHMENT_M)} m", "indicadores",
                         "populacao/sem_oferta/populacao"),
         SynthesisColumn(f"Espera mediana, {portagem_wait.replace('bus', 'autocarro')} (54)", "esperas_54_mediana_min",
                         portagem_wait.replace("bus", "autocarro"), variante="atual", decimals=1, unit="min"),
@@ -86,12 +87,12 @@ def synthesis_rows(pairs, comparison_dir: Path | str) -> list[dict]:
         cells = []
         for col in columns:
             raw_b, raw_a = values.get((col.tabela, col.indicador, col.variante), ("", ""))
-            b, a = _number(raw_b or None), _number(raw_a or None)
+            b, a = to_number(raw_b or None), to_number(raw_a or None)
             cells.append({
-                "before": _fmt_number(b, col.decimals, col.unit),
-                "after": _fmt_number(a, col.decimals, col.unit),
-                "delta": _fmt_delta(b, a, col.decimals, col.unit),
-                "trend": _trend(b, a, col.better, col.decimals),
+                "before": fmt_number(b, col.decimals, col.unit),
+                "after": fmt_number(a, col.decimals, col.unit),
+                "delta": fmt_delta(b, a, col.decimals, col.unit),
+                "trend": trend_label(b, a, col.better, col.decimals),
             })
         rows.append({
             "pair": (before, after),
@@ -137,7 +138,7 @@ def _render_body(rows: list[dict]) -> str:
 def create_synthesis_html(output_path: Path | str, pairs, comparison_dir: Path | str, title: str = "Síntese da escada de cenários") -> str:
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    page = _read_template("scenario_comparison.html")
+    page = read_template("scenario_comparison.html")
     page = page.replace("__TITLE__", html.escape(title))
     page = page.replace("__BODY__", _render_body(synthesis_rows(pairs, comparison_dir)))
     output_path.write_text(page, encoding="utf-8")

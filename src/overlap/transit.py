@@ -31,6 +31,7 @@ from gtfs_processing.scenarios import (
     nearest_business_day,  # noqa: F401 - reexportado (antes vivia aqui)
     scenario_reference_day,
 )
+from overlap.waits import PERIODS, coverage_pct, none_if_nan, period_label, wait_summary
 
 
 # Nota: a resolução de service_id ativos para um dia (incluindo o fallback por alias de
@@ -827,7 +828,7 @@ def build_metro_bus_connection_metrics(
         transfer_values = pd.Series([w["transfer_min"] for w in waits if w["wait_min"] is not None], dtype="float")
 
         waits_series = pd.Series(waits_min, dtype="float")
-        waits_valid = waits_series.dropna()
+        summary = wait_summary(waits_series, lost_after_min=lost_connection_threshold_min)  # regra única
         n_metro = len(metro_times)
         n_bus = len(bus_times)
 
@@ -844,28 +845,28 @@ def build_metro_bus_connection_metrics(
             {
                 "scope": "overall",
                 "metric": "wait_median_min",
-                "value": round(float(waits_valid.median()), 2) if not waits_valid.empty else None,
+                "value": none_if_nan(summary["median"]),
                 "unit": "min",
                 "note": "tempo de espera para o próximo autocarro",
             },
             {
                 "scope": "overall",
                 "metric": "wait_p75_min",
-                "value": round(float(waits_valid.quantile(0.75)), 2) if not waits_valid.empty else None,
+                "value": none_if_nan(summary["p75"]),
                 "unit": "min",
                 "note": "tempo de espera para o próximo autocarro",
             },
             {
                 "scope": "overall",
                 "metric": "wait_p90_min",
-                "value": round(float(waits_valid.quantile(0.90)), 2) if not waits_valid.empty else None,
+                "value": none_if_nan(summary["p90"]),
                 "unit": "min",
                 "note": "tempo de espera para o próximo autocarro",
             },
             {
                 "scope": "overall",
                 "metric": "wait_max_min",
-                "value": round(float(waits_valid.max()), 2) if not waits_valid.empty else None,
+                "value": none_if_nan(summary["max"]),
                 "unit": "min",
                 "note": "tempo de espera para o próximo autocarro",
             },
@@ -880,7 +881,7 @@ def build_metro_bus_connection_metrics(
 
         # Cobertura de ligação até T minutos
         for threshold in coverage_thresholds_min:
-            coverage = float(((waits_series <= float(threshold)).sum() / n_metro) * 100.0) if n_metro else 0.0
+            coverage = coverage_pct(waits_series, threshold) if n_metro else 0.0
             records.append(
                 {
                     "scope": "overall",
@@ -892,8 +893,7 @@ def build_metro_bus_connection_metrics(
             )
 
         # Taxa de perda de ligação (espera > threshold ou sem autocarro seguinte)
-        lost_count = int(((waits_series > float(lost_connection_threshold_min)) | waits_series.isna()).sum())
-        lost_rate = float((lost_count / n_metro) * 100.0) if n_metro else 0.0
+        lost_rate = summary["lost"] if n_metro else 0.0
         records.append(
             {
                 "scope": "overall",
@@ -954,22 +954,11 @@ def build_metro_bus_connection_metrics(
                 ]
             )
 
-        # Equidade temporal (manhã, meio do dia, tarde/noite)
-        period_defs = [
-            ("manha", 6, 12),
-            ("meio_dia", 12, 17),
-            ("tarde_noite", 17, 24),
-        ]
-        for label, start_h, end_h in period_defs:
-            idxs = [
-                i
-                for i, sec in enumerate(metro_times)
-                if start_h <= (sec // 3600) < end_h
-            ]
-            p_waits = pd.Series([waits_min[i] for i in idxs], dtype="float")
+        # Equidade temporal (manhã, meio do dia, tarde/noite): faixas de overlap.waits.PERIODS
+        for label, _start_h, _end_h in PERIODS:
+            idxs = [i for i, sec in enumerate(metro_times) if period_label(sec) == label]
             p_n = len(idxs)
-            p_cov10 = float(((p_waits <= 10).sum() / p_n) * 100.0) if p_n else None
-            p_lost = float((((p_waits > float(lost_connection_threshold_min)) | p_waits.isna()).sum() / p_n) * 100.0) if p_n else None
+            p_summary = wait_summary([waits_min[i] for i in idxs], lost_after_min=lost_connection_threshold_min)
 
             records.extend(
                 [
@@ -977,28 +966,28 @@ def build_metro_bus_connection_metrics(
                     {
                         "scope": label,
                         "metric": "wait_median_min",
-                        "value": round(float(p_waits.dropna().median()), 2) if not p_waits.dropna().empty else None,
+                        "value": none_if_nan(p_summary["median"]),
                         "unit": "min",
                         "note": "tempo de espera para o próximo autocarro",
                     },
                     {
                         "scope": label,
                         "metric": "wait_p90_min",
-                        "value": round(float(p_waits.dropna().quantile(0.90)), 2) if not p_waits.dropna().empty else None,
+                        "value": none_if_nan(p_summary["p90"]),
                         "unit": "min",
                         "note": "tempo de espera para o próximo autocarro",
                     },
                     {
                         "scope": label,
                         "metric": "coverage_le_10_min_pct",
-                        "value": round(p_cov10, 2) if p_cov10 is not None else None,
+                        "value": none_if_nan(p_summary["cov10"]),
                         "unit": "pct",
                         "note": "percentagem de chegadas com autocarro ate 10 minutos",
                     },
                     {
                         "scope": label,
                         "metric": f"lost_connection_gt_{int(lost_connection_threshold_min)}_min_pct",
-                        "value": round(p_lost, 2) if p_lost is not None else None,
+                        "value": none_if_nan(p_summary["lost"]),
                         "unit": "pct",
                         "note": "espera superior ao limiar ou sem autocarro seguinte",
                     },

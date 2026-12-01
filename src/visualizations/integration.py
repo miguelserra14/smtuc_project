@@ -14,6 +14,7 @@ from overlap.phase import (
     shift_reverse_schedule_bus_arrivals,
     shift_schedule_bus_times,
 )
+from overlap.waits import none_if_nan, wait_summary
 from overlap.transit import (
     build_line_stop_vs_metro_table,
     build_metro_bus_connection_metrics,
@@ -25,6 +26,8 @@ from overlap.transit import (
 from gtfs_processing.scenarios import Scenario, get_scenario
 from gtfs_processing.timeutil import hhmmss_to_seconds
 
+from .io import read_template
+
 try:
     import plotly.express as px
     import plotly.graph_objects as go
@@ -33,14 +36,6 @@ except ImportError:  # pragma: no cover - dependência opcional (outro erro ao i
     px = None
     go = None
     pio = None
-
-
-_TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
-
-
-def _read_template(template_name: str) -> str:
-    template_path = _TEMPLATE_DIR / template_name
-    return template_path.read_text(encoding="utf-8")
 
 
 def _line_display(line_number: str | int | list[str | int] | tuple[str | int, ...]) -> str:
@@ -55,16 +50,10 @@ def _line_display(line_number: str | int | list[str | int] | tuple[str | int, ..
 
 
 def _wait_summary(waits_df: pd.DataFrame) -> dict[str, float]:
-    if waits_df.empty:
-        return {"median": float("nan"), "coverage10": float("nan")}
-    waits = pd.to_numeric(waits_df["wait_min"], errors="coerce")
-    n = len(waits_df)
-    dropna = waits.dropna()
-    return {
-        "median": float(dropna.median()) if not dropna.empty else float("nan"),
-        "coverage10": float((waits <= 10).sum() / n * 100.0) if n else float("nan"),
-    }
-
+    """Mediana e cobertura <= 10 min de uma tabela de esperas (regra de `overlap.waits`)."""
+    waits = pd.to_numeric(waits_df["wait_min"], errors="coerce") if not waits_df.empty else []
+    summary = wait_summary(waits)
+    return {"median": summary["median"], "coverage10": summary["cov10"]}
 
 def _wait_chart_traces(
     waits_df: pd.DataFrame,
@@ -183,15 +172,9 @@ def _equity_heat_pivot(waits_df: pd.DataFrame) -> pd.DataFrame:
     for period in ["manha", "meio_dia", "tarde_noite", "dia_inteiro"]:
         sub = waits_df if period == "dia_inteiro" else waits_df[waits_df["period"] == period]
 
-        if sub.empty:
-            cov10 = lost15 = med_wait = mean_wait = None
-        else:
-            waits = pd.to_numeric(sub["wait_min"], errors="coerce")
-            n = len(sub)
-            cov10 = round(float((waits <= 10).sum() / n * 100.0), 2)
-            lost15 = round(float(((waits > 15) | waits.isna()).sum() / n * 100.0), 2)
-            med_wait = round(float(waits.dropna().median()), 2) if not waits.dropna().empty else None
-            mean_wait = round(float(waits.dropna().mean()), 2) if not waits.dropna().empty else None
+        summary = wait_summary(pd.to_numeric(sub["wait_min"], errors="coerce"))
+        cov10, lost15 = none_if_nan(summary["cov10"]), none_if_nan(summary["lost"])
+        med_wait, mean_wait = none_if_nan(summary["median"]), none_if_nan(summary["mean"])
 
         heat_records.extend(
             [
@@ -414,7 +397,7 @@ def create_combined_integration_dashboard(
             return "null"
         return json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
 
-    page = _read_template("integration_dashboard.html")
+    page = read_template("integration_dashboard.html")
     page = page.replace("__WAITS_JSON__", pio.to_json(waits_fig))
     page = page.replace("__EQUITY_JSON__", pio.to_json(equity_fig))
     page = page.replace("__VARIANTS_JSON__", _variants_json(variants))

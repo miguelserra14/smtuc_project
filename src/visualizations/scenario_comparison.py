@@ -28,7 +28,8 @@ import pandas as pd
 
 from gtfs_processing.scenarios import get_scenario
 
-from .io import _read_template
+from .formatting import fmt_delta, fmt_number, to_number, trend_label
+from .io import read_template
 
 # Sentidos e variantes da 54 na ordem em que aparecem na tabela (chaves de esperas_54 no snapshot).
 WAIT_SENSES = (
@@ -51,36 +52,6 @@ def snapshot_value(snap: pd.DataFrame, section: str, key: str, metric: str) -> s
     if rows.empty:
         return None
     return str(rows["value"].iloc[0])
-
-
-def _number(value: str | None) -> float | None:
-    if value is None:
-        return None
-    try:
-        number = float(value)
-    except (TypeError, ValueError):
-        return None
-    return None if number != number else number  # NaN -> None
-
-
-def _fmt_number(value: float | None, decimals: int = 0, unit: str = "") -> str:
-    """Formato PT-PT: espaço nos milhares, vírgula decimal ("14 141", "103,6 km", "92,3 %")."""
-    if value is None:
-        return "–"
-    text = f"{value:,.{decimals}f}".replace(",", " ").replace(".", ",")
-    return f"{text} {unit}".strip() if unit else text
-
-
-def _fmt_delta(before: float | None, after: float | None, decimals: int, unit: str) -> str:
-    """Diferença entre os valores ARREDONDADOS como aparecem na página (47,0 -> 46,0 dá "−1,0",
-    nunca "−0,9"), pelo mesmo critério de `_trend`: quem lê faz a conta de cabeça."""
-    if before is None or after is None:
-        return "–"
-    delta = round(round(after, decimals) - round(before, decimals), decimals)
-    if delta == 0:
-        return "="
-    sign = "+" if delta > 0 else "−"
-    return f"{sign}{_fmt_number(abs(delta), decimals, unit)}"
 
 
 def _fmt_day(iso: str | None) -> str:
@@ -106,8 +77,8 @@ class _Kpi:
 
 def _param(snap: pd.DataFrame, name: str, default: str) -> str:
     value = snapshot_value(snap, "overlap_resumo", "total", name) or snapshot_value(snap, "meta", "parametros", name)
-    number = _number(value)
-    return _fmt_number(number) if number is not None else default
+    number = to_number(value)
+    return fmt_number(number) if number is not None else default
 
 
 def _node_window(snap: pd.DataFrame, node: str, section: str = "isocrona_nos") -> str:
@@ -178,17 +149,6 @@ KPIS: tuple[_Kpi, ...] = (
 )
 
 
-def _trend(before: float | None, after: float | None, better: str, decimals: int) -> str:
-    """Compara os valores ARREDONDADOS como aparecem na página (19,0 -> 19,0 nunca é "melhor")."""
-    if not better or before is None or after is None:
-        return ""
-    before, after = round(before, decimals), round(after, decimals)
-    if after == before:
-        return ""
-    improved = (after < before) if better == "lower" else (after > before)
-    return "melhor" if improved else "pior"
-
-
 def build_comparison_rows(before: pd.DataFrame, after: pd.DataFrame) -> dict[str, list[dict[str, str]]]:
     """Linhas das duas tabelas (indicadores gerais e esperas da 54), já formatadas.
 
@@ -200,16 +160,16 @@ def build_comparison_rows(before: pd.DataFrame, after: pd.DataFrame) -> dict[str
         raw_a = snapshot_value(after, kpi.section, kpi.key, kpi.metric)
         if kpi.optional and raw_b is None and raw_a is None:
             continue
-        b = _number(raw_b)
-        a = _number(raw_a)
+        b = to_number(raw_b)
+        a = to_number(raw_a)
         b = b * kpi.scale if b is not None else None
         a = a * kpi.scale if a is not None else None
         kpis.append({
             "label": kpi.label(after if raw_a is not None else before),
-            "before": _fmt_number(b, kpi.decimals, kpi.unit),
-            "after": _fmt_number(a, kpi.decimals, kpi.unit),
-            "delta": _fmt_delta(b, a, kpi.decimals, kpi.unit if kpi.delta_unit is None else kpi.delta_unit),
-            "trend": _trend(b, a, kpi.better, kpi.decimals),
+            "before": fmt_number(b, kpi.decimals, kpi.unit),
+            "after": fmt_number(a, kpi.decimals, kpi.unit),
+            "delta": fmt_delta(b, a, kpi.decimals, kpi.unit if kpi.delta_unit is None else kpi.delta_unit),
+            "trend": trend_label(b, a, kpi.better, kpi.decimals),
             "before_value": raw_b or "",
             "after_value": raw_a or "",
             "source": f"{kpi.section}/{kpi.key}/{kpi.metric}",
@@ -224,20 +184,20 @@ def build_comparison_rows(before: pd.DataFrame, after: pd.DataFrame) -> dict[str
             continue
         row = {
             "label": sense.replace("bus", "autocarro") + (" *" if sense in INFORMATIVE_WAIT_SENSES else ""),
-            "before": _fmt_number(_number(raw_b), 1, "min"),
+            "before": fmt_number(to_number(raw_b), 1, "min"),
             "before_value": raw_b or "",
         }
-        after_atual = _number(snapshot_value(after, "esperas_54", f"{sense} | atual", "median"))
+        after_atual = to_number(snapshot_value(after, "esperas_54", f"{sense} | atual", "median"))
         # Sentido só informativo (decisão do utilizador): sai na tabela, mas sem cor de melhor/pior.
         better = "" if sense in INFORMATIVE_WAIT_SENSES else "lower"
         for variant in WAIT_VARIANTS:
             raw = snapshot_value(after, "esperas_54", f"{sense} | {variant}", "median")
-            value = _number(raw)
-            row[variant] = _fmt_number(value, 1, "min")
+            value = to_number(raw)
+            row[variant] = fmt_number(value, 1, "min")
             row[f"{variant}_value"] = raw or ""
             if variant != "atual":
-                row[f"{variant}_trend"] = _trend(after_atual, value, better, 1)
-        row["trend"] = _trend(_number(raw_b), after_atual, better, 1)
+                row[f"{variant}_trend"] = trend_label(after_atual, value, better, 1)
+        row["trend"] = trend_label(to_number(raw_b), after_atual, better, 1)
         waits.append(row)
     return {"kpis": kpis, "waits": waits}
 
@@ -415,7 +375,7 @@ def create_scenario_comparison_html(
     rows = build_comparison_rows(before, after)
     if title is None:
         title = f"{_snapshot_label(before, 'antes')} vs {_snapshot_label(after, 'depois')}"
-    page = _read_template("scenario_comparison.html")
+    page = read_template("scenario_comparison.html")
     page = page.replace("__TITLE__", html.escape(title))
     page = page.replace("__BODY__", _render_body(before, after, rows))
     output_path.write_text(page, encoding="utf-8")

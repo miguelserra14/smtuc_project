@@ -17,8 +17,8 @@ import pandas as pd
 from gtfs_processing.hospital_line import ALL_LINES
 from overlap.redundancy import station_name
 
-from .io import _read_template
-from .scenario_comparison import _fmt_number
+from .io import read_template
+from .formatting import fmt_number
 
 EXTENSION_STEP_PREFIX = "PLANEADO: prolongar"
 _SENSE_LABEL = {"subir": "para o Pediátrico", "descer": "da Linha do Hospital para a Baixa"}
@@ -50,7 +50,7 @@ def legs_table(step: dict) -> pd.DataFrame:
 
 
 def _fmt_min(value: float) -> str:
-    return "–" if value != value else _fmt_number(value, 1, "min")
+    return "–" if value != value else fmt_number(value, 1, "min")
 
 
 def create_hospital_line_html(
@@ -68,17 +68,17 @@ def create_hospital_line_html(
     leg_rows = "".join(
         "<tr>"
         f"<th scope=\"row\">{html.escape(r.de)} – {html.escape(r.para)}</th>"
-        f"<td>{_fmt_number(r.eixo_subir_m)} m</td><td>{_fmt_min(r.min_subir)}</td><td>{_fmt_min(r.min_descer)}</td>"
+        f"<td>{fmt_number(r.eixo_subir_m)} m</td><td>{_fmt_min(r.min_subir)}</td><td>{_fmt_min(r.min_descer)}</td>"
         "</tr>"
         for r in legs.itertuples(index=False)
     )
     leg_rows += (
-        f"<tr><th scope=\"row\">Total</th><td>{_fmt_number(legs['eixo_subir_m'].sum())} m</td>"
+        f"<tr><th scope=\"row\">Total</th><td>{fmt_number(legs['eixo_subir_m'].sum())} m</td>"
         f"<td>{_fmt_min(legs['min_subir'].sum())}</td><td>{_fmt_min(legs['min_descer'].sum())}</td></tr>"
     )
     speed_text = " ".join(
-        f"A {html.escape(sense)}: {html.escape(str(sp['troco']).replace(' -> ', ' → '))}, {_fmt_number(sp['eixo_m'])} m em "
-        f"{_fmt_number(sp['minutos_medios'], 2)} min, média de {sp['viagens']} viagens = {_fmt_number(sp['km_h'], 1)} km/h."
+        f"A {html.escape(sense)}: {html.escape(str(sp['troco']).replace(' -> ', ' → '))}, {fmt_number(sp['eixo_m'])} m em "
+        f"{fmt_number(sp['minutos_medios'], 2)} min, média de {sp['viagens']} viagens = {fmt_number(sp['km_h'], 1)} km/h."
         for sense, sp in speeds.items()
     )
 
@@ -130,7 +130,7 @@ def create_hospital_line_html(
 </section>
 <p class="note sources">Cenário planeado, não oficial. Dados: Metro Mondego (NeTEx AGIT de 11/11/2026; mapa da rede, dados.gov.pt, CC BY 4.0).</p>
 """
-    page = _read_template("scenario_comparison.html")
+    page = read_template("scenario_comparison.html")
     page = page.replace("__TITLE__", html.escape("Linha do Hospital (planeado)")).replace("__BODY__", body)
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)

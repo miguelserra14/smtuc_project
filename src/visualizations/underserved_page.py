@@ -11,22 +11,14 @@ from pathlib import Path
 
 import pandas as pd
 
-from .io import _read_template
-from .scenario_comparison import _fmt_delta, _fmt_number, _trend
+from .io import read_template
+from .formatting import fmt_delta, fmt_number, to_number, trend_label
 
 
 def _delta_cell(before: float | None, after: float | None, better: str) -> str:
-    trend = _trend(before, after, better, 0)
+    trend = trend_label(before, after, better, 0)
     cls = f' class="trend-{trend}"' if trend else ""
-    return f"<td{cls}>{_fmt_delta(before, after, 0, '')}</td>"
-
-
-def _num(value) -> float | None:
-    try:
-        v = float(value)
-    except (TypeError, ValueError):
-        return None
-    return None if v != v else v
+    return f"<td{cls}>{fmt_delta(before, after, 0, '')}</td>"
 
 
 def create_underserved_html(
@@ -43,23 +35,23 @@ def create_underserved_html(
     """`ranking` = population.underserved_ranking.underserved_ranking; `summary_*` =
     coverage_summary de cada cenário. Com `csv_path`, grava o ranking nesse CSV."""
     lb, la = html.escape(label_before), html.escape(label_after)
-    radius = _fmt_number(catchment_m)
+    radius = fmt_number(catchment_m)
 
     def total_row(name: str, key: str) -> str:
         b, a = summary_before[key], summary_after[key]
-        return (f"<tr><th scope=\"row\">{html.escape(name)}</th><td>{_fmt_number(b)}</td><td>{_fmt_number(a)}</td>"
+        return (f"<tr><th scope=\"row\">{html.escape(name)}</th><td>{fmt_number(b)}</td><td>{fmt_number(a)}</td>"
                 f"{_delta_cell(b, a, 'lower')}</tr>")
 
     totals = (total_row("População sem oferta", "populacao_sem_oferta")
               + total_row("Zonas sem oferta", "zonas_sem_oferta"))
     rows = "".join(
         "<tr>"
-        f"<th scope=\"row\">{html.escape(str(r.perto_de))}<br><span>{html.escape(str(r.zona))} · {_fmt_number(r.distancia_m)} m</span></th>"
-        f"<td>{_fmt_number(r.populacao)}</td>"
-        f"<td>{_fmt_number(_num(r.partidas_antes))}</td>"
-        f"<td>{_fmt_number(_num(r.partidas_depois))}</td>"
-        f"{_delta_cell(_num(r.partidas_antes), _num(r.partidas_depois), 'higher')}"
-        f"<td>{_fmt_number(_num(r.indice_depois))}</td>"
+        f"<th scope=\"row\">{html.escape(str(r.perto_de))}<br><span>{html.escape(str(r.zona))} · {fmt_number(r.distancia_m)} m</span></th>"
+        f"<td>{fmt_number(r.populacao)}</td>"
+        f"<td>{fmt_number(to_number(r.partidas_antes))}</td>"
+        f"<td>{fmt_number(to_number(r.partidas_depois))}</td>"
+        f"{_delta_cell(to_number(r.partidas_antes), to_number(r.partidas_depois), 'higher')}"
+        f"<td>{fmt_number(to_number(r.indice_depois))}</td>"
         "</tr>"
         for r in ranking.itertuples(index=False)
     )
@@ -85,7 +77,7 @@ def create_underserved_html(
     if csv_path is not None:
         Path(csv_path).parent.mkdir(parents=True, exist_ok=True)
         ranking.to_csv(csv_path, index=False)
-    page = _read_template("scenario_comparison.html")
+    page = read_template("scenario_comparison.html")
     page = page.replace("__TITLE__", html.escape(f"Onde falta transporte: {label_after}")).replace("__BODY__", body)
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)

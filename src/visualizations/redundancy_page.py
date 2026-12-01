@@ -24,8 +24,8 @@ import pandas as pd
 
 from overlap.redundancy import Waste, metro_extension_increase, new_station_corridors
 
-from .io import _read_template
-from .scenario_comparison import _fmt_delta, _fmt_number, _trend
+from .io import read_template
+from .formatting import fmt_delta, fmt_number, trend_label
 
 _METHOD_NOTE = (
     "Viagem a viagem no dia útil de referência, cada viagem com as suas paragens. Um troço conta "
@@ -48,7 +48,7 @@ def _bar(value: float, top: float) -> str:
 
 
 def _page(title: str, body: str) -> str:
-    page = _read_template("scenario_comparison.html")
+    page = read_template("scenario_comparison.html")
     return page.replace("__TITLE__", html.escape(title)).replace("__BODY__", body)
 
 
@@ -82,20 +82,20 @@ def create_ranking_html(
     lab = html.escape(label)
 
     summary_rows = (
-        f"<tr><th scope=\"row\">Autocarros·km a par do metro</th><td>{_fmt_number(s['dia_km_metro'])}</td>"
-        f"<td>{_fmt_number(s['ano_km_metro'])}</td></tr>"
-        f"<tr><th scope=\"row\">Autocarros·hora a par do metro</th><td>{_fmt_number(s['dia_horas_metro'])}</td>"
-        f"<td>{_fmt_number(s['ano_horas_metro'])}</td></tr>"
-        f"<tr><th scope=\"row\">t CO2 a par do metro</th><td>{_fmt_number(s['dia_t_co2'], 1)}</td>"
-        f"<td>{_fmt_number(s['ano_t_co2'])}</td></tr>"
+        f"<tr><th scope=\"row\">Autocarros·km a par do metro</th><td>{fmt_number(s['dia_km_metro'])}</td>"
+        f"<td>{fmt_number(s['ano_km_metro'])}</td></tr>"
+        f"<tr><th scope=\"row\">Autocarros·hora a par do metro</th><td>{fmt_number(s['dia_horas_metro'])}</td>"
+        f"<td>{fmt_number(s['ano_horas_metro'])}</td></tr>"
+        f"<tr><th scope=\"row\">t CO2 a par do metro</th><td>{fmt_number(s['dia_t_co2'], 1)}</td>"
+        f"<td>{fmt_number(s['ano_t_co2'])}</td></tr>"
     )
     share = (
-        f"{_fmt_number(t['km_metro'])} de {_fmt_number(t['km'])} autocarros·km do dia "
-        f"({_fmt_number(t['pct_km_metro'], 1, '%')}), em {t['linhas_com_troco_metro']} das {t['linhas']} linhas com viagens."
+        f"{fmt_number(t['km_metro'])} de {fmt_number(t['km'])} autocarros·km do dia "
+        f"({fmt_number(t['pct_km_metro'], 1, '%')}), em {t['linhas_com_troco_metro']} das {t['linhas']} linhas com viagens."
     )
     week = " · ".join(
         f"{html.escape(str(r.tipo))} {html.escape(pd.Timestamp(r.dia).strftime('%d/%m'))}"
-        f"{' × ' + str(int(r.peso)) if int(r.peso) > 1 else ''}: {_fmt_number(r.km_metro)}"
+        f"{' × ' + str(int(r.peso)) if int(r.peso) > 1 else ''}: {fmt_number(r.km_metro)}"
         for r in waste.week.itertuples(index=False)
     )
 
@@ -103,12 +103,12 @@ def create_ranking_html(
     line_rows = "".join(
         "<tr>"
         f"<th scope=\"row\">{html.escape(str(r.line))}</th>"
-        f"<td class=\"barcell\">{_bar(r.km_metro, top_km)}<span class=\"barval\">{_fmt_number(r.km_metro)}</span></td>"
-        f"<td>{_fmt_number(r.pct_km_metro, 0, '%')}</td>"
+        f"<td class=\"barcell\">{_bar(r.km_metro, top_km)}<span class=\"barval\">{fmt_number(r.km_metro)}</span></td>"
+        f"<td>{fmt_number(r.pct_km_metro, 0, '%')}</td>"
         f"<td>{r.viagens}</td>"
-        f"<td>{_fmt_number(r.horas_metro, 1)}</td>"
-        f"<td>{_fmt_number(r.ano_km_metro)}</td>"
-        f"<td>{_fmt_number(r.ano_t_co2, 1)}</td>"
+        f"<td>{fmt_number(r.horas_metro, 1)}</td>"
+        f"<td>{fmt_number(r.ano_km_metro)}</td>"
+        f"<td>{fmt_number(r.ano_t_co2, 1)}</td>"
         "</tr>"
         for r in top_lines.itertuples(index=False)
     )
@@ -116,7 +116,7 @@ def create_ranking_html(
     corridor_rows = "".join(
         "<tr>"
         f"<th scope=\"row\">{html.escape(_corridor_label(r.station_a, r.station_b))}</th>"
-        f"<td class=\"barcell\">{_bar(r.km_metro, top_c)}<span class=\"barval\">{_fmt_number(r.km_metro)}</span></td>"
+        f"<td class=\"barcell\">{_bar(r.km_metro, top_c)}<span class=\"barval\">{fmt_number(r.km_metro)}</span></td>"
         f"<td>{r.passagens}</td>"
         f"<td class=\"text\">{html.escape(str(r.linhas).replace(';', ', '))}</td>"
         "</tr>"
@@ -197,10 +197,10 @@ def create_measures_html(
 
     def total_row(name: str, key: str, decimals: int = 0) -> str:
         b, a = sb[key], sa[key]
-        trend = _trend(b, a, "lower", decimals)
+        trend = trend_label(b, a, "lower", decimals)
         cls = f' class="trend-{trend}"' if trend else ""
-        return (f"<tr><th scope=\"row\">{html.escape(name)}</th><td>{_fmt_number(b, decimals)}</td>"
-                f"<td>{_fmt_number(a, decimals)}</td><td{cls}>{_fmt_delta(b, a, decimals, '')}</td></tr>")
+        return (f"<tr><th scope=\"row\">{html.escape(name)}</th><td>{fmt_number(b, decimals)}</td>"
+                f"<td>{fmt_number(a, decimals)}</td><td{cls}>{fmt_delta(b, a, decimals, '')}</td></tr>")
 
     totals = (
         total_row("Autocarros·km a par do metro, dia útil", "dia_km_metro")
@@ -219,8 +219,8 @@ def create_measures_html(
     rows = "".join(
         "<tr>"
         f"<th scope=\"row\">{line_cell(r)}</th>"
-        f"<td>{_fmt_number(r.km_metro_antes)}</td>"
-        f"<td>{_fmt_number(r.km_metro_depois) if r.linha_depois else '—'}</td>"
+        f"<td>{fmt_number(r.km_metro_antes)}</td>"
+        f"<td>{fmt_number(r.km_metro_depois) if r.linha_depois else '—'}</td>"
         f"{_delta_cell(r.km_metro_antes, r.km_metro_depois)}"
         f"<td class=\"text\">{html.escape(r.estado or 'sem correspondência')}</td>"
         f"<td class=\"text\">{html.escape(r.aviso)}</td>"
@@ -241,7 +241,7 @@ def create_measures_html(
     <thead><tr><th scope="col">Linha</th><th scope="col">Autocarros·km/dia<br><span>{lb}</span></th><th scope="col">Autocarros·km/dia<br><span>{la}</span></th><th scope="col">Diferença</th><th scope="col">O que mudou na linha</th><th scope="col">Aviso SMTUC</th></tr></thead>
     <tbody>{rows}</tbody>
   </table>
-  <p class="note">Estas linhas faziam {_fmt_number(in_top)} autocarros·km por dia útil a par do metro; depois fazem {_fmt_number(in_top_after)}. Uma linha cortada conta 0. O estado vem das diferenças de rede linha a linha (mesmo número, ou renumerada pelas paragens).</p>
+  <p class="note">Estas linhas faziam {fmt_number(in_top)} autocarros·km por dia útil a par do metro; depois fazem {fmt_number(in_top_after)}. Uma linha cortada conta 0. O estado vem das diferenças de rede linha a linha (mesmo número, ou renumerada pelas paragens).</p>
 </section>
 <p class="note sources">{html.escape(_METHOD_NOTE)}</p>
 """
@@ -252,9 +252,9 @@ def create_measures_html(
 
 
 def _delta_cell(before: float, after: float, decimals: int = 0) -> str:
-    trend = _trend(before, after, "lower", decimals)
+    trend = trend_label(before, after, "lower", decimals)
     cls = f' class="trend-{trend}"' if trend else ""
-    return f"<td{cls}>{_fmt_delta(before, after, decimals, '')}</td>"
+    return f"<td{cls}>{fmt_delta(before, after, decimals, '')}</td>"
 
 
 
@@ -293,8 +293,8 @@ def create_extension_html(
     temporal_pct = {name: temporal_overlap_pct(m) for name, m in temporal.items()}
 
     def total_row(name: str, before: float, after: float, decimals: int = 0) -> str:
-        return (f"<tr><th scope=\"row\">{html.escape(name)}</th><td>{_fmt_number(before, decimals)}</td>"
-                f"<td>{_fmt_number(after, decimals)}</td>{_delta_cell(before, after, decimals)}</tr>")
+        return (f"<tr><th scope=\"row\">{html.escape(name)}</th><td>{fmt_number(before, decimals)}</td>"
+                f"<td>{fmt_number(after, decimals)}</td>{_delta_cell(before, after, decimals)}</tr>")
 
     totals = (
         total_row("Autocarros·km a par do metro, dia útil", sb["dia_km_metro"], sa["dia_km_metro"])
@@ -313,18 +313,18 @@ def create_extension_html(
         cells = []
         for _, per_line in temporal_pct.values():
             value = per_line.get(line)
-            cells.append(f"<td>{_fmt_number(None if value is None or value != value else float(value), 0, '%')}</td>")
+            cells.append(f"<td>{fmt_number(None if value is None or value != value else float(value), 0, '%')}</td>")
         return "".join(cells)
 
     rows = "".join(
         "<tr>"
         f"<th scope=\"row\">{html.escape(str(r.line))}</th>"
-        f"<td>{_fmt_number(r.km_antes)}</td>"
-        f"<td>{_fmt_number(r.km_depois)}</td>"
-        f"<td class=\"barcell\">{_bar(r.delta_km, top_km)}<span class=\"barval\">+{_fmt_number(r.delta_km)}</span></td>"
-        f"<td>{_fmt_number(r.horas_novas, 1)}</td>"
-        f"<td>{_fmt_number(r.ano_horas_novas)}</td>"
-        f"<td>{_fmt_number(r.ano_delta_t_co2, 1)}</td>"
+        f"<td>{fmt_number(r.km_antes)}</td>"
+        f"<td>{fmt_number(r.km_depois)}</td>"
+        f"<td class=\"barcell\">{_bar(r.delta_km, top_km)}<span class=\"barval\">+{fmt_number(r.delta_km)}</span></td>"
+        f"<td>{fmt_number(r.horas_novas, 1)}</td>"
+        f"<td>{fmt_number(r.ano_horas_novas)}</td>"
+        f"<td>{fmt_number(r.ano_delta_t_co2, 1)}</td>"
         f"{t_cells(str(r.line))}"
         f"<td class=\"text\">{html.escape(str(r.estacoes_novas))}</td>"
         "</tr>"
@@ -334,15 +334,15 @@ def create_extension_html(
     corridor_rows = "".join(
         "<tr>"
         f"<th scope=\"row\">{html.escape(_corridor_label(r.station_a, r.station_b))}</th>"
-        f"<td class=\"barcell\">{_bar(r.km_metro, top_c)}<span class=\"barval\">{_fmt_number(r.km_metro)}</span></td>"
-        f"<td>{_fmt_number(r.horas_metro, 1)}</td>"
+        f"<td class=\"barcell\">{_bar(r.km_metro, top_c)}<span class=\"barval\">{fmt_number(r.km_metro)}</span></td>"
+        f"<td>{fmt_number(r.horas_metro, 1)}</td>"
         f"<td>{r.passagens}</td>"
         f"<td class=\"text\">{html.escape(str(r.linhas).replace(';', ', '))}</td>"
         "</tr>"
         for r in corridors.itertuples(index=False)
     )
     temporal_rows = "".join(
-        f"<tr><th scope=\"row\">{html.escape(name)}</th><td>{_fmt_number(total, 1, '%')}</td></tr>"
+        f"<tr><th scope=\"row\">{html.escape(name)}</th><td>{fmt_number(total, 1, '%')}</td></tr>"
         for name, (total, _) in temporal_pct.items()
     )
     station_list = html.escape(", ".join(stations))
@@ -353,7 +353,7 @@ def create_extension_html(
     <thead><tr><th scope="col">Indicador</th><th scope="col">{lb}</th><th scope="col">{la}</th><th scope="col">Diferença</th></tr></thead>
     <tbody>{totals}</tbody>
   </table>
-  <p class="note">O horário SMTUC é o mesmo nos dois: a diferença vem só das estações novas ({station_list}). Nos corredores com uma estação nova numa ponta correm {_fmt_number(new_day_h, 1)} autocarros·hora por dia útil, de {n_lines_new} linhas ({_fmt_number(new_year_h)} por ano, estimativa): é a capacidade que fica ao lado da linha nova.</p>
+  <p class="note">O horário SMTUC é o mesmo nos dois: a diferença vem só das estações novas ({station_list}). Nos corredores com uma estação nova numa ponta correm {fmt_number(new_day_h, 1)} autocarros·hora por dia útil, de {n_lines_new} linhas ({fmt_number(new_year_h)} por ano, estimativa): é a capacidade que fica ao lado da linha nova.</p>
 </section>
 <section>
   <h2>As linhas que passam a correr mais a par do metro</h2>
@@ -416,10 +416,10 @@ def create_capacity_html(
     rows = "".join(
         "<tr>"
         f"<th scope=\"row\">{html.escape(str(r.line))}</th>"
-        f"<td class=\"barcell\">{_bar(r.horas_novas, top)}<span class=\"barval\">{_fmt_number(r.horas_novas, 1)}</span></td>"
-        f"<td>{_fmt_number(r.ano_horas_novas)}</td>"
-        f"<td>{_fmt_number(r.km_novos)}</td>"
-        f"<td>{_fmt_number(r.ano_km_novos * f.kg_co2_per_km / 1000.0, 1)}</td>"
+        f"<td class=\"barcell\">{_bar(r.horas_novas, top)}<span class=\"barval\">{fmt_number(r.horas_novas, 1)}</span></td>"
+        f"<td>{fmt_number(r.ano_horas_novas)}</td>"
+        f"<td>{fmt_number(r.km_novos)}</td>"
+        f"<td>{fmt_number(r.ano_km_novos * f.kg_co2_per_km / 1000.0, 1)}</td>"
         f"<td class=\"text\">{html.escape(str(r.estacoes_novas))}</td>"
         "</tr>"
         for r in shown.itertuples(index=False)
@@ -431,12 +431,12 @@ def create_capacity_html(
   <table class="counts">
     <thead><tr><th scope="col">Nos corredores das estações novas</th><th scope="col">Dia útil</th><th scope="col">Ano (estimativa)</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Autocarros·hora</th><td>{_fmt_number(day_h, 1)}</td><td>{_fmt_number(year_h)}</td></tr>
-      <tr><th scope="row">Autocarros·km</th><td>{_fmt_number(day_km)}</td><td>{_fmt_number(year_km)}</td></tr>
-      <tr><th scope="row">t CO2</th><td>{_fmt_number(day_km * f.kg_co2_per_km / 1000.0, 1)}</td><td>{_fmt_number(float(t_co2.sum()))}</td></tr>
+      <tr><th scope="row">Autocarros·hora</th><td>{fmt_number(day_h, 1)}</td><td>{fmt_number(year_h)}</td></tr>
+      <tr><th scope="row">Autocarros·km</th><td>{fmt_number(day_km)}</td><td>{fmt_number(year_km)}</td></tr>
+      <tr><th scope="row">t CO2</th><td>{fmt_number(day_km * f.kg_co2_per_km / 1000.0, 1)}</td><td>{fmt_number(float(t_co2.sum()))}</td></tr>
     </tbody>
   </table>
-  <p class="note">Estações novas: {html.escape(", ".join(stations))}. São {_fmt_number(share, 0, "%")} dos {_fmt_number(total_h)} autocarros·hora que a rede SMTUC corre a par do metro num dia útil, em {int((table["horas_novas"] > 0).sum())} linhas. É o tempo de condução que pode ser redirecionado se estas linhas deixarem de fazer o percurso da Linha do Hospital: o orçamento da secção 4. São autocarros·hora, não autocarros: o número de veículos depende de como se reorganizam as linhas.</p>
+  <p class="note">Estações novas: {html.escape(", ".join(stations))}. São {fmt_number(share, 0, "%")} dos {fmt_number(total_h)} autocarros·hora que a rede SMTUC corre a par do metro num dia útil, em {int((table["horas_novas"] > 0).sum())} linhas. É o tempo de condução que pode ser redirecionado se estas linhas deixarem de fazer o percurso da Linha do Hospital: o orçamento da secção 4. São autocarros·hora, não autocarros: o número de veículos depende de como se reorganizam as linhas.</p>
 </section>
 <section>
   <h2>Linha a linha</h2>

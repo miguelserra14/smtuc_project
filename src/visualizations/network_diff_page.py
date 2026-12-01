@@ -15,8 +15,8 @@ import pandas as pd
 
 from overlap.network_diff import ROUTE_CHANGE_MIN_STOPS, STATUS_ORDER, STOP_MOVE_MAX_M, line_sort_key, summarize
 
-from .io import _read_template
-from .scenario_comparison import _fmt_delta, _fmt_number
+from .io import read_template
+from .formatting import fmt_delta, fmt_number, to_number
 
 _STATUS_LABEL = {
     "cortada": "Cortadas",
@@ -29,14 +29,9 @@ _STATUS_LABEL = {
 }
 
 
-def _num(value: object) -> float | None:
-    number = pd.to_numeric(pd.Series([value]), errors="coerce").iloc[0]
-    return None if pd.isna(number) else float(number)
-
-
 def _km(value: object) -> str:
-    number = _num(value)
-    return _fmt_number(number / 1000 if number is not None else None, 1)
+    number = to_number(value)
+    return fmt_number(number / 1000 if number is not None else None, 1)
 
 
 def _line_cell(row: pd.Series) -> str:
@@ -90,15 +85,15 @@ def _budget_html(budget: dict | None) -> str:
     except ValueError:
         day = str(budget.get("dia") or "?")
     rows = [
-        ("Retirados (troços encurtados e linhas cortadas)", _fmt_number(budget.get("autocarros_hora_retirados"), 1)),
-        ("Acrescentados (viagens novas)", _fmt_number(budget.get("autocarros_hora_acrescentados"), 1)),
-        ("Saldo por usar", _fmt_number(budget.get("saldo"), 1)),
+        ("Retirados (troços encurtados e linhas cortadas)", fmt_number(budget.get("autocarros_hora_retirados"), 1)),
+        ("Acrescentados (viagens novas)", fmt_number(budget.get("autocarros_hora_acrescentados"), 1)),
+        ("Saldo por usar", fmt_number(budget.get("saldo"), 1)),
     ]
     peak = budget.get("maximo_em_curso")
     if peak:
         rows.append(("Máximo de autocarros em curso ao mesmo tempo",
-                     f"{_fmt_number(peak.get('antes'))} às {str(peak.get('antes_as') or '?')[:5]} → "
-                     f"{_fmt_number(peak.get('depois'))} às {str(peak.get('depois_as') or '?')[:5]}"))
+                     f"{fmt_number(peak.get('antes'))} às {str(peak.get('antes_as') or '?')[:5]} → "
+                     f"{fmt_number(peak.get('depois'))} às {str(peak.get('depois_as') or '?')[:5]}"))
     body = "".join(f"<tr><th scope=\"row\">{html.escape(k)}</th><td>{html.escape(v)}</td></tr>" for k, v in rows)
     return f"""
 <section>
@@ -122,15 +117,15 @@ def _render_body(diff: pd.DataFrame, before_label: str, after_label: str, note_h
     ext_a = summary.get("overlap_extension_m_depois")
     totals = (
         f"<tr><th scope=\"row\">Linhas com viagens no dia</th><td>{summary['linhas_antes']}</td><td>{summary['linhas_depois']}</td>"
-        f"<td>{_fmt_delta(summary['linhas_antes'], summary['linhas_depois'], 0, '')}</td></tr>"
-        f"<tr><th scope=\"row\">Viagens no dia</th><td>{_fmt_number(summary['viagens_antes'])}</td><td>{_fmt_number(summary['viagens_depois'])}</td>"
-        f"<td>{_fmt_delta(summary['viagens_antes'], summary['viagens_depois'], 0, '')}</td></tr>"
+        f"<td>{fmt_delta(summary['linhas_antes'], summary['linhas_depois'], 0, '')}</td></tr>"
+        f"<tr><th scope=\"row\">Viagens no dia</th><td>{fmt_number(summary['viagens_antes'])}</td><td>{fmt_number(summary['viagens_depois'])}</td>"
+        f"<td>{fmt_delta(summary['viagens_antes'], summary['viagens_depois'], 0, '')}</td></tr>"
     )
     if ext_b is not None and ext_a is not None:
         totals += (
             "<tr><th scope=\"row\">Extensão a par do metro (soma das linhas com viagens no dia)</th>"
-            f"<td>{_fmt_number(ext_b / 1000, 1, 'km')}</td><td>{_fmt_number(ext_a / 1000, 1, 'km')}</td>"
-            f"<td>{_fmt_delta(ext_b / 1000, ext_a / 1000, 1, 'km')}</td></tr>"
+            f"<td>{fmt_number(ext_b / 1000, 1, 'km')}</td><td>{fmt_number(ext_a / 1000, 1, 'km')}</td>"
+            f"<td>{fmt_delta(ext_b / 1000, ext_a / 1000, 1, 'km')}</td></tr>"
         )
     sources = sorted({url for urls in diff.get("aviso_fonte", pd.Series(dtype=str)) for url in str(urls).split() if url})
     sources_html = (
@@ -177,7 +172,7 @@ def create_network_diff_html(
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     title = f"O que mudou na rede SMTUC: {before_label} → {after_label}"
-    page = _read_template("scenario_comparison.html")
+    page = read_template("scenario_comparison.html")
     page = page.replace("__TITLE__", html.escape(title))
     page = page.replace("__BODY__", _render_body(diff, before_label, after_label, note_html, budget))
     output_path.write_text(page, encoding="utf-8")

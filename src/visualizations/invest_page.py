@@ -12,16 +12,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from .io import _read_template
-from .scenario_comparison import _fmt_delta, _fmt_number, _trend
-
-
-def _num(value) -> float | None:
-    try:
-        v = float(value)
-    except (TypeError, ValueError):
-        return None
-    return None if v != v else v
+from .io import read_template
+from .formatting import fmt_delta, fmt_number, to_number, trend_label
 
 
 def short_name(name: str) -> str:
@@ -62,23 +54,23 @@ def create_invest_html(
     orçamento da proposta está na página de diferenças de rede)."""
     has_budget = freed_lines > 0
     lb, la = html.escape(label_before), html.escape(label_after)
-    radius = _fmt_number(radius_m)
-    thr = _fmt_number(threshold_min)
+    radius = fmt_number(radius_m)
+    thr = fmt_number(threshold_min)
 
     rows = []
     for r in table.itertuples(index=False):
-        before, after = _num(r.populacao_antes), _num(r.populacao_depois)
-        trend = _trend(before, after, "higher", 0)
+        before, after = to_number(r.populacao_antes), to_number(r.populacao_depois)
+        trend = trend_label(before, after, "higher", 0)
         cls = f' class="trend-{trend}"' if trend else ""
-        freed = (f"{html.escape(str(r.linha_com_horas_mais_perto))} a {_fmt_number(_num(r.distancia_linha_com_horas_m))} m"
-                 f"<br><span>{_fmt_number(_num(r.horas_dessa_linha), 1)} autocarros·hora</span>"
+        freed = (f"{html.escape(str(r.linha_com_horas_mais_perto))} a {fmt_number(to_number(r.distancia_linha_com_horas_m))} m"
+                 f"<br><span>{fmt_number(to_number(r.horas_dessa_linha), 1)} autocarros·hora</span>"
                  if r.linha_com_horas_mais_perto else "–")
         rows.append(
             "<tr>"
             f"<th scope=\"row\">{html.escape(str(r.local))}<br><span>{html.escape(str(r.categoria))}</span></th>"
-            f"<td>{_fmt_number(before)}</td><td>{_fmt_number(after)}</td>"
-            f"<td{cls}>{_fmt_delta(before, after, 0, '')}</td>"
-            f"<td>{_fmt_number(_num(r.tempo_depois_min), 0)}</td>"
+            f"<td>{fmt_number(before)}</td><td>{fmt_number(after)}</td>"
+            f"<td{cls}>{fmt_delta(before, after, 0, '')}</td>"
+            f"<td>{fmt_number(to_number(r.tempo_depois_min), 0)}</td>"
             f"<td class=\"text\">{_serving(r.linhas_que_servem)}</td>"
             + (f"<td>{freed}</td>" if has_budget else "")
             + "</tr>"
@@ -89,9 +81,9 @@ def create_invest_html(
     for line, values in matrix.iterrows():
         tds = []
         for v in values:
-            v = _num(v)
+            v = to_number(v)
             cls = ' class="trend-melhor"' if v is not None and v <= radius_m else ""
-            text = "–" if v is None else _fmt_number(v / 1000.0, 1)
+            text = "–" if v is None else fmt_number(v / 1000.0, 1)
             tds.append(f"<td{cls}>{text}</td>")
         cells.append(f"<tr><th scope=\"row\">{html.escape(str(line))}</th>{''.join(tds)}</tr>")
 
@@ -103,8 +95,8 @@ def create_invest_html(
   <table class="counts">
     <thead><tr><th scope="col">{la}, dia útil ({html.escape(day_label)})</th><th scope="col">Valor</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Autocarros·hora nos corredores das estações novas</th><td>{_fmt_number(freed_hours, 1)}</td></tr>
-      <tr><th scope="row">Linhas SMTUC que lá correm</th><td>{_fmt_number(freed_lines)}</td></tr>
+      <tr><th scope="row">Autocarros·hora nos corredores das estações novas</th><td>{fmt_number(freed_hours, 1)}</td></tr>
+      <tr><th scope="row">Linhas SMTUC que lá correm</th><td>{fmt_number(freed_lines)}</td></tr>
     </tbody>
   </table>
   <p class="note">É o tempo de condução que fica ao lado da Linha do Hospital e que pode ser levado para outro sítio (página da capacidade). A proposta da secção 4 não pode acrescentar mais autocarros·hora do que os que retira.</p>
@@ -138,7 +130,7 @@ def create_invest_html(
     if csv_path is not None:
         Path(csv_path).parent.mkdir(parents=True, exist_ok=True)
         table.to_csv(csv_path, index=False)
-    page = _read_template("scenario_comparison.html")
+    page = read_template("scenario_comparison.html")
     page = page.replace("__TITLE__", html.escape(f"Onde investir: {label_after}")).replace("__BODY__", body)
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)

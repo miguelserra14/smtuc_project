@@ -16,15 +16,9 @@ from config import (
 from gtfs_processing.scenarios import scenario_output_path
 from overlap.overlap_db import line_metrics_db_path
 
+from .formatting import fmt_number
+from .io import read_template
 from .presentation_content import PRESENTATION_TABS, SCENARIO_LADDER, SECTIONS
-
-
-_TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
-
-
-def _read_template(template_name: str) -> str:
-    template_path = _TEMPLATE_DIR / template_name
-    return template_path.read_text(encoding="utf-8")
 
 
 def _to_float(value: str | None) -> float:
@@ -32,11 +26,6 @@ def _to_float(value: str | None) -> float:
         return float(value) if value not in (None, "") else 0.0
     except (TypeError, ValueError):
         return 0.0
-
-
-def _pt_number(value: float, decimals: int = 0) -> str:
-    """PT-PT, como as páginas de comparação: espaço nos milhares e vírgula decimal."""
-    return f"{value:,.{decimals}f}".replace(",", " ").replace(".", ",")
 
 
 def load_overlap_stats(
@@ -78,15 +67,15 @@ def load_overlap_stats(
             out.append(
                 {
                     "line": str(row.get("line", "-")),
-                    "overlap_pct": f"{_pt_number(_to_float(row.get('overlap_pct')), 1)} %",
-                    "overlap_m": _pt_number(_to_float(row.get("overlap_extension_m"))),
-                    "extension_m": _pt_number(_to_float(row.get("line_extension_m"))),
+                    "overlap_pct": f"{fmt_number(_to_float(row.get('overlap_pct')), 1)} %",
+                    "overlap_m": fmt_number(_to_float(row.get("overlap_extension_m"))),
+                    "extension_m": fmt_number(_to_float(row.get("line_extension_m"))),
                     "overlap_stops": str(row.get("overlap_stops", "-")),
                     "total_stops": str(row.get("total_stops", "-")),
                     # Vazio = sem passagens suficientes no dia/janela de referência -> "—", nunca
                     # "0.0" (que se leria como "passa de 0 em 0 min").
                     "avg_freq_min": (
-                        _pt_number(_to_float(row.get("avg_freq_min")), 1)
+                        fmt_number(_to_float(row.get("avg_freq_min")), 1)
                         if str(row.get("avg_freq_min") or "").strip() not in ("", "nan", "None")
                         else "—"
                     ),
@@ -136,9 +125,9 @@ def load_overlap_stats(
     # total de linhas SMTUC que coincide (a pé) com o Metrobus, para o slide de overlap.
     total_overlap_extension_m = sum(_to_float(r.get("overlap_extension_m")) for r in rows)
     if total_overlap_extension_m >= 1000:
-        total_overlap_extension_fmt = f"{_pt_number(total_overlap_extension_m / 1000, 1)} km"
+        total_overlap_extension_fmt = f"{fmt_number(total_overlap_extension_m / 1000, 1)} km"
     else:
-        total_overlap_extension_fmt = f"{_pt_number(total_overlap_extension_m)} m"
+        total_overlap_extension_fmt = f"{fmt_number(total_overlap_extension_m)} m"
 
     return {
         "top5": _fmt(top5),
@@ -152,9 +141,9 @@ def load_overlap_stats(
             "temporal_overlap_times": temporal_overlap_times,
             "temporal_overlap_stations": temporal_overlap_stations,
             "temporal_overlap_lines": temporal_overlap_lines,
-            "temporal_overlap_pct_fmt": f"{_pt_number(temporal_overlap_pct, 1)} %",
+            "temporal_overlap_pct_fmt": f"{fmt_number(temporal_overlap_pct, 1)} %",
             "TEMPORAL_OVERLAP_MAX_MIN": TEMPORAL_OVERLAP_MAX_MIN,
-            "temporal_max_min_fmt": _pt_number(TEMPORAL_OVERLAP_MAX_MIN),
+            "temporal_max_min_fmt": fmt_number(TEMPORAL_OVERLAP_MAX_MIN),
             "frequency_window_fmt": f"{FREQUENCY_WINDOW_START_H:g}h–{FREQUENCY_WINDOW_END_H:g}h",
             "walk_distance_threshold": walk_distance_threshold,
             "total_overlap_extension_m": round(total_overlap_extension_m, 1),
@@ -361,7 +350,7 @@ def create_master_dashboard_html(
 
     resolved_tabs = _add_cache_busting(tabs or _default_dashboard_tabs(), output_path.parent)
 
-    page = _read_template("master_dashboard.html")
+    page = read_template("master_dashboard.html")
     page = page.replace("__TITLE__", html.escape(title))
     page = page.replace("__TABS_JSON__", json.dumps(resolved_tabs, ensure_ascii=False))
 
@@ -504,7 +493,7 @@ def create_presentation_dashboard_html(
 
     resolved_tabs = _add_cache_busting(tabs or _default_presentation_tabs(), output_path.parent)
 
-    page = _read_template("presentation_dashboard.html")
+    page = read_template("presentation_dashboard.html")
     page = page.replace("__TITLE__", html.escape(title))
     page = page.replace("__TABS_JSON__", json.dumps(resolved_tabs, ensure_ascii=False))
 
@@ -536,7 +525,7 @@ def create_feednplay_dashboard_html(
 
     resolved_tabs = _add_cache_busting(tabs or _default_presentation_tabs(), output_path.parent)
 
-    page = _read_template("feednplay_dashboard.html")
+    page = read_template("feednplay_dashboard.html")
     page = page.replace("__TITLE__", html.escape(title))
     page = page.replace("__TABS_JSON__", json.dumps(resolved_tabs, ensure_ascii=False))
     page = page.replace("__FNP_CLICK_TO_ADVANCE__", json.dumps(bool(FEEDNPLAY_CLICK_TO_ADVANCE)))

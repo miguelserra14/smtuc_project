@@ -54,6 +54,7 @@ from overlap.transit import (  # noqa: E402
     informative_reverse_senses,
     resolve_reference_day,
 )
+from overlap.waits import wait_summary  # noqa: E402
 from overlap.phase import (  # noqa: E402
     build_waits_table,
     double_and_shift_reverse_schedule_bus_arrivals,
@@ -124,13 +125,9 @@ def _variant(name: str, sense: str, df: pd.DataFrame, shift: float) -> pd.DataFr
 
 
 def sense_metrics(df: pd.DataFrame) -> dict[str, float]:
-    waits = pd.to_numeric(build_waits_table(df)["wait_min"], errors="coerce")
-    n = len(waits)
-    return {
-        "median": float(waits.median()) if waits.notna().any() else float("nan"),
-        "cov10": float((waits <= 10).sum() / n * 100.0) if n else float("nan"),
-        "lost15": float(((waits > 15) | waits.isna()).sum() / n * 100.0) if n else float("nan"),
-    }
+    """Mediana, cobertura <= 10 min e perda > 15 min de um sentido (regra de `overlap.waits`)."""
+    summary = wait_summary(pd.to_numeric(build_waits_table(df)["wait_min"], errors="coerce"))
+    return {"median": summary["median"], "cov10": summary["cov10"], "lost15": summary["lost"]}
 
 
 # Ciclo de cada proposta (min): a busca cobre meio ciclo para cada lado.

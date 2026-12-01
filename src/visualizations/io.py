@@ -11,7 +11,7 @@ except ImportError:  # pragma: no cover - dependência opcional (outro erro ao i
 _TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
 
 
-def _read_template(template_name: str) -> str:
+def read_template(template_name: str) -> str:
     template_path = _TEMPLATE_DIR / template_name
     return template_path.read_text(encoding="utf-8")
 
@@ -36,7 +36,7 @@ def write_readable_plotly_html(
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     fig_json = pio.to_json(fig)
-    html_content = _read_template("plotly_single.html")
+    html_content = read_template("plotly_single.html")
     html_content = html_content.replace("__TITLE__", str(title))
     html_content = html_content.replace("__FIGURE_JSON__", fig_json)
     output_path.write_text(html_content, encoding="utf-8")

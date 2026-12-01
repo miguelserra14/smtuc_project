@@ -20,10 +20,10 @@ from visualizations.dashboard import (
 from visualizations.scenario_comparison import (
     INFORMATIVE_WAIT_SENSES,
     WAIT_SENSES,
-    _fmt_number,
     build_comparison_rows,
     create_scenario_comparison_html,
 )
+from visualizations.formatting import fmt_number
 from tests.apoio.snapshots import AFTER, BEFORE, MIDDLE, SEM54, make_snapshot
 
 
@@ -36,9 +36,9 @@ def _wait(rows, label: str) -> dict[str, str]:
 
 
 def test_number_format_is_pt_pt() -> None:
-    assert _fmt_number(14141) == "14 141"
-    assert _fmt_number(103.5608, 1, "km") == "103,6 km"
-    assert _fmt_number(None) == "–"
+    assert fmt_number(14141) == "14 141"
+    assert fmt_number(103.5608, 1, "km") == "103,6 km"
+    assert fmt_number(None) == "–"
 
 
 def test_rows_match_readme_values_and_trends() -> None:
