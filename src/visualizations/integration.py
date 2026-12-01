@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -15,9 +16,9 @@ from overlap.phase import (
     shift_schedule_bus_times,
 )
 from overlap.waits import none_if_nan, wait_summary
+from overlap.connection_metrics import build_metro_bus_connection_metrics
 from overlap.transit import (
     build_line_stop_vs_metro_table,
-    build_metro_bus_connection_metrics,
     build_reverse_stop_vs_metro_table,
     informative_reverse_senses as applicable_informative_senses,
     resolve_reference_day,
@@ -189,6 +190,19 @@ def _equity_heat_pivot(waits_df: pd.DataFrame) -> pd.DataFrame:
     return heat_df.pivot(index="metric", columns="period", values="value")
 
 
+def _heat_trace(pivot: pd.DataFrame, visible: bool) -> object:
+    """Mapa de calor da equidade por faixa do dia (uma variante de horário)."""
+    return go.Heatmap(
+        z=pivot.to_numpy(),
+        x=list(pivot.columns),
+        y=list(pivot.index),
+        colorscale="YlOrRd",
+        texttemplate="%{z}",
+        colorbar={"title": "Valor"},
+        visible=visible,
+    )
+
+
 _MAX_TIME_TICKS = 24
 
 
@@ -242,16 +256,7 @@ def _build_direction_figures(
 
     # 2) Period equity heatmap (cobertura <=10, perdas >15, espera média)
     heat_pivots = [_equity_heat_pivot(waits_df)]
-    equity_trace_current = go.Heatmap(
-        z=heat_pivots[0].to_numpy(),
-        x=list(heat_pivots[0].columns),
-        y=list(heat_pivots[0].index),
-        colorscale="YlOrRd",
-        texttemplate="%{z}",
-        colorbar={"title": "Valor"},
-        visible=True,
-    )
-    fig_heat = go.Figure(data=[equity_trace_current])
+    fig_heat = go.Figure(data=[_heat_trace(heat_pivots[0], visible=True)])
     equity_indices: dict[str, list[int]] = {"atual": [0]}
 
     cur_summary = _wait_summary(waits_df)
@@ -274,17 +279,7 @@ def _build_direction_figures(
         heat_pivot_var = _equity_heat_pivot(waits_df_var)
         heat_pivots.append(heat_pivot_var)
         start = len(fig_heat.data)
-        fig_heat.add_trace(
-            go.Heatmap(
-                z=heat_pivot_var.to_numpy(),
-                x=list(heat_pivot_var.columns),
-                y=list(heat_pivot_var.index),
-                colorscale="YlOrRd",
-                texttemplate="%{z}",
-                colorbar={"title": "Valor"},
-                visible=False,
-            )
-        )
+        fig_heat.add_trace(_heat_trace(heat_pivot_var, visible=False))
         equity_indices[key] = [start]
 
         var_summary = _wait_summary(waits_df_var)
@@ -430,6 +425,174 @@ def create_combined_integration_dashboard(
     return str(output_path)
 
 
+@dataclass(frozen=True)
+class _Node:
+    """Um nó de integração pedido (refs de config.INTEGRATION_SITES), o cenário e os desvios de fase."""
+
+    metro_stop_ref: str
+    bus_stop_ref: str
+    line_number: str | int | list[str | int] | tuple[str | int, ...]
+    day_str: str | None
+    metro_origin_ref: str
+    bus_origin_ref: str | dict
+    scenario: Scenario
+    shift_line: str
+    optimized_shift: float | None
+    melhorado_shift: float | None
+
+    @property
+    def file_base(self) -> str:
+        """`line_<linha>_bus_<paragem>_metro_<paragem>` - o nome das tabelas em outputs/integration/."""
+        return f"line_{safe_slug(self.line_number)}_bus_{safe_slug(self.bus_stop_ref)}_metro_{safe_slug(self.metro_stop_ref)}"
+
+
+def _output_root(metro_stop_ref: str, output_subdir: str | None, sc: Scenario) -> Path:
+    """Pasta da página: `<output_subdir><sufixo do cenário>`, ou portagem/portela pelo nome do nó."""
+    base = PROJECT_ROOT / OUTPUTS_INTEGRATION_DIR
+    if output_subdir:
+        return base / f"{output_subdir}{sc.output_suffix}"
+    stop_ref_norm = str(metro_stop_ref).strip().lower()
+    if "portagem" in stop_ref_norm:
+        return base / "portagem"
+    if "portela" in stop_ref_norm:
+        return base / "portela"
+    return base
+
+
+def _variant_descriptions(
+    line: str, n_trips: int, optimized_shift: float | None, melhorado_shift: float | None
+) -> tuple[str | None, str | None]:
+    """Textos das propostas "otimizado" e "melhorado" (None = proposta desligada)."""
+    optimized = (
+        f"linha {line}, desvio de {optimized_shift:+.0f} min face ao horário atual, "
+        f"mesmas {n_trips} viagens/dia e mesmo ciclo de 40 min - sem autocarros ou motoristas "
+        f"extra; horário noturno fora de âmbito por agora"
+        if optimized_shift is not None
+        else None
+    )
+    melhorado = (
+        f"linha {line} com 2 autocarros no mesmo ciclo de 40 min (desfasados 20 min "
+        f"- frequência 40->20 min), desvio de {melhorado_shift:+.0f} min, "
+        f"{n_trips} -> {2 * n_trips} viagens/dia - implica +1 autocarro/motorista face ao atual; "
+        f"horário noturno fora de âmbito por agora"
+        if melhorado_shift is not None
+        else None
+    )
+    return optimized, melhorado
+
+
+def _reverse_direction(
+    node: _Node, towards_ref, csv_name: str | None, title_suffix: str, atual_dir: Path, n_trips: int, sample_date: str
+) -> tuple[dict, pd.DataFrame, pd.DataFrame | None]:
+    """Sentido bus->metro (tabela, propostas e figuras) para um sentido do metro. Os desvios
+    aplicam-se sempre que pedidos (no sentido direto, só se a linha do desvio passar no nó)."""
+    schedule_df_rev = build_reverse_stop_vs_metro_table(
+        bus_stop_ref=node.bus_stop_ref,
+        metro_stop_ref=node.metro_stop_ref,
+        line_number=node.line_number,
+        metro_towards_ref=towards_ref,
+        day_str=node.day_str,
+        bus_origin_ref=node.bus_origin_ref,
+        output_csv_name=csv_name,
+        output_dir=atual_dir,
+        scenario=node.scenario,
+    )
+    schedule_df_rev_opt = (
+        shift_reverse_schedule_bus_arrivals(schedule_df_rev, node.optimized_shift)
+        if node.optimized_shift is not None
+        else None
+    )
+    schedule_df_rev_melhorado = (
+        double_and_shift_reverse_schedule_bus_arrivals(schedule_df_rev, node.melhorado_shift)
+        if node.melhorado_shift is not None
+        else None
+    )
+    optimization_desc, melhorado_desc = _variant_descriptions(
+        node.shift_line, n_trips or len(schedule_df_rev), node.optimized_shift, node.melhorado_shift
+    )
+    fig_wait, fig_heat, variants_payload, waits_df = _build_direction_figures(
+        schedule_df_rev,
+        [
+            ("otimizado", "Otimizado", schedule_df_rev_opt, optimization_desc),
+            ("melhorado", "Melhorado", schedule_df_rev_melhorado, melhorado_desc),
+        ],
+        wait_title=f"Espera até à Próxima Partida de Metro{title_suffix} ({sample_date})",
+        equity_title=f"Equidade Temporal de Ligações - sentido inverso{title_suffix} ({sample_date})",
+        wait_trigger_label="Hora de chegada do autocarro",
+        wait_target_label="Próxima partida de metro",
+        wait_target_line_label="Sentido",
+    )
+    payload = {"waits_fig": fig_wait, "equity_fig": fig_heat, "variants": variants_payload}
+    return payload, waits_df, schedule_df_rev_melhorado
+
+
+def _informative_directions(
+    node: _Node, senses: list[dict], atual_dir: Path, n_trips: int, sample_date: str
+) -> tuple[list[dict], dict[str, pd.DataFrame]]:
+    """Sentidos informativos (fora da busca de fase), com CSV próprio para não pisarem o do
+    sentido principal (o nome por omissão de build_reverse_stop_vs_metro_table não tem o sentido)."""
+    payloads: list[dict] = []
+    waits: dict[str, pd.DataFrame] = {}
+    for sense in senses:
+        payload, waits_info, _ = _reverse_direction(
+            node, sense["towards_refs"], f"reverse_{sense['key']}_{node.file_base}.csv", f" - {sense['key']}",
+            atual_dir, n_trips, sample_date,
+        )
+        payload["heading"] = f"Sentido inverso: autocarro -> {sense['label']} (informativo)"
+        payload["note"] = (
+            "Indicador informativo: conta a primeira partida de metro em qualquer dos ramos ("
+            + " / ".join(sense["towards_refs"])
+            + "). Fica fora da busca do desvio de fase da 54: os desvios Otimizado/Melhorado "
+            "foram escolhidos para os outros sentidos."
+        )
+        payloads.append(payload)
+        waits[sense["key"]] = waits_info
+    return payloads, waits
+
+
+def _write_wait_tables(
+    node: _Node,
+    out_root: Path,
+    prefix: str,
+    waits_df: pd.DataFrame,
+    schedule_df_opt: pd.DataFrame | None,
+    schedule_df_melhorado: pd.DataFrame | None,
+    waits_df_rev: pd.DataFrame | None,
+    schedule_df_rev_melhorado: pd.DataFrame | None,
+    informative_waits: dict[str, pd.DataFrame],
+) -> Path:
+    """Tabelas de esperas da página: atual/ (direto, inverso, informativos), otimizado/ e melhorado/
+    (horário e esperas). Devolve o caminho do CSV de esperas do sentido direto."""
+    atual_dir = out_root / "atual"
+    waits_csv_path = atual_dir / f"{prefix}_wt.csv"
+    waits_df.to_csv(waits_csv_path, index=False)
+    if schedule_df_opt is not None:
+        otimizado_dir = out_root / "otimizado"
+        otimizado_dir.mkdir(parents=True, exist_ok=True)
+        (otimizado_dir / f"{prefix}_wt_otimizado.csv").write_text(
+            build_waits_table(schedule_df_opt).to_csv(index=False), encoding="utf-8"
+        )
+    if waits_df_rev is not None:
+        waits_df_rev.to_csv(atual_dir / f"{prefix}_wt_reverso.csv", index=False)
+    for key, waits_info in informative_waits.items():
+        waits_info.to_csv(atual_dir / f"{prefix}_wt_reverso_{key}.csv", index=False)
+
+    melhorado_dir = out_root / "melhorado"
+    if schedule_df_melhorado is not None:
+        melhorado_dir.mkdir(parents=True, exist_ok=True)
+        schedule_df_melhorado.to_csv(melhorado_dir / f"{node.file_base}_melhorado.csv", index=False)
+        (melhorado_dir / f"{prefix}_wt_melhorado.csv").write_text(
+            build_waits_table(schedule_df_melhorado).to_csv(index=False), encoding="utf-8"
+        )
+    if schedule_df_rev_melhorado is not None:
+        melhorado_dir.mkdir(parents=True, exist_ok=True)
+        schedule_df_rev_melhorado.to_csv(melhorado_dir / f"reverse_{node.file_base}_melhorado.csv", index=False)
+        (melhorado_dir / f"{prefix}_wt_reverso_melhorado.csv").write_text(
+            build_waits_table(schedule_df_rev_melhorado).to_csv(index=False), encoding="utf-8"
+        )
+    return waits_csv_path
+
+
 def generate_connection_visualizations(
     metro_stop_ref: str,
     bus_stop_ref: str,
@@ -479,89 +642,44 @@ def generate_connection_visualizations(
     if px is None or go is None or pio is None:
         raise ImportError("plotly nao esta disponivel para gerar visualizacoes")
 
-    out_root_base = PROJECT_ROOT / OUTPUTS_INTEGRATION_DIR
     sc = get_scenario(scenario)
-    if output_subdir:
-        out_root = out_root_base / f"{output_subdir}{sc.output_suffix}"
-    else:
-        stop_ref_norm = str(metro_stop_ref).strip().lower()
-        if "portagem" in stop_ref_norm:
-            out_root = out_root_base / "portagem"
-        elif "portela" in stop_ref_norm:
-            out_root = out_root_base / "portela"
-        else:
-            out_root = out_root_base
+    node = _Node(metro_stop_ref, bus_stop_ref, line_number, day_str, metro_origin_ref, bus_origin_ref, sc,
+                 phase_shift_line, phase_shift_min, melhorado_phase_shift_min)
+    out_root = _output_root(metro_stop_ref, output_subdir, sc)
     out_root.mkdir(parents=True, exist_ok=True)
-    # CSVs ficam separados por subpasta consoante representem o horário atual ou a proposta
-    # otimizada - "otimizado" só é criada se `phase_shift_min` vier a produzir algum ficheiro.
+    # CSVs separados por subpasta: atual/, otimizado/ e melhorado/ (estas só se houver a proposta).
     atual_dir = out_root / "atual"
     atual_dir.mkdir(parents=True, exist_ok=True)
 
-    schedule_df = build_line_stop_vs_metro_table(
-        metro_stop_ref=metro_stop_ref,
-        bus_stop_ref=bus_stop_ref,
-        line_number=line_number,
-        day_str=day_str,
-        metro_origin_ref=metro_origin_ref,
-        bus_origin_ref=bus_origin_ref,
-        output_dir=atual_dir,
-        scenario=sc,
-    )
-    metrics_df = build_metro_bus_connection_metrics(
-        metro_stop_ref=metro_stop_ref,
-        bus_stop_ref=bus_stop_ref,
-        line_number=line_number,
-        day_str=day_str,
-        metro_origin_ref=metro_origin_ref,
-        bus_origin_ref=bus_origin_ref,
-        output_dir=atual_dir,
-        scenario=sc,
-    )
+    table_kwargs = dict(metro_stop_ref=metro_stop_ref, bus_stop_ref=bus_stop_ref, line_number=line_number,
+                        day_str=day_str, metro_origin_ref=metro_origin_ref, bus_origin_ref=bus_origin_ref,
+                        output_dir=atual_dir, scenario=sc)
+    schedule_df = build_line_stop_vs_metro_table(**table_kwargs)
+    metrics_df = build_metro_bus_connection_metrics(**table_kwargs)
 
     # Data mostrada = dia de referência do cenário (o mesmo das tabelas acima).
     sample_date = resolve_reference_day(scenario=sc).strftime("%Y-%m-%d")
     line_display = _line_display(line_number)
     prefix = output_prefix or f"l{safe_slug(line_display)}"
 
-    if "bus_line_passage" in schedule_df.columns:
-        bus_line_col = schedule_df["bus_line_passage"].astype(str).str.strip()
-    else:
-        bus_line_col = schedule_df["bus_line"].astype(str).str.strip()
-    bus_lines_unique = [v for v in bus_line_col.tolist() if v]
-    bus_lines_unique = list(dict.fromkeys(bus_lines_unique))
-    if not bus_lines_unique:
-        bus_lines_unique = [line_display]
-
-    apply_optimization = phase_shift_min is not None and phase_shift_line in bus_lines_unique
-    schedule_df_opt = (
-        shift_schedule_bus_times(schedule_df, phase_shift_line, phase_shift_min)
-        if apply_optimization
-        else None
-    )
+    line_col = "bus_line_passage" if "bus_line_passage" in schedule_df.columns else "bus_line"
+    bus_line_col = schedule_df[line_col].astype(str).str.strip()
+    bus_lines_unique = list(dict.fromkeys(v for v in bus_line_col.tolist() if v)) or [line_display]
     n_trips = int((bus_line_col == phase_shift_line).sum())
-    optimization_desc = (
-        f"linha {phase_shift_line}, desvio de {phase_shift_min:+.0f} min face ao horário atual, "
-        f"mesmas {n_trips} viagens/dia e mesmo ciclo de 40 min - sem autocarros ou motoristas "
-        f"extra; horário noturno fora de âmbito por agora"
-        if apply_optimization
-        else None
-    )
 
-    apply_melhorado = melhorado_phase_shift_min is not None and phase_shift_line in bus_lines_unique
+    # Sentido direto: as propostas só se aplicam se a linha do desvio passar neste nó.
+    line_here = phase_shift_line in bus_lines_unique
+    optimized_shift = phase_shift_min if line_here else None
+    melhorado_shift = melhorado_phase_shift_min if line_here else None
+    schedule_df_opt = (
+        shift_schedule_bus_times(schedule_df, phase_shift_line, optimized_shift) if optimized_shift is not None else None
+    )
     schedule_df_melhorado = (
-        double_and_shift_schedule_bus_times(schedule_df, phase_shift_line, melhorado_phase_shift_min)
-        if apply_melhorado
+        double_and_shift_schedule_bus_times(schedule_df, phase_shift_line, melhorado_shift)
+        if melhorado_shift is not None
         else None
     )
-    melhorado_desc = (
-        f"linha {phase_shift_line} com 2 autocarros no mesmo ciclo de 40 min (desfasados 20 min "
-        f"- frequência 40->20 min), desvio de {melhorado_phase_shift_min:+.0f} min, "
-        f"{n_trips} -> {2 * n_trips} viagens/dia - implica +1 autocarro/motorista face ao atual; "
-        f"horário noturno fora de âmbito por agora"
-        if apply_melhorado
-        else None
-    )
-
+    optimization_desc, melhorado_desc = _variant_descriptions(phase_shift_line, n_trips, optimized_shift, melhorado_shift)
     fig_wait, fig_heat, variants_payload, waits_df = _build_direction_figures(
         schedule_df,
         [
@@ -575,148 +693,22 @@ def generate_connection_visualizations(
         wait_target_line_label="Linha",
     )
 
-    def _reverse_direction(towards_ref, csv_name: str | None, title_suffix: str):
-        """Sentido bus->metro (tabela, propostas e figuras) para um sentido do metro."""
-        schedule_df_rev = build_reverse_stop_vs_metro_table(
-            bus_stop_ref=bus_stop_ref,
-            metro_stop_ref=metro_stop_ref,
-            line_number=line_number,
-            metro_towards_ref=towards_ref,
-            day_str=day_str,
-            bus_origin_ref=bus_origin_ref,
-            output_csv_name=csv_name,
-            output_dir=atual_dir,
-            scenario=sc,
-        )
-        apply_optimization_rev = phase_shift_min is not None
-        schedule_df_rev_opt = (
-            shift_reverse_schedule_bus_arrivals(schedule_df_rev, phase_shift_min)
-            if apply_optimization_rev
-            else None
-        )
-        optimization_desc_rev = (
-            f"linha {phase_shift_line}, desvio de {phase_shift_min:+.0f} min face ao horário "
-            f"atual, mesmas {n_trips or len(schedule_df_rev)} viagens/dia e mesmo ciclo de 40 "
-            f"min - sem autocarros ou motoristas extra; horário noturno fora de âmbito por agora"
-            if apply_optimization_rev
-            else None
-        )
-
-        schedule_df_rev_melhorado = (
-            double_and_shift_reverse_schedule_bus_arrivals(schedule_df_rev, melhorado_phase_shift_min)
-            if apply_melhorado_rev
-            else None
-        )
-        n_trips_rev = n_trips or len(schedule_df_rev)
-        melhorado_desc_rev = (
-            f"linha {phase_shift_line} com 2 autocarros no mesmo ciclo de 40 min (desfasados 20 "
-            f"min - frequência 40->20 min), desvio de {melhorado_phase_shift_min:+.0f} min, "
-            f"{n_trips_rev} -> {2 * n_trips_rev} viagens/dia - implica +1 autocarro/motorista "
-            f"face ao atual; horário noturno fora de âmbito por agora"
-            if apply_melhorado_rev
-            else None
-        )
-
-        fig_wait_rev, fig_heat_rev, variants_payload_rev, waits_df_dir = _build_direction_figures(
-            schedule_df_rev,
-            [
-                ("otimizado", "Otimizado", schedule_df_rev_opt, optimization_desc_rev),
-                ("melhorado", "Melhorado", schedule_df_rev_melhorado, melhorado_desc_rev),
-            ],
-            wait_title=f"Espera até à Próxima Partida de Metro{title_suffix} ({sample_date})",
-            equity_title=f"Equidade Temporal de Ligações - sentido inverso{title_suffix} ({sample_date})",
-            wait_trigger_label="Hora de chegada do autocarro",
-            wait_target_label="Próxima partida de metro",
-            wait_target_line_label="Sentido",
-        )
-        payload = {
-            "waits_fig": fig_wait_rev,
-            "equity_fig": fig_heat_rev,
-            "variants": variants_payload_rev,
-        }
-        return payload, waits_df_dir, schedule_df_rev_melhorado
-
-    apply_melhorado_rev = melhorado_phase_shift_min is not None
     reverse_payload = None
     waits_df_rev: pd.DataFrame | None = None
     schedule_df_rev_melhorado: pd.DataFrame | None = None
     if reverse_metro_towards_ref is not None:
         reverse_payload, waits_df_rev, schedule_df_rev_melhorado = _reverse_direction(
-            reverse_metro_towards_ref, None, ""
+            node, reverse_metro_towards_ref, None, "", atual_dir, n_trips, sample_date
         )
-
-    # Sentidos informativos (fora da busca de fase), com CSV próprio para não pisarem o do
-    # sentido principal (o nome por omissão de build_reverse_stop_vs_metro_table não tem o sentido).
-    informative_payloads: list[dict] = []
-    informative_waits: dict[str, pd.DataFrame] = {}
     senses = applicable_informative_senses({"informative_reverse_senses": informative_reverse_senses or ()}, sc)
-    for sense in senses:
-        csv_name = (
-            f"reverse_{sense['key']}_line_{safe_slug(line_number)}_bus_{safe_slug(bus_stop_ref)}"
-            f"_metro_{safe_slug(metro_stop_ref)}.csv"
-        )
-        payload, waits_info, _ = _reverse_direction(sense["towards_refs"], csv_name, f" - {sense['key']}")
-        payload["heading"] = f"Sentido inverso: autocarro -> {sense['label']} (informativo)"
-        payload["note"] = (
-            "Indicador informativo: conta a primeira partida de metro em qualquer dos ramos ("
-            + " / ".join(sense["towards_refs"])
-            + "). Fica fora da busca do desvio de fase da 54: os desvios Otimizado/Melhorado "
-            "foram escolhidos para os outros sentidos."
-        )
-        informative_payloads.append(payload)
-        informative_waits[sense["key"]] = waits_info
+    informative_payloads, informative_waits = _informative_directions(node, senses, atual_dir, n_trips, sample_date)
 
-    waits_csv_path = atual_dir / f"{prefix}_wt.csv"
-    schedule_csv_path = atual_dir / (
-        f"line_{safe_slug(line_number)}_bus_{safe_slug(bus_stop_ref)}"
-        f"_metro_{safe_slug(metro_stop_ref)}.csv"
-    )
-    metrics_csv_path = atual_dir / (
-        f"line_{safe_slug(line_number)}_connection_metrics_"
-        f"{safe_slug(bus_stop_ref)}_vs_{safe_slug(metro_stop_ref)}.csv"
+    waits_csv_path = _write_wait_tables(
+        node, out_root, prefix, waits_df, schedule_df_opt, schedule_df_melhorado,
+        waits_df_rev, schedule_df_rev_melhorado, informative_waits,
     )
 
-    waits_df.to_csv(waits_csv_path, index=False)
-    if apply_optimization:
-        otimizado_dir = out_root / "otimizado"
-        otimizado_dir.mkdir(parents=True, exist_ok=True)
-        (otimizado_dir / f"{prefix}_wt_otimizado.csv").write_text(
-            build_waits_table(schedule_df_opt).to_csv(index=False), encoding="utf-8"
-        )
-    if waits_df_rev is not None:
-        waits_df_rev.to_csv(atual_dir / f"{prefix}_wt_reverso.csv", index=False)
-    for key, waits_info in informative_waits.items():
-        waits_info.to_csv(atual_dir / f"{prefix}_wt_reverso_{key}.csv", index=False)
-
-    if apply_melhorado:
-        melhorado_dir = out_root / "melhorado"
-        melhorado_dir.mkdir(parents=True, exist_ok=True)
-        schedule_df_melhorado.to_csv(
-            melhorado_dir / (
-                f"line_{safe_slug(line_number)}_bus_{safe_slug(bus_stop_ref)}"
-                f"_metro_{safe_slug(metro_stop_ref)}_melhorado.csv"
-            ),
-            index=False,
-        )
-        (melhorado_dir / f"{prefix}_wt_melhorado.csv").write_text(
-            build_waits_table(schedule_df_melhorado).to_csv(index=False), encoding="utf-8"
-        )
-    if reverse_metro_towards_ref is not None and apply_melhorado_rev:
-        melhorado_dir = out_root / "melhorado"
-        melhorado_dir.mkdir(parents=True, exist_ok=True)
-        schedule_df_rev_melhorado.to_csv(
-            melhorado_dir / (
-                f"reverse_line_{safe_slug(line_number)}_bus_{safe_slug(bus_stop_ref)}"
-                f"_metro_{safe_slug(metro_stop_ref)}_melhorado.csv"
-            ),
-            index=False,
-        )
-        (melhorado_dir / f"{prefix}_wt_reverso_melhorado.csv").write_text(
-            build_waits_table(schedule_df_rev_melhorado).to_csv(index=False), encoding="utf-8"
-        )
-
-    combined_name = fixed_html_name or f"{prefix}_all.html"
-    combined_path = out_root / combined_name
+    combined_path = out_root / (fixed_html_name or f"{prefix}_all.html")
     create_combined_integration_dashboard(
         output_path=combined_path,
         waits_fig=fig_wait,
@@ -726,10 +718,11 @@ def generate_connection_visualizations(
         informative=informative_payloads,
     )
 
+    metrics_csv_name = f"line_{safe_slug(line_number)}_connection_metrics_{safe_slug(bus_stop_ref)}_vs_{safe_slug(metro_stop_ref)}.csv"
     return {
         "output_dir": str(out_root),
-        "schedule_csv": str(schedule_csv_path),
-        "metrics_csv": str(metrics_csv_path),
+        "schedule_csv": str(atual_dir / f"{node.file_base}.csv"),
+        "metrics_csv": str(atual_dir / metrics_csv_name),
         "combined_html": str(combined_path),
         "waits_csv": str(waits_csv_path),
         "metrics_rows": str(len(metrics_df)),

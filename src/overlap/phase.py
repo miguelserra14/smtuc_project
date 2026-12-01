@@ -11,13 +11,12 @@ from __future__ import annotations
 import pandas as pd
 
 from gtfs_processing.timeutil import hhmmss_to_seconds, seconds_to_hhmmss
-from overlap.transit import compute_transfer_waits
-from overlap.waits import period_label, wait_class
+from overlap.waits import compute_transfer_waits, period_label, wait_class
 
 
 def build_waits_table(schedule_df: pd.DataFrame) -> pd.DataFrame:
     """Tabela de esperas por chegada (gatilho), com a regra única de transbordo de
-    `overlap.transit.compute_transfer_waits`: a partida seguinte só conta se der para lá chegar a
+    `overlap.waits.compute_transfer_waits`: a partida seguinte só conta se der para lá chegar a
     pé (distância real entre paragens + margem). `wait_min` = minutos entre a chegada e a partida
     apanhada, caminhada incluída; `transfer_min` = a parte que é caminhada + margem. Classes e
     faixas do dia: `overlap.waits`."""

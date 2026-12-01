@@ -16,7 +16,7 @@ espúrios (com o metro oficial, -28 no melhorado e +28 no otimizado numa busca d
 
 Métrica por sentido: espera mediana (min) entre a chegada e a partida apanhada, já com o
 transbordo a pé (config.TRANSFER_BUFFER_MIN + distância real) - ver
-overlap.transit.compute_transfer_waits. Um sentido "melhora" se a mediana descer e "regride" se
+overlap.waits.compute_transfer_waits. Um sentido "melhora" se a mediana descer e "regride" se
 subir face ao horário atual. Escolha (decidida a 2026-11-16, D1 passo 4): menos regressões
 (o desvio não pode piorar nenhum sentido), depois menor soma de medianas (menor espera total),
 depois o desvio de menor módulo (mexer menos no horário atual). O critério anterior punha à frente

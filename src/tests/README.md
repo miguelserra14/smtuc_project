@@ -9,7 +9,7 @@ testa um módulo; o módulo está no docstring do ficheiro.
 | `dados/` | obter e construir os feeds: descarga verificada, build com PROVENANCE, NeTEx → GTFS, KMZ, Linha do Hospital, propostas E1-E3, validação de todos os feeds em uso | `scripts/fetch_feeds.py`, `scripts/build_feeds.py`, `gtfs_processing/{netex_to_gtfs,kmz,hospital_line,proposal}.py` |
 | `feeds/` | ler os feeds: horas e distâncias, carregamento e cache, pastas e vistas de dataset, calendário e feriados, cenários | `gtfs_processing/{gtfs,gtfs_probe,timeutil,geo,scenarios}.py` |
 | `metricas/` | os números: overlap espacial e temporal, frequência, cache de métricas por linha, isócronas (RAPTOR), chegar-até, redundância e CO2, diferenças de rede | `overlap/{overlap,overlap_db,arrive_by,redundancy,network_diff}.py` |
-| `integracao_54/` | linha 54 nos nós de Portagem e Portela: transbordos, resolução de linhas e sentidos, resumo das esperas, busca de desvios, páginas da 54 | `overlap/{transit,phase,waits}.py`, `visualizations/integration.py`, `scripts/search_phase_shift.py` |
+| `integracao_54/` | linha 54 nos nós de Portagem e Portela: transbordos, resolução de linhas e sentidos, resumo das esperas, busca de desvios, páginas da 54 | `overlap/{nodes,waits,transit,connection_metrics,phase}.py`, `visualizations/integration.py`, `scripts/search_phase_shift.py` |
 | `populacao/` | BGRI, zonas sem oferta, onde investir, catálogo de pontos de interesse (lista = CSV) | `population/*.py` |
 | `paginas/` | páginas HTML, mapa de linhas e dashboards: formatação PT-PT, escapes, narrativa dos slides | `visualizations/*.py` |
 | `pipeline/` | os scripts de topo: secções do regenerate e registos de métricas (`snapshot_metrics`) | `scripts/{regenerate,snapshot_metrics}.py` |

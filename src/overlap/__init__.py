@@ -5,9 +5,7 @@ from .overlap import (
 	line_overlap_top,
 	temporal_overlap_events_for_metrics,
 )
-from .transit import (
-	build_line_stop_vs_metro_table,
-	build_metro_bus_connection_metrics,
+from .commute import (
 	commute_options_for_datetime,
 	compare_nearest_network,
 	find_direct_options,
@@ -16,6 +14,8 @@ from .transit import (
 	suggest_current_commute_options,
 	suggest_random_commute_options,
 )
+from .connection_metrics import build_metro_bus_connection_metrics
+from .transit import build_line_stop_vs_metro_table
 
 __all__ = [
 	"find_direct_options",

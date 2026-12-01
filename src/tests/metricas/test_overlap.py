@@ -20,11 +20,8 @@ from config import (
 )
 from gtfs_processing.scenarios import scenario_reference_time
 
-from overlap.transit import (
-    compare_nearest_network,
-    nearest_stop_for_dataset,
-    resolve_reference_day,
-)
+from overlap.commute import compare_nearest_network, nearest_stop_for_dataset
+from overlap.transit import resolve_reference_day
 from overlap.overlap import (
     compute_bgri_reachability_now,
     compute_temporal_overlaps_for_db,

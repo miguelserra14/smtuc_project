@@ -1,6 +1,6 @@
 """Regras que as versões vetorizadas (T6) têm de manter, iguais às dos antigos ciclos por viagem.
 
-- `_first_passages` (chegadas a uma paragem e escolha da paragem do nó): conta a 1.ª passagem de
+- `overlap.nodes.first_passages` (chegadas a uma paragem e escolha da paragem do nó): conta a 1.ª passagem de
   cada viagem pela paragem (menor stop_sequence) e, com origem, só se a origem vem ANTES dessa
   passagem; a escolha da paragem desempata pela ordem das candidatas.
 - `overlap_db.iter_route_direction_stop_arrays`: memorizado por feed e rota, arrays só de
@@ -17,7 +17,7 @@ import pytest
 
 from gtfs_processing.gtfs import GTFSData
 from overlap import overlap_db
-from overlap.transit import _arrival_events_for_stop, _arrival_times_for_stop, _pick_best_target_stop_id
+from overlap.nodes import arrival_events_for_stop, arrival_times_for_stop, pick_best_target_stop_id
 
 
 def _feed(rows: list[tuple[str, str, int, str]], stops: dict[str, tuple[float, float]] | None = None) -> GTFSData:
@@ -45,23 +45,23 @@ def test_first_passage_and_origin_before_it() -> None:
     gtfs = _feed(LOOP)
     trips = gtfs.trips
     # Sem origem: 1.ª passagem de cada viagem por P (L às 08:00, não às 08:20).
-    assert _arrival_times_for_stop(gtfs, trips, "P") == ["08:00:00", "09:10:00"]
+    assert arrival_times_for_stop(gtfs, trips, "P") == ["08:00:00", "09:10:00"]
     # Origem A: em L vem DEPOIS da 1.ª passagem por P -> L não conta (regra antiga mantida).
-    assert _arrival_times_for_stop(gtfs, trips, "P", ["A"]) == ["09:10:00"]
-    events = _arrival_events_for_stop(gtfs, trips, "P", None, {"L": "54", "M": "38"})
+    assert arrival_times_for_stop(gtfs, trips, "P", ["A"]) == ["09:10:00"]
+    events = arrival_events_for_stop(gtfs, trips, "P", None, {"L": "54", "M": "38"})
     assert events == [{"time": "08:00:00", "line": "54"}, {"time": "09:10:00", "line": "38"}]
 
 
 def test_best_stop_counts_trips_and_breaks_ties_by_candidate_order() -> None:
     gtfs = _feed(LOOP)
     trips = gtfs.trips
-    assert _pick_best_target_stop_id(gtfs, trips, ["Q", "P"]) == "P"  # P 2 viagens (L, M), Q 1 (N)
-    assert _pick_best_target_stop_id(gtfs, trips, ["Q", "B", "P"]) == "B"  # B 2 (L, N), P 2 -> a 1.ª com o máximo
-    assert _pick_best_target_stop_id(gtfs, trips, ["Q", "P", "B"]) == "P"
+    assert pick_best_target_stop_id(gtfs, trips, ["Q", "P"]) == "P"  # P 2 viagens (L, M), Q 1 (N)
+    assert pick_best_target_stop_id(gtfs, trips, ["Q", "B", "P"]) == "B"  # B 2 (L, N), P 2 -> a 1.ª com o máximo
+    assert pick_best_target_stop_id(gtfs, trips, ["Q", "P", "B"]) == "P"
     # Com origem A: P só conta M (em L a A vem depois), B conta L -> empate 1-1 -> a 1.ª.
-    assert _pick_best_target_stop_id(gtfs, trips, ["P", "B"], ["A"]) == "P"
-    assert _pick_best_target_stop_id(gtfs, trips, ["Q", "B"], ["A"]) == "B"
-    assert _pick_best_target_stop_id(gtfs, trips.iloc[0:0], ["Q", "B"]) == "Q"  # sem viagens -> a 1.ª
+    assert pick_best_target_stop_id(gtfs, trips, ["P", "B"], ["A"]) == "P"
+    assert pick_best_target_stop_id(gtfs, trips, ["Q", "B"], ["A"]) == "B"
+    assert pick_best_target_stop_id(gtfs, trips.iloc[0:0], ["Q", "B"]) == "Q"  # sem viagens -> a 1.ª
 
 
 def test_route_arrays_are_memoized_read_only_and_per_feed() -> None:

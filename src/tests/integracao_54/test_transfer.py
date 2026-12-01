@@ -13,7 +13,7 @@ import pandas as pd
 import pytest
 
 from gtfs_processing.gtfs import GTFSData
-from overlap.transit import compute_transfer_waits, transfer_minutes
+from overlap.waits import compute_transfer_waits, transfer_minutes
 from tests.apoio.reference_data import require_reference_data
 from overlap.phase import (
     build_waits_table,
@@ -191,7 +191,8 @@ def _require_data() -> None:
 def test_real_sites_transfer_and_no_impossible_connections(tmp_path: Path, site_name: str, expected_transfer: float) -> None:
     _require_data()
     from config import INTEGRATION_SITES
-    from overlap.transit import build_line_stop_vs_metro_table, build_metro_bus_connection_metrics, build_reverse_stop_vs_metro_table
+    from overlap.connection_metrics import build_metro_bus_connection_metrics
+    from overlap.transit import build_line_stop_vs_metro_table, build_reverse_stop_vs_metro_table
 
     s = next(x for x in INTEGRATION_SITES if x["name"] == site_name)
     lines = s["line_number"] if isinstance(s["line_number"], str) else list(s["line_number"])
@@ -222,3 +223,17 @@ def test_real_sites_transfer_and_no_impossible_connections(tmp_path: Path, site_
     assert median_metric == pytest.approx(float(build_waits_table(fwd)["wait_min"].median()))
     walk = float(metrics.loc[metrics.metric == "transfer_walk_median_min", "value"].iloc[0])
     assert expected_transfer[0] <= walk <= expected_transfer[-1]
+
+
+# --------------------------------------------------------------------------- janela crítica
+
+
+def test_critical_window_is_the_longest_run_of_lost_connections() -> None:
+    # Perdida = espera > limiar ou sem autocarro (None). Empate -> a primeira; nenhuma -> None.
+    from overlap.connection_metrics import critical_window
+
+    assert critical_window([5.0, 20.0, None, 3.0, 16.0, 17.0, 18.0, 2.0], 15) == (4, 6)
+    assert critical_window([20.0, 3.0, 20.0], 15) == (0, 0)
+    assert critical_window([3.0, 15.0], 15) is None  # o limiar não conta como perda
+    assert critical_window([1.0, None, None], 15) == (1, 2)  # corre até ao fim
+    assert critical_window([], 15) is None

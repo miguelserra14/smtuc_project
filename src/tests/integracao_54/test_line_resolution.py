@@ -14,7 +14,8 @@ import pandas as pd
 import pytest
 
 from gtfs_processing.gtfs import GTFSData
-from overlap.transit import _node_stop_ids, _origin_candidates_by_line, _resolve_bus_arrival_events, bus_origin_label
+from overlap.nodes import bus_origin_label, node_stop_ids, origin_candidates_by_line
+from overlap.transit import _resolve_bus_arrival_events
 
 DAY = date(2026, 5, 11)  # segunda-feira
 
@@ -100,20 +101,20 @@ def _stops_feed() -> GTFSData:
 
 def test_node_includes_stops_within_the_radius() -> None:
     gtfs = _stops_feed()
-    assert _node_stop_ids(gtfs, "Portagem", radius_m=250) == ["B", "C"]
-    assert _node_stop_ids(gtfs, "Portagem", radius_m=50) == ["B"]
-    assert _node_stop_ids(gtfs, "Portagem", radius_m=0) == ["B"]
+    assert node_stop_ids(gtfs, "Portagem", radius_m=250) == ["B", "C"]
+    assert node_stop_ids(gtfs, "Portagem", radius_m=50) == ["B"]
+    assert node_stop_ids(gtfs, "Portagem", radius_m=0) == ["B"]
     # Nome com parênteses: procura literal (antes era uma regex e o grupo "(...)" falhava em parte).
-    assert _node_stop_ids(gtfs, "Santa Clara (Junta de Freguesia)", radius_m=0) == ["D"]
+    assert node_stop_ids(gtfs, "Santa Clara (Junta de Freguesia)", radius_m=0) == ["D"]
 
 
 def test_origin_can_be_given_per_line() -> None:
     gtfs = _stops_feed()
-    by_line = _origin_candidates_by_line(gtfs, {"54": "Portela", 38: "Santa Clara (Junta de Freguesia)"}, ["54", "38"], 0)
+    by_line = origin_candidates_by_line(gtfs, {"54": "Portela", 38: "Santa Clara (Junta de Freguesia)"}, ["54", "38"], 0)
     assert by_line == {"54": ["A"], "38": ["D"]}
-    assert _origin_candidates_by_line(gtfs, "Portela", ["54", "38"], 0) == {"54": ["A"], "38": ["A"]}
+    assert origin_candidates_by_line(gtfs, "Portela", ["54", "38"], 0) == {"54": ["A"], "38": ["A"]}
     with pytest.raises(ValueError, match="Origem em falta.*38"):
-        _origin_candidates_by_line(gtfs, {"54": "Portela"}, ["54", "38"], 0)
+        origin_candidates_by_line(gtfs, {"54": "Portela"}, ["54", "38"], 0)
     assert bus_origin_label({"54": "Portela", "38": "Santa Clara"}) == "54: Portela; 38: Santa Clara"
 
 

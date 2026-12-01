@@ -16,13 +16,13 @@ import pytest
 
 from config import INTEGRATION_SITES, SCENARIOS
 from gtfs_processing.gtfs import GTFSData
-from overlap.transit import (
-    _arrival_events_for_stop,
-    _arrival_times_for_stop,
-    _origin_candidates_by_line,
-    _pick_best_target_stop_id,
-    informative_reverse_senses,
+from overlap.nodes import (
+    arrival_events_for_stop,
+    arrival_times_for_stop,
+    origin_candidates_by_line,
+    pick_best_target_stop_id,
 )
+from overlap.transit import informative_reverse_senses
 from tests.apoio.reference_data import require_reference_data
 from tests.apoio.script_loader import load_script
 
@@ -48,22 +48,22 @@ def _feed() -> GTFSData:
 
 def test_none_means_no_direction_filter_but_empty_list_raises() -> None:
     gtfs = _feed()
-    assert _arrival_times_for_stop(gtfs, gtfs.trips, "B", None) == ["08:05:00", "09:05:00"]
-    assert _arrival_times_for_stop(gtfs, gtfs.trips, "B", ["A"]) == ["08:05:00"]
+    assert arrival_times_for_stop(gtfs, gtfs.trips, "B", None) == ["08:05:00", "09:05:00"]
+    assert arrival_times_for_stop(gtfs, gtfs.trips, "B", ["A"]) == ["08:05:00"]
     with pytest.raises(ValueError, match="sentido não seria filtrado"):
-        _arrival_times_for_stop(gtfs, gtfs.trips, "B", [])
+        arrival_times_for_stop(gtfs, gtfs.trips, "B", [])
     with pytest.raises(ValueError, match="sentido não seria filtrado"):
-        _arrival_events_for_stop(gtfs, gtfs.trips, "B", [])
+        arrival_events_for_stop(gtfs, gtfs.trips, "B", [])
     with pytest.raises(ValueError, match="sentido não seria filtrado"):
-        _pick_best_target_stop_id(gtfs, gtfs.trips, ["A", "B"], [])
+        pick_best_target_stop_id(gtfs, gtfs.trips, ["A", "B"], [])
 
 
 def test_unknown_bus_origin_raises() -> None:
     gtfs = _feed()
     with pytest.raises(ValueError, match="Origem de autocarro não encontrada.*38"):
-        _origin_candidates_by_line(gtfs, {"54": "Alfa", "38": "Inexistente"}, ["54", "38"], 0)
+        origin_candidates_by_line(gtfs, {"54": "Alfa", "38": "Inexistente"}, ["54", "38"], 0)
     with pytest.raises(ValueError, match="Origem de autocarro não encontrada"):
-        _origin_candidates_by_line(gtfs, "Inexistente", ["54"], 0)
+        origin_candidates_by_line(gtfs, "Inexistente", ["54"], 0)
 
 
 # --------------------------------------------------------------------------- configuração

@@ -1,0 +1,61 @@
+<div id="line-select-control" style="position: absolute; bottom: 20px; left: 10px; z-index: 9999; background: rgba(255,255,255,0.95); padding:8px; border-radius:6px; box-shadow:0 1px 6px rgba(0,0,0,0.2); font-size:13px;">
+  <div style="margin-bottom:6px; font-weight:600;">Mostrar linha</div>
+  <div style="display:flex; gap:6px;">
+    <input id="line-input" placeholder="Número da linha" style="width:110px;padding:4px;border:1px solid #ccc;border-radius:4px" />
+    <button id="line-show-btn" style="padding:4px 8px;border-radius:4px;border:none;background:#1976d2;color:#fff">Mostrar</button>
+    <button id="line-clear-btn" style="padding:4px 8px;border-radius:4px;border:none;background:#999;color:#fff">Limpar</button>
+  </div>
+  <div id="line-info" style="margin-top:6px;font-size:12px;color:#222"></div>
+</div>
+<script>
+  var __LINES_DATA__ = __LINES_DATA_JSON__;
+  (function(){
+    var selectedLayer = null;
+    var map = null;
+    // ?interactive=0 - convenção usada pela parede FeedNPlay (ver feednplay_dashboard.html,
+    // _fnpWithInteractiveFlag), que não tem rato/teclado ao alcance do público: esta caixa
+    // só funciona por clique/escrita, por isso esconde-se em vez de ficar visível e inerte,
+    // confundindo quem tenta "carregar" nela sem sucesso. Sem o parâmetro (uso normal, num
+    // browser com rato), o comportamento não muda em nada.
+    var fnpHideControl = new URLSearchParams(window.location.search).get('interactive') === '0';
+    function showLine(line){
+      if(!line || !map) return;
+      var data = __LINES_DATA__[line] || __LINES_DATA__[line.toUpperCase()];
+      if(!data) { document.getElementById('line-info').innerText = 'Linha não encontrada'; return; }
+      if(selectedLayer){ map.removeLayer(selectedLayer); selectedLayer = null; }
+      // data.coords é uma lista de sentidos/variantes; cada um vira um segmento da
+      // mesma polyline multi-parte (o Leaflet desenha arrays aninhados como uma única
+      // camada com vários troços, incluindo os dois sentidos da linha).
+      var latlngs = data.coords.map(function(dir){
+        return dir.map(function(p){ return [p[0], p[1]]; });
+      });
+      selectedLayer = L.polyline(latlngs, {color: '#ff5722', weight: 4, opacity:0.9}).addTo(map);
+      map.fitBounds(selectedLayer.getBounds(), {padding:[20,20]});
+      var info = 'Linha: ' + line + ' — Overlap: ' + (data.overlap_pct || '-') + ' %, Overlap m: ' + (data.overlap_m || '-') + ', Extensão m: ' + (data.extension_m || '-');
+      document.getElementById('line-info').innerText = info;
+      selectedLayer.bindPopup(info).openPopup();
+    }
+    function wire(){
+      if(fnpHideControl){
+        var controlEl = document.getElementById('line-select-control');
+        if(controlEl){ controlEl.style.display = 'none'; }
+        return;
+      }
+      // Só resolvemos a variável do mapa aqui dentro: por esta altura o script de
+      // inicialização do Leaflet gerado pelo folium (que cria a variável do mapa) já
+      // correu de certeza, mesmo que apareça fisicamente depois deste bloco no HTML.
+      map = __MAP_VAR_NAME__;
+      var btn = document.getElementById('line-show-btn');
+      var clr = document.getElementById('line-clear-btn');
+      var inp = document.getElementById('line-input');
+      btn.addEventListener('click', function(){ showLine(inp.value.trim()); });
+      inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ showLine(inp.value.trim()); }});
+      clr.addEventListener('click', function(){ if(selectedLayer){ map.removeLayer(selectedLayer); selectedLayer=null; } document.getElementById('line-info').innerText=''; });
+    }
+    if(document.readyState === 'loading'){
+      document.addEventListener('DOMContentLoaded', wire);
+    } else {
+      wire();
+    }
+  })();
+</script>

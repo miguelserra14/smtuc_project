@@ -354,14 +354,14 @@ DEFAULT_OUTPUT_GAP_CSV = "outputs/population/bgri_transport_gap.csv"
 # para a fonte/raciocínio de cada estimativa - este CSV é gerado a partir desse ficheiro).
 POINTS_OF_INTEREST_CSV = "data/points_of_interest.csv"
 
-# Transbordo metro <-> autocarro (visualizations/integration.py, overlap/transit.py): tempo mínimo
+# Transbordo metro <-> autocarro (visualizations/integration.py, overlap/waits.py): tempo mínimo
 # para mudar de veículo = distância real entre as duas paragens usadas ÷ WALK_SPEED_M_MIN + esta
 # margem (sair do veículo, atravessar, chegar antes da partida). Antes assumia-se 0 min - ligações
 # "à mesma hora" contavam como perfeitas, apesar de as paragens estarem a 20-250 m.
 TRANSFER_BUFFER_MIN = 1.0
 
 # Raio (m) à volta das paragens de autocarro com o nome pedido que ainda contam como o mesmo nó /
-# a mesma origem (overlap.transit._node_stop_ids). 250 m cobre Parque 2 (a 178 m do metro de
+# a mesma origem (overlap.nodes.node_stop_ids). 250 m cobre Parque 2 (a 178 m do metro de
 # Portagem, de onde a 54 sai no Ep225) e as paragens de Portagem (até 248 m do metro), sem chegar
 # à paragem seguinte de cada linha.
 INTEGRATION_STOP_RADIUS_M = 250.0
