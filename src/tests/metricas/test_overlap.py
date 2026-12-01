@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -17,19 +16,14 @@ from config import (
     STADIUM_COORD,
     STADIUM_MIN_EXTENSION_PCT,
     STADIUM_RADIUS_M,
-    OUTPUTS_OVERLAP_DIR,
     WORK_COORD,
 )
 from gtfs_processing.scenarios import scenario_reference_time
 
 from overlap.transit import (
-    commute_options_for_datetime,
     compare_nearest_network,
     nearest_stop_for_dataset,
-    next_monday,
     resolve_reference_day,
-    suggest_current_commute_options,
-    suggest_random_commute_options,
 )
 from overlap.overlap import (
     compute_bgri_reachability_now,
@@ -125,49 +119,7 @@ def test_nearest_home_work() -> None:
     assert min(home_smtuc.distance_m, home_metro.distance_m) >= 0
     assert min(work_smtuc.distance_m, work_metro.distance_m) >= 0
 
-"""@pytest.mark.integration
-def test_best_route_scenarios() -> None:
-    require_dataset("smtuc")
-    require_dataset("metrobus")
 
-    rnd = suggest_random_commute_options(HOME_COORD[0], HOME_COORD[1], WORK_COORD[0], WORK_COORD[1], limit=1, tries=10)
-
-    monday = next_monday(date.today())
-    monday_df = commute_options_for_datetime(
-        home_lat=HOME_COORD[0],
-        home_lon=HOME_COORD[1],
-        work_lat=WORK_COORD[0],
-        work_lon=WORK_COORD[1],
-        day_str=monday.strftime("%Y-%m-%d"),
-        time_str="08:40:00",
-    )
-
-    now_df = suggest_current_commute_options(HOME_COORD[0], HOME_COORD[1], WORK_COORD[0], WORK_COORD[1], limit=1)
-
-    print("\n=== Melhor percurso por cenário ===")
-    if rnd.empty:
-        print("Random: sem opções diretas encontradas")
-    else:
-        print("Random:")
-        print(rnd.head(1).to_string(index=False))
-
-    if monday_df.empty:
-        print(f"Segunda 08:40 ({monday}): sem opções diretas")
-    else:
-        print(f"Segunda 08:40 ({monday}):")
-        print(monday_df.head(1).to_string(index=False))
-
-    if now_df.empty:
-        print("Agora: sem opções diretas")
-    else:
-        print("Agora:")
-        print(now_df.head(1).to_string(index=False))
-
-    assert isinstance(rnd, pd.DataFrame)
-    assert isinstance(monday_df, pd.DataFrame)
-    assert isinstance(now_df, pd.DataFrame)
-
-"""
 @pytest.mark.integration
 def test_top5_overlap() -> None:
     require_dataset("smtuc")

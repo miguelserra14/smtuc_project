@@ -46,7 +46,7 @@ Regras para todas as fases:
 5. `data/README.md` com a proveniência de cada feed.
 
 ### D1 Corrigir o sintético: Metro fase 1 oficial (~8–12 h, não precisa da API)
-1. Extrair o GTFS de 2025-12-19 para `data/metro_2025/`. Usar `gtfs.py integrate` **com `--target` explícito**: por omissão despeja os ficheiros na raiz de `data/`. As paragens técnicas PC1–PC8 vêm como paragens normais; filtrar pelo nome (`^PC\d`).
+1. Extrair o GTFS de 2025-12-19 para `data/metro_2025/`. Usar `gtfs.py integrate` **com `--target` explícito**: por omissão despeja os ficheiros na raiz de `data/` (histórico: o subcomando foi retirado na auditoria de 2026-11-30; feeds novos entram por `scripts/fetch_feeds.py` + `scripts/build_feeds.py`). As paragens técnicas PC1–PC8 vêm como paragens normais; filtrar pelo nome (`^PC\d`).
 2. ~~Validar contra os PDFs~~ (feito, secção 5).
 3. Validador de feed como teste (item 3.3): integridade, horas por ordem, velocidades, calendário que cobre o dia de referência.
 4. Alterações de código:

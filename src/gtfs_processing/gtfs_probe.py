@@ -52,10 +52,6 @@ _WEEKDAY_ALIASES = {_normalize_service_id(v) for v in ("DIAS UTEIS", "WEEKDAY", 
 _SATURDAY_ALIASES = {_normalize_service_id(v) for v in ("SABADOS", "SABADO", "SATURDAY", "SAT", "SAB")}
 _SUNDAY_ALIASES = {_normalize_service_id(v) for v in ("DOMINGOS E FERIADOS", "DOMINGO", "SUNDAY", "SUN", "DOM")}
 
-_ALIAS_WEEKDAY_MASK = (1, 1, 1, 1, 1, 0, 0)
-_ALIAS_SATURDAY_MASK = (0, 0, 0, 0, 0, 1, 0)
-_ALIAS_SUNDAY_MASK = (0, 0, 0, 0, 0, 0, 1)
-
 
 _DAY_COLS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 
@@ -147,20 +143,6 @@ def _service_id_aliases_for_day(day: date, weekday: int | None = None) -> set[st
     if weekday == 5:
         return set(_SATURDAY_ALIASES)
     return set(_SUNDAY_ALIASES)
-
-
-def alias_day_mask(service_id: str) -> tuple[int, ...] | None:
-    """Resolve a service_id like "WD"/"SAT"/"SUN" straight to a (mon..sun) weekly mask,
-    without needing a calendar.txt row - used as a fallback when a service_id's own
-    calendar.txt entry can't be found under a matching key (see active_service_ids)."""
-    norm = _normalize_service_id(service_id)
-    if norm in _WEEKDAY_ALIASES:
-        return _ALIAS_WEEKDAY_MASK
-    if norm in _SATURDAY_ALIASES:
-        return _ALIAS_SATURDAY_MASK
-    if norm in _SUNDAY_ALIASES:
-        return _ALIAS_SUNDAY_MASK
-    return None
 
 
 def _calendar_active_service_ids(gtfs, d: date) -> set[str]:

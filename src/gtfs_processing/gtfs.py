@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 import argparse
-import shutil
-import zipfile
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -18,7 +16,6 @@ REQUIRED_GTFS = ("routes", "trips", "stop_times", "stops")
 OPTIONAL_GTFS = ("shapes", "calendar", "calendar_dates")
 
 REQUIRED_FILES = {f"{name}.txt" for name in REQUIRED_GTFS}
-OPTIONAL_FILES = {f"{name}.txt" for name in OPTIONAL_GTFS}
 _MISSING_OPTIONAL_WARNED: set[tuple[str, str]] = set()
 
 
@@ -263,61 +260,20 @@ def load_gtfs_cached(dataset: str) -> GTFSData:
     return load_gtfs(dataset=dataset)
 
 
-def extract_or_copy_gtfs(src: Path, dst: Path) -> None:
-    dst.mkdir(parents=True, exist_ok=True)
-
-    if src.is_file() and src.suffix.lower() == ".zip":
-        with zipfile.ZipFile(src, "r") as zf:
-            by_name = {Path(m).name: m for m in zf.namelist()}
-            missing = REQUIRED_FILES - set(by_name.keys())
-            if missing:
-                raise FileNotFoundError(f"GTFS incompleto. Faltam: {', '.join(sorted(missing))}")
-
-            for name in sorted(REQUIRED_FILES | OPTIONAL_FILES):
-                if name in by_name:
-                    with zf.open(by_name[name]) as src_f, (dst / name).open("wb") as dst_f:
-                        shutil.copyfileobj(src_f, dst_f)
-
-    elif src.is_dir():
-        files = {p.name for p in src.glob("*.txt")}
-        missing = REQUIRED_FILES - files
-        if missing:
-            raise FileNotFoundError(f"GTFS incompleto. Faltam: {', '.join(sorted(missing))}")
-
-        for name in sorted(REQUIRED_FILES | OPTIONAL_FILES):
-            fp = src / name
-            if fp.exists():
-                shutil.copy2(fp, dst / name)
-    else:
-        raise ValueError("Origem inválida. Usa uma pasta GTFS ou um ficheiro .zip")
-
-
 def _main() -> None:
-    parser = argparse.ArgumentParser(description="GTFS utilitário")
-    sub = parser.add_subparsers(dest="cmd", required=True)
-
-    p_int = sub.add_parser("integrate", help="Integrar GTFS (.zip/pasta) numa pasta de data/gtfs/")
-    p_int.add_argument("--source", required=True, help="Caminho para GTFS (.zip ou pasta)")
-    # Sem valor por omissão: o antigo "data" despejava os .txt na raiz de data/.
-    p_int.add_argument("--target", required=True, help="Pasta destino (ex.: data/gtfs/metro/<nova_pasta>)")
-
-    p_ins = sub.add_parser("inspect", help="Carregar um GTFS de config.DATASET_DIRS")
-    p_ins.add_argument("--dataset", default="smtuc", help="nome lógico (ver config.DATASET_DIRS)")
-    p_ins.add_argument("--source-dir", default=None, help="Override de diretório GTFS")
-
+    """`cd src && python -m gtfs_processing.gtfs --dataset smtuc`: carrega um feed de config.DATASET_DIRS
+    e mostra as contagens. (O antigo subcomando `integrate`, que copiava um GTFS para dentro de
+    data/gtfs/ sem MANIFEST nem PROVENANCE, foi retirado na auditoria de 2026-11-30: feeds novos
+    entram por scripts/fetch_feeds.py + scripts/build_feeds.py.)"""
+    parser = argparse.ArgumentParser(description="Contagens de um GTFS de config.DATASET_DIRS")
+    parser.add_argument("--dataset", default="smtuc", help="nome lógico (ver config.DATASET_DIRS)")
+    parser.add_argument("--source-dir", default=None, help="Override de diretório GTFS")
     args = parser.parse_args()
-    root = PROJECT_ROOT
-
-    if args.cmd == "integrate":
-        source = Path(args.source).expanduser().resolve()
-        target = (root / args.target).resolve()
-        extract_or_copy_gtfs(source, target)
-        print(f"GTFS integrado em: {target}")
-        return
 
     gtfs = load_gtfs(source_dir=args.source_dir, dataset=args.dataset)
     print(f"dataset={args.dataset}")
     print(f"routes={len(gtfs.routes)} trips={len(gtfs.trips)} stops={len(gtfs.stops)} stop_times={len(gtfs.stop_times)}")
+
 
 if __name__ == "__main__":
     _main()

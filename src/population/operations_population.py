@@ -14,7 +14,7 @@ from population._common import (
     infer_bgri_id_col,
     load_bgri_file,
 )
-from config import CATCHMENT_M, DEFAULT_BGRI_GPKG_PATH, DEFAULT_BGRI_LAYER, DEFAULT_OUTPUT_GAP_CSV, UNDERSERVED_TOP_N
+from config import CATCHMENT_M, DEFAULT_BGRI_GPKG_PATH, DEFAULT_BGRI_LAYER, DEFAULT_OUTPUT_GAP_CSV
 from gtfs_processing.scenarios import DEFAULT_DATASETS
 try:
     import geopandas as gpd
@@ -223,30 +223,7 @@ def compute_poi_transport_gap(
     return out
 
 
-def top_bgri_underserved(
-    day_str: str,
-    top_n: int = UNDERSERVED_TOP_N,
-    catchment_m: float = CATCHMENT_M,
-    datasets: Tuple[str, ...] = DEFAULT_DATASETS,
-    bgri_gpkg_path: str = DEFAULT_BGRI_GPKG_PATH,
-    bgri_layer: str = DEFAULT_BGRI_LAYER,
-    population_col: str = "N_INDIVIDUOS",
-    output_csv_path: Optional[str] = DEFAULT_OUTPUT_GAP_CSV,
-) -> pd.DataFrame:
-    out = compute_bgri_population_transport_gap(
-        day_str=day_str,
-        catchment_m=catchment_m,
-        datasets=datasets,
-        bgri_gpkg_path=bgri_gpkg_path,
-        bgri_layer=bgri_layer,
-        population_col=population_col,
-        output_csv_path=output_csv_path,
-    )
-    return out.head(top_n).reset_index(drop=True)
-
-
 __all__ = [
     "compute_bgri_population_transport_gap",
     "compute_poi_transport_gap",
-    "top_bgri_underserved",
 ]
